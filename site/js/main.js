@@ -132,6 +132,7 @@
     var el = $("nowText");
     if (!el || !SUPABASE_URL || !SUPABASE_ANON_KEY) return;
     fetch(SUPABASE_URL + "/rest/v1/site_status?id=eq.1&select=status_text", {
+      cache: "no-store",
       headers: {
         apikey: SUPABASE_ANON_KEY,
         Authorization: "Bearer " + SUPABASE_ANON_KEY

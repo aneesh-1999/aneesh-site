@@ -127,6 +127,23 @@ nav a:hover {
   background: var(--surface);
   font-size: .9rem;
   max-width: 100%;
+  text-decoration: none;
+  transition: border-color .15s ease;
+}
+
+a.now-pill:hover {
+  border-color: var(--accent);
+}
+
+.now-hero-title {
+  font-size: clamp(2.4rem, 7vw, 4.75rem);
+  line-height: 1.05;
+  background: linear-gradient(90deg, var(--text) 0%, var(--accent) 50%, var(--text) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: now-shimmer 5.5s ease-in-out infinite, now-reveal .45s ease both;
 }
 
 .now-dot {
@@ -607,10 +624,10 @@ footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero::before, .now-dot, .now-text {
+  .hero::before, .now-dot, .now-text, .now-hero-title {
     animation: none;
   }
-  .now-text {
+  .now-text, .now-hero-title {
     background: none;
     color: var(--text);
   }
