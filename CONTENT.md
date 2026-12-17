@@ -4,7 +4,7 @@ Hero: "नमस्ते, I’m Aneesh." / "From Chitwan to Malta, one curious 
 Clocks: Malta (Europe/Malta), Chitwan (Asia/Kathmandu).
 
 Apps
-- Sur Music (iOS, macOS): music app for iPhone and Mac. Repos: github.com/aneesh-1999/sur-music and /sur-music-ios
+- Sur Music (iOS, macOS): music app for iPhone and Mac. Website: aneesh-1999.github.io/sur-music · Repos: github.com/aneesh-1999/sur-music and /sur-music-ios
 - Leftovers (Android, iOS): personal finance and household app. Android built with Kotlin, native iOS in progress. Repo: github.com/aneesh-1999/Leftovers
 - Next up: more finance tools and web apps, all aimed to be free.
 
