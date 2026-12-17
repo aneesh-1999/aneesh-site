@@ -202,7 +202,7 @@
     $("send").textContent = m.btn;
     $("cf").hidden = m.anon;
     $("lockBadge").textContent = m.anon
-      ? "🔒 Your name isn’t shown"
+      ? "🔒 100% anonymous. I can’t see who you are."
       : "💌 Direct message to Aneesh";
     $("note").textContent = m.anon
       ? "Your name isn’t shown. Keep it fun, keep it real."

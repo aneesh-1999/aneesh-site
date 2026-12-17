@@ -13,7 +13,7 @@ export async function onRequestPost(context) {
     Authorization: request.headers.get("Authorization") || "",
   };
   if (senderIp) upstreamHeaders["x-sender-ip"] = senderIp;
-  if (senderLocation) upstreamHeaders["x-sender-location"] = senderLocation;
+  if (senderLocation) upstreamHeaders["x-sender-location"] = encodeURIComponent(senderLocation);
 
   const upstream = await fetch(
     "https://zzfseumrnofpsdgdbxkw.supabase.co/functions/v1/send-message",

@@ -94,7 +94,15 @@ Deno.serve(async (req: Request) => {
     req.headers.get("cf-connecting-ip") ||
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     "unknown";
-  const senderLocation = req.headers.get("x-sender-location")?.trim() || null;
+  const rawLocation = req.headers.get("x-sender-location")?.trim() || "";
+  let senderLocation: string | null = null;
+  if (rawLocation) {
+    try {
+      senderLocation = decodeURIComponent(rawLocation);
+    } catch {
+      senderLocation = rawLocation;
+    }
+  }
   const salt = Deno.env.get("RATE_LIMIT_SALT") || serviceRoleKey.slice(0, 16);
   const ipHash = await sha256Hex(`${clientIp}:${salt}`);
 
