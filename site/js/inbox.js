@@ -58,6 +58,7 @@
     $("logoutBtn").hidden = false;
     initPushUi();
     loadNowStatus();
+    loadPolls();
   }
 
   function loadNowStatus() {
@@ -717,6 +718,161 @@
 
   if ($("notifyBtn")) {
     $("notifyBtn").addEventListener("click", togglePushNotifications);
+  }
+
+  var polls = [];
+
+  function renderInboxPolls() {
+    var list = $("inboxPollsList");
+    if (!list) return;
+    list.innerHTML = "";
+    if (!polls.length) {
+      var empty = document.createElement("p");
+      empty.className = "note";
+      empty.textContent = "No polls yet.";
+      list.appendChild(empty);
+      return;
+    }
+    polls.forEach(function (p) {
+      var card = document.createElement("div");
+      card.className = "msg-card";
+
+      var q = document.createElement("b");
+      q.textContent = p.question;
+      card.appendChild(q);
+
+      var opts = Array.isArray(p.options) ? p.options : [];
+      var counts = Array.isArray(p.votes) ? p.votes : [];
+      var summary = document.createElement("p");
+      summary.className = "msg-origin";
+      summary.style.marginTop = ".4rem";
+      summary.textContent = opts.map(function (o, i) {
+        return o + ": " + (Number(counts[i]) || 0);
+      }).join(" · ");
+      card.appendChild(summary);
+
+      var actions = document.createElement("div");
+      actions.className = "msg-actions";
+
+      var editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "btn-sm";
+      editBtn.textContent = "Edit question";
+      editBtn.onclick = function () { editPoll(p, editBtn); };
+
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn-sm danger";
+      delBtn.textContent = "Delete";
+      delBtn.onclick = function () { deletePoll(p, delBtn); };
+
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
+      card.appendChild(actions);
+      list.appendChild(card);
+    });
+  }
+
+  function loadPolls() {
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return;
+    fetch(SUPABASE_URL + "/rest/v1/polls?select=*&order=created_at.desc", {
+      cache: "no-store",
+      headers: authHeaders()
+    })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        polls = Array.isArray(rows) ? rows : [];
+        renderInboxPolls();
+      })
+      .catch(function () {});
+  }
+
+  function editPoll(poll, btn) {
+    var next = window.prompt("Update poll question:", poll.question);
+    if (next === null) return;
+    next = next.trim();
+    if (!next) return;
+    var session = getSession();
+    if (!session) return;
+    btn.disabled = true;
+    fetch(SUPABASE_URL + "/rest/v1/polls?id=eq." + encodeURIComponent(poll.id), {
+      method: "PATCH",
+      headers: Object.assign({ Prefer: "return=minimal" }, authHeaders(session.access_token)),
+      body: JSON.stringify({ question: next })
+    })
+      .then(function (r) {
+        if (!r.ok) throw new Error("Could not update poll.");
+        poll.question = next;
+        renderInboxPolls();
+        showStatus($("inboxOut"), "ok", "Poll updated.");
+      })
+      .catch(function (err) {
+        btn.disabled = false;
+        showStatus($("inboxOut"), "err", err && err.message ? err.message : "Could not update poll.");
+      });
+  }
+
+  function deletePoll(poll, btn) {
+    if (!window.confirm("Delete this poll?")) return;
+    var session = getSession();
+    if (!session) return;
+    btn.disabled = true;
+    fetch(SUPABASE_URL + "/rest/v1/polls?id=eq." + encodeURIComponent(poll.id), {
+      method: "DELETE",
+      headers: authHeaders(session.access_token)
+    })
+      .then(function (r) {
+        if (!r.ok) throw new Error("Could not delete poll.");
+        polls = polls.filter(function (x) { return x.id !== poll.id; });
+        renderInboxPolls();
+        showStatus($("inboxOut"), "ok", "Poll deleted.");
+      })
+      .catch(function (err) {
+        btn.disabled = false;
+        showStatus($("inboxOut"), "err", err && err.message ? err.message : "Could not delete poll.");
+      });
+  }
+
+  if ($("pollForm")) {
+    $("pollForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var session = getSession();
+      if (!session) return;
+      var q = $("pollQuestion").value.trim();
+      var rawOpts = $("pollOptions").value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+      if (!q || rawOpts.length < 2) {
+        showStatus($("inboxOut"), "err", "Enter a question and at least 2 comma-separated options.");
+        return;
+      }
+      var btn = $("pollAddBtn");
+      btn.disabled = true;
+      var votes = rawOpts.map(function () { return 0; });
+      fetch(SUPABASE_URL + "/rest/v1/polls", {
+        method: "POST",
+        headers: Object.assign({ Prefer: "return=representation" }, authHeaders(session.access_token)),
+        body: JSON.stringify({ question: q, options: rawOpts, votes: votes })
+      })
+        .then(function (r) {
+          if (!r.ok) throw new Error("Could not create poll.");
+          return r.json();
+        })
+        .then(function (created) {
+          $("pollForm").reset();
+          if (Array.isArray(created) && created[0]) {
+            polls.unshift(created[0]);
+            renderInboxPolls();
+          } else {
+            loadPolls();
+          }
+          showStatus($("inboxOut"), "ok", "Poll added to /now.");
+        })
+        .catch(function (err) {
+          showStatus($("inboxOut"), "err", err && err.message ? err.message : "Could not create poll.");
+        })
+        .then(function () {
+          btn.disabled = false;
+        });
+    });
   }
 
   if ($("statusForm")) {

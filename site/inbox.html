@@ -75,6 +75,22 @@
 
     <div id="inboxOut" role="status" aria-live="polite"></div>
     <div id="list" class="inbox-list"></div>
+
+    <section class="inbox-polls">
+      <h3>Now page polls</h3>
+      <form id="pollForm" class="poll-editor" novalidate>
+        <div class="field">
+          <label for="pollQuestion">Question</label>
+          <input id="pollQuestion" maxlength="200" placeholder="Should I build a music app for Android?">
+        </div>
+        <div class="field">
+          <label for="pollOptions">Options (comma separated)</label>
+          <input id="pollOptions" placeholder="Yes, build it!, Maybe later">
+        </div>
+        <button type="submit" id="pollAddBtn" class="btn-sm primary">Add poll</button>
+      </form>
+      <div id="inboxPollsList" class="inbox-list"></div>
+    </section>
   </section>
 </main>
 

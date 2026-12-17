@@ -51,3 +51,54 @@ alter table site_status enable row level security;
 
 create policy "anyone reads status" on site_status for select to anon, authenticated using (true);
 create policy "owner updates status" on site_status for update to authenticated using (auth.uid() = '8c147751-4657-43c5-abaa-df168df951f5');
+
+-- Public polls on /now (public read + vote_poll RPC, owner-only create/edit/delete).
+create table polls (
+  id uuid primary key default gen_random_uuid(),
+  question text not null check (char_length(question) between 1 and 200),
+  options jsonb not null,
+  votes jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now()
+);
+alter table polls enable row level security;
+
+create policy "anyone reads polls"  on polls for select to anon, authenticated using (true);
+create policy "owner inserts polls" on polls for insert to authenticated with check (auth.uid() = '8c147751-4657-43c5-abaa-df168df951f5');
+create policy "owner updates polls" on polls for update to authenticated using (auth.uid() = '8c147751-4657-43c5-abaa-df168df951f5');
+create policy "owner deletes polls" on polls for delete to authenticated using (auth.uid() = '8c147751-4657-43c5-abaa-df168df951f5');
+
+create or replace function vote_poll(poll_id uuid, option_index int)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  cur_options jsonb;
+  cur_votes jsonb;
+  opt_count int;
+  cur_val int;
+begin
+  select options, votes into cur_options, cur_votes
+  from polls where id = poll_id for update;
+
+  if cur_options is null then
+    raise exception 'Poll not found';
+  end if;
+
+  opt_count := jsonb_array_length(cur_options);
+  if option_index < 0 or option_index >= opt_count then
+    raise exception 'Invalid option';
+  end if;
+
+  while jsonb_array_length(cur_votes) < opt_count loop
+    cur_votes := cur_votes || '0'::jsonb;
+  end loop;
+
+  cur_val := coalesce((cur_votes->>option_index)::int, 0) + 1;
+  cur_votes := jsonb_set(cur_votes, array[option_index::text], to_jsonb(cur_val));
+
+  update polls set votes = cur_votes where id = poll_id;
+  return cur_votes;
+end;
+$$;
