@@ -446,12 +446,19 @@ h3 {
 .links {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 1.25rem;
 }
 
 .links a {
   color: var(--accent);
   text-underline-offset: 4px;
+}
+
+.links a.btn-sm.primary {
+  color: var(--accent-ink);
+  text-decoration: none;
+  padding: .45rem 1rem;
 }
 
 .tl {
