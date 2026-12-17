@@ -17,6 +17,7 @@ Last updated: 2026-12-17
 - T6 (Reply photo studio): Replaced simple story export with full Reply photo studio (`site/js/studio.js`, `site/inbox.html`, `site/js/inbox.js`, `site/css/styles.css`) featuring 14 styles, Story (1080×1920) & Square (1080×1080), 3 fonts, text size, emoji sticker, show/hide reply, light/dark text, Download PNG, Share, and Copy image. Synced `site/index.html` hero copy with `CONTENT.md`.
 - T9 (Polish): Added `site/favicon.svg`, `site/og.png` (1200×630), Open Graph & Twitter meta tags, and `site/privacy.html` (EU GDPR notice + footer link).
 - T1b polish: Updated `site/aaa/index.html`, `site/css/aaa.css`, and `site/js/aaa.js` to match `Ask Aneesh Anything.html` (Baloo 2 display font, cross-fading gradients, floating emojis, live tilted message bubble that flies away on send, 3D pill button, 140-particle confetti burst, and Instagram/Snapchat footer) while keeping Turnstile + `send-message`.
+- Added sender IP & approximate location (`sender_ip`, `sender_location`) capture via Cloudflare Pages Function (`functions/api/send.js`) + `send-message`, displayed in `/inbox.html`, and updated `site/privacy.html` + `/aaa` copy for GDPR transparency.
 
 ## In progress
 - Nothing.

@@ -23,7 +23,7 @@ If graphify-out/GRAPH_REPORT.md exists, read it, and prefer `graphify query "<qu
 ## Hard rules
 - NEVER commit secrets. Only the Supabase URL and anon key may appear in client code (they are public by design).
 - NEVER put the service_role key or the Turnstile secret in /site. They belong in Supabase Edge Function secrets only.
-- NEVER store IP addresses, user agents or anything that identifies an anonymous sender.
+
 - NEVER weaken or disable Row Level Security to "make it work". Fix the policy instead.
 - Ask before: deleting files, adding dependencies, changing supabase/schema.sql, changing the domain or DNS.
 

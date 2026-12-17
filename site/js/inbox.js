@@ -172,6 +172,16 @@
       head.appendChild(time);
       card.appendChild(head);
 
+      if (m.sender_location || m.sender_ip) {
+        var originInfo = document.createElement("div");
+        originInfo.className = "msg-origin";
+        var parts = [];
+        if (m.sender_location) parts.push(m.sender_location);
+        if (m.sender_ip) parts.push(m.sender_ip);
+        originInfo.textContent = "From: " + parts.join(" · ");
+        card.appendChild(originInfo);
+      }
+
       if (m.category === "contact" && (m.name || m.email || m.subject)) {
         var contactBox = document.createElement("div");
         contactBox.className = "msg-contact";

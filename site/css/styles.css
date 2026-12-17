@@ -698,6 +698,12 @@ footer {
   color: var(--muted);
 }
 
+.msg-origin {
+  color: var(--muted);
+  font-size: .84rem;
+  margin-bottom: .55rem;
+}
+
 .msg-body {
   margin: 0 0 1rem;
   white-space: pre-wrap;

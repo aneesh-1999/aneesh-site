@@ -202,10 +202,10 @@
     $("send").textContent = m.btn;
     $("cf").hidden = m.anon;
     $("lockBadge").textContent = m.anon
-      ? "🔒 100% anonymous. I can’t see who you are."
+      ? "🔒 Your name isn’t shown"
       : "💌 Direct message to Aneesh";
     $("note").textContent = m.anon
-      ? "I can’t see who sends a message. Keep it fun, keep it real."
+      ? "Your name isn’t shown. Keep it fun, keep it real."
       : "Your email is only used to reply to you.";
     $("out").innerHTML = "";
     $("done").hidden = true;
@@ -354,8 +354,10 @@
 
     p.token = turnstileToken;
     $("send").disabled = true;
+    var isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+    var endpoint = isLocal ? SUPABASE_URL + "/functions/v1/send-message" : "/api/send";
 
-    fetch(SUPABASE_URL + "/functions/v1/send-message", {
+    fetch(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

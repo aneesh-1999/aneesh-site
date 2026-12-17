@@ -182,7 +182,9 @@
 
     p.token = turnstileToken;
     $("send").disabled = true;
-    fetch(SUPABASE_URL + "/functions/v1/send-message", {
+    var isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+    var endpoint = isLocal ? SUPABASE_URL + "/functions/v1/send-message" : "/api/send";
+    fetch(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
