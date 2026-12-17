@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inbox – Aneesh Dallakoti</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="logo" href="index.html">Aneesh Dallakoti</a>
+  <nav aria-label="Inbox">
+    <a href="index.html">Site</a>
+    <button type="button" id="logoutBtn" class="nav-btn" hidden>Sign out</button>
+  </nav>
+</header>
+
+<main class="inbox-main">
+  <section id="loginView" class="inbox-login">
+    <div class="card">
+      <div class="card-head">
+        <div class="avatar" aria-hidden="true">A</div>
+        <div><b>Owner inbox</b><span>Sign in to read messages.</span></div>
+      </div>
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="loginEmail">Email</label>
+          <input id="loginEmail" type="email" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="send" id="loginBtn" type="submit">Sign in</button>
+        <div id="loginOut" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+  </section>
+
+  <section id="inboxView" hidden>
+    <div class="inbox-head">
+      <div class="inbox-title">
+        <h2>Inbox</h2>
+        <span id="unreadBadge" class="badge" hidden>0 unread</span>
+      </div>
+      <button type="button" id="refreshBtn" class="btn">Refresh</button>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Filter by category">
+      <button class="tab" role="tab" aria-selected="true" data-cat="all">All</button>
+      <button class="tab" role="tab" aria-selected="false" data-cat="ask">Ask me anything</button>
+      <button class="tab" role="tab" aria-selected="false" data-cat="roast">Roast me</button>
+      <button class="tab" role="tab" aria-selected="false" data-cat="feedback">Project feedback</button>
+      <button class="tab" role="tab" aria-selected="false" data-cat="contact">Contact me</button>
+    </div>
+
+    <div id="inboxOut" role="status" aria-live="polite"></div>
+    <div id="list" class="inbox-list"></div>
+  </section>
+</main>
+
+<footer>© 2026 Aneesh Dallakoti.</footer>
+</div>
+<script src="js/config.js"></script>
+<script src="js/inbox.js"></script>
+</body>
+</html>

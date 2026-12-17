@@ -569,3 +569,160 @@ footer {
     scroll-behavior: auto;
   }
 }
+
+/* Inbox */
+[hidden] {
+  display: none !important;
+}
+
+.nav-btn {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: .95rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.nav-btn:hover {
+  color: var(--text);
+}
+
+.inbox-main {
+  padding: 2rem 0 4rem;
+  min-height: 70vh;
+}
+
+.inbox-login {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 0;
+}
+
+.inbox-login .card {
+  width: 100%;
+  max-width: 28rem;
+}
+
+.inbox-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.inbox-title {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+
+.badge {
+  font-size: .85rem;
+  font-weight: 500;
+  padding: .2rem .75rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.inbox-list {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.msg-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 1.25rem 1.4rem;
+}
+
+.msg-card.unread {
+  border-color: var(--accent);
+}
+
+.msg-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  margin-bottom: .75rem;
+}
+
+.msg-meta {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.msg-meta .tag {
+  margin-left: 0;
+}
+
+.msg-head time {
+  color: var(--muted);
+  font-size: .88rem;
+}
+
+.unread-pill {
+  font-size: .78rem;
+  font-weight: 500;
+  padding: .15rem .55rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.msg-contact {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  margin-bottom: .65rem;
+  font-size: .92rem;
+}
+
+.msg-contact span {
+  color: var(--muted);
+}
+
+.msg-body {
+  margin: 0 0 1rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.msg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.btn-sm {
+  padding: .4rem .9rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: .88rem;
+  cursor: pointer;
+}
+
+.btn-sm:hover {
+  border-color: var(--accent);
+}
+
+.btn-sm.danger:hover {
+  border-color: var(--err);
+  color: var(--err);
+}
+
+.btn-sm:disabled {
+  opacity: .55;
+  cursor: default;
+}
