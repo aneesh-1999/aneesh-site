@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&family=Noto+Sans+Devanagari:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -86,6 +87,7 @@
           </div>
           <div class="field"><label for="body" id="bodyLabel">Your question</label><textarea id="body" maxlength="300"></textarea><div class="count"><span id="n">0</span>/300</div></div>
           <div class="chips" id="chips" aria-label="Ideas to start with"></div>
+          <div id="turnstile" class="field"></div>
           <button class="send" id="send" type="submit">Send anonymously</button>
           <div id="out" role="status" aria-live="polite"></div>
           <p class="note" id="note"></p>

@@ -15,6 +15,23 @@
   var config = window.APP_CONFIG || {};
   var SUPABASE_URL = config.SUPABASE_URL || "";
   var SUPABASE_ANON_KEY = config.SUPABASE_ANON_KEY || "";
+  var TURNSTILE_SITE_KEY = config.TURNSTILE_SITE_KEY || "";
+  var turnstileToken = "";
+  var turnstileWidgetId = null;
+
+  function renderTurnstile() {
+    var el = $("turnstile");
+    if (!el || !TURNSTILE_SITE_KEY || !window.turnstile || turnstileWidgetId !== null) return;
+    turnstileWidgetId = window.turnstile.render(el, {
+      sitekey: TURNSTILE_SITE_KEY,
+      theme: document.documentElement.dataset.theme || "auto",
+      callback: function (t) { turnstileToken = t; },
+      "expired-callback": function () { turnstileToken = ""; },
+      "error-callback": function () { turnstileToken = ""; }
+    });
+  }
+  window.addEventListener("load", renderTurnstile);
+  renderTurnstile();
 
   var MODES = {
     ask: {
@@ -158,27 +175,38 @@
       return;
     }
 
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      show("err", "Please complete the verification check first.");
+      return;
+    }
+
+    p.token = turnstileToken;
     $("send").disabled = true;
-    fetch(SUPABASE_URL + "/rest/v1/messages", {
+    fetch(SUPABASE_URL + "/functions/v1/send-message", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         apikey: SUPABASE_ANON_KEY,
-        Authorization: "Bearer " + SUPABASE_ANON_KEY,
-        Prefer: "return=minimal"
+        Authorization: "Bearer " + SUPABASE_ANON_KEY
       },
       body: JSON.stringify(p)
     })
       .then(function (r) {
-        if (!r.ok) throw 0;
-        $("f").reset();
-        $("n").textContent = "0";
-        show("ok", m.anon ? "Sent! Your identity stays hidden." : "Sent! I’ll get back to you soon.");
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (!r.ok) throw new Error(d.error || "Something went wrong. Please try again.");
+          $("f").reset();
+          $("n").textContent = "0";
+          show("ok", m.anon ? "Sent! Your identity stays hidden." : "Sent! I’ll get back to you soon.");
+        });
       })
-      .catch(function () {
-        show("err", "Something went wrong. Please try again.");
+      .catch(function (err) {
+        show("err", err && err.message ? err.message : "Something went wrong. Please try again.");
       })
       .then(function () {
+        turnstileToken = "";
+        if (window.turnstile && turnstileWidgetId !== null) {
+          window.turnstile.reset(turnstileWidgetId);
+        }
         $("send").disabled = false;
       });
   });

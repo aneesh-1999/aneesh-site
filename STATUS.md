@@ -9,12 +9,13 @@ Last updated: 2026-12-17
 - T1: Split prototype/index.html into site/index.html, site/css/styles.css, and site/js/main.js.
 - T2: Applied supabase/schema.sql to Supabase project `aneesh website aaa` (`zzfseumrnofpsdgdbxkw`, `eu-west-1`) with owner UID `8c147751-4657-43c5-abaa-df168df951f5` and verified anon INSERT works and anon SELECT returns 0 rows.
 - T3: Added site/js/config.js with public Supabase URL and anon key, loaded it in site/index.html, and wired site/js/main.js to read window.APP_CONFIG for REST inserts.
+- T4: Hardened schema (dropped direct anon INSERT on `messages`, added `rate_limits` with hashed IP + RLS), created and deployed `supabase/functions/send-message/index.ts` (Turnstile verification + 5/hour rate limit), and wired Cloudflare Turnstile (`0x4AAAAAAG0vreYFh-dPYm2U`) + `/functions/v1/send-message` into `site/`. Verified bot-style request returns `403` and 6th message in an hour returns `429`.
 
 ## In progress
-- Nothing. Next up is T4.
+- Nothing. Next up is T5.
 
 ## Next
-T4 Harden: add Turnstile and the send-message Edge Function with a server-side rate limit.
+T5 Inbox: site/inbox.html with Supabase Auth, newest first, filter by category, unread badge, mark read, delete.
 
 ## Decisions log
 - 2026-12-17: Plain HTML/CSS/JS + Supabase + Cloudflare Pages for v1. Reason: simple, free, fast. Move to Next.js only for the multi-user version.
@@ -26,4 +27,4 @@ T4 Harden: add Turnstile and the send-message Edge Function with a server-side r
 - Do we want the multi-user NGL-style version later?
 
 ## Known issues
-- None. (Form is connected to Supabase REST; Turnstile and server-side rate limiting are planned in T4.)
+- None. (Turnstile site key `0x4AAAAAAG0vreYFh-dPYm2U` configured in `site/js/config.js`; ensure matching `TURNSTILE_SECRET_KEY` is saved in Supabase Edge Functions → Secrets.)
