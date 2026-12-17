@@ -127,4 +127,23 @@
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").catch(function () {});
   }
+
+  function loadNowStatus() {
+    var el = $("nowText");
+    if (!el || !SUPABASE_URL || !SUPABASE_ANON_KEY) return;
+    fetch(SUPABASE_URL + "/rest/v1/site_status?id=eq.1&select=status_text", {
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: "Bearer " + SUPABASE_ANON_KEY
+      }
+    })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        if (Array.isArray(rows) && rows[0] && rows[0].status_text) {
+          el.textContent = rows[0].status_text;
+        }
+      })
+      .catch(function () {});
+  }
+  loadNowStatus();
 })();

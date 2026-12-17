@@ -18,6 +18,7 @@ Last updated: 2026-12-17
 - T9 (Polish): Added `site/favicon.svg`, `site/og.png` (1200×630), Open Graph & Twitter meta tags, and `site/privacy.html` (EU GDPR notice + footer link).
 - T1b polish: Updated `site/aaa/index.html`, `site/css/aaa.css`, and `site/js/aaa.js` to match `Ask Aneesh Anything.html` (Baloo 2 display font, cross-fading gradients, floating emojis, live tilted message bubble that flies away on send, 3D pill button, 140-particle confetti burst, and Instagram/Snapchat footer) while keeping Turnstile + `send-message`.
 - Added sender IP & approximate location (`sender_ip`, `sender_location`) capture via Cloudflare Pages Function (`functions/api/send.js`) + `send-message`, displayed in `/inbox.html`, and updated `site/privacy.html` + `/aaa` copy for GDPR transparency.
+- Added live "Currently doing" status pill in the hero (`site/index.html`, `site/css/styles.css`, `site/js/main.js`) backed by `site_status` table + RLS (`supabase/schema.sql`) and editable from `/inbox.html`.
 
 ## In progress
 - Nothing.

@@ -57,6 +57,22 @@
     $("inboxView").hidden = false;
     $("logoutBtn").hidden = false;
     initPushUi();
+    loadNowStatus();
+  }
+
+  function loadNowStatus() {
+    var input = $("statusInput");
+    if (!input || !SUPABASE_URL || !SUPABASE_ANON_KEY) return;
+    fetch(SUPABASE_URL + "/rest/v1/site_status?id=eq.1&select=status_text", {
+      headers: authHeaders()
+    })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        if (Array.isArray(rows) && rows[0] && rows[0].status_text) {
+          input.value = rows[0].status_text;
+        }
+      })
+      .catch(function () {});
   }
 
   function authHeaders(token) {
@@ -701,6 +717,36 @@
 
   if ($("notifyBtn")) {
     $("notifyBtn").addEventListener("click", togglePushNotifications);
+  }
+
+  if ($("statusForm")) {
+    $("statusForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var session = getSession();
+      if (!session) return;
+      var text = $("statusInput").value.trim();
+      if (!text) {
+        showStatus($("inboxOut"), "err", "Write what you’re currently doing first.");
+        return;
+      }
+      var btn = $("statusSaveBtn");
+      btn.disabled = true;
+      fetch(SUPABASE_URL + "/rest/v1/site_status?id=eq.1", {
+        method: "PATCH",
+        headers: Object.assign({ Prefer: "return=minimal" }, authHeaders(session.access_token)),
+        body: JSON.stringify({ status_text: text, updated_at: new Date().toISOString() })
+      })
+        .then(function (r) {
+          if (!r.ok) throw new Error("Could not update status.");
+          showStatus($("inboxOut"), "ok", "Live status updated.");
+        })
+        .catch(function (err) {
+          showStatus($("inboxOut"), "err", err && err.message ? err.message : "Could not update status.");
+        })
+        .then(function () {
+          btn.disabled = false;
+        });
+    });
   }
 
   ensureValidSession().then(function (session) {

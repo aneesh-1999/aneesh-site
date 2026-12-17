@@ -115,6 +115,62 @@ nav a:hover {
   padding: 4rem 0 4.5rem;
 }
 
+.now-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .38rem .95rem .38rem .7rem;
+  margin: 0 0 1.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: .9rem;
+  max-width: 100%;
+}
+
+.now-dot {
+  width: .55rem;
+  height: .55rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 var(--glow);
+  flex: none;
+  animation: now-pulse 2.4s ease-out infinite;
+}
+
+.now-label {
+  color: var(--muted);
+  font-weight: 500;
+  flex: none;
+}
+
+.now-text {
+  font-weight: 500;
+  background: linear-gradient(90deg, var(--text) 0%, var(--accent) 50%, var(--text) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: now-shimmer 5.5s ease-in-out infinite, now-reveal .45s ease both;
+}
+
+@keyframes now-pulse {
+  0% { box-shadow: 0 0 0 0 var(--glow); }
+  70% { box-shadow: 0 0 0 8px rgba(139, 92, 246, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); }
+}
+
+@keyframes now-shimmer {
+  0%, 100% { background-position: 100% 0; }
+  50% { background-position: 0% 0; }
+}
+
+@keyframes now-reveal {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
 .hero::before {
   content: "";
   position: absolute;
@@ -551,8 +607,12 @@ footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero::before {
+  .hero::before, .now-dot, .now-text {
     animation: none;
+  }
+  .now-text {
+    background: none;
+    color: var(--text);
   }
   html {
     scroll-behavior: auto;
@@ -608,6 +668,32 @@ footer {
   flex-wrap: wrap;
   align-items: center;
   gap: .5rem;
+}
+
+.status-editor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: .85rem 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.status-editor label {
+  margin: 0;
+  font-size: .88rem;
+  color: var(--muted);
+  flex: none;
+}
+
+.status-editor input {
+  flex: 1 1 14rem;
+  padding: .55rem .85rem;
+  border-radius: 12px;
+  font-size: .95rem;
 }
 
 .inbox-title {

@@ -59,6 +59,12 @@
       </div>
     </div>
 
+    <form id="statusForm" class="status-editor" novalidate>
+      <label for="statusInput">Currently doing</label>
+      <input id="statusInput" maxlength="140" placeholder="Working on my website">
+      <button type="submit" id="statusSaveBtn" class="btn-sm primary">Update status</button>
+    </form>
+
     <div class="tabs" role="tablist" aria-label="Filter by category">
       <button class="tab" role="tab" aria-selected="true" data-cat="all">All</button>
       <button class="tab" role="tab" aria-selected="false" data-cat="ask">Ask me anything</button>

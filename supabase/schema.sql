@@ -40,3 +40,14 @@ alter table push_subscriptions enable row level security;
 create policy "owner reads push"   on push_subscriptions for select to authenticated using (auth.uid() = '8c147751-4657-43c5-abaa-df168df951f5');
 create policy "owner inserts push" on push_subscriptions for insert to authenticated with check (auth.uid() = '8c147751-4657-43c5-abaa-df168df951f5');
 create policy "owner deletes push" on push_subscriptions for delete to authenticated using (auth.uid() = '8c147751-4657-43c5-abaa-df168df951f5');
+
+-- Live "Currently doing" status shown in the hero (public read, owner-only update).
+create table site_status (
+  id int primary key default 1 check (id = 1),
+  status_text text not null check (char_length(status_text) between 1 and 140),
+  updated_at timestamptz not null default now()
+);
+alter table site_status enable row level security;
+
+create policy "anyone reads status" on site_status for select to anon, authenticated using (true);
+create policy "owner updates status" on site_status for update to authenticated using (auth.uid() = '8c147751-4657-43c5-abaa-df168df951f5');
