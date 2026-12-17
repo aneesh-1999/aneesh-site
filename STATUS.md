@@ -15,12 +15,14 @@ Last updated: 2026-12-17
 - T7: Added PWA manifest (`site/manifest.webmanifest`), PNG icons (`site/icons/`), service worker (`site/sw.js`), install prompt & push opt-in (`site/inbox.html`, `site/js/inbox.js`), `push_subscriptions` table + RLS (`supabase/schema.sql`), and Web Push delivery in `send-message`.
 - T1b: Built `/aaa` fun-mode page (`site/aaa/index.html`, `site/css/aaa.css`, `site/js/aaa.js`) and Cloudflare Pages `site/_redirects` with deep-linked tabs (`#ask`, `#roast`, `#feedback`, `#contact`), per-tab gradients, NGL-style card, Shuffle ideas, confetti burst, success screen, haptic feedback, `prefers-reduced-motion`, light/dark support, and Turnstile + `send-message` integration.
 - T6 (Reply photo studio): Replaced simple story export with full Reply photo studio (`site/js/studio.js`, `site/inbox.html`, `site/js/inbox.js`, `site/css/styles.css`) featuring 14 styles, Story (1080×1920) & Square (1080×1080), 3 fonts, text size, emoji sticker, show/hide reply, light/dark text, Download PNG, Share, and Copy image. Synced `site/index.html` hero copy with `CONTENT.md`.
+- T9 (Polish): Added `site/favicon.svg`, `site/og.png` (1200×630), Open Graph & Twitter meta tags, and `site/privacy.html` (EU GDPR notice + footer link).
+- T1b polish: Updated `site/aaa/index.html`, `site/css/aaa.css`, and `site/js/aaa.js` to match `Ask Aneesh Anything.html` (Baloo 2 display font, cross-fading gradients, floating emojis, live tilted message bubble that flies away on send, 3D pill button, 140-particle confetti burst, and Instagram/Snapchat footer) while keeping Turnstile + `send-message`.
 
 ## In progress
 - Nothing.
 
 ## Next
-Commit & push T6 Reply photo studio (plus hero copy sync) to `main` for Cloudflare Pages, then proceed to T9 Polish when ready.
+Commit & push T9 to `main` for Cloudflare Pages, and optionally connect custom domain `anishdallakoti.com.np` (T8) or plan T10 later.
 
 ## Decisions log
 - 2026-12-17: Plain HTML/CSS/JS + Supabase + Cloudflare Pages for v1. Reason: simple, free, fast. Move to Next.js only for the multi-user version.
