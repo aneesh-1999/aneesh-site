@@ -12,9 +12,9 @@
     setInterval(tick, 15000);
   } catch (e) {}
 
-  // Connect your Supabase project here when you deploy (table: messages).
-  var SUPABASE_URL = "";
-  var SUPABASE_ANON_KEY = "";
+  var config = window.APP_CONFIG || {};
+  var SUPABASE_URL = config.SUPABASE_URL || "";
+  var SUPABASE_ANON_KEY = config.SUPABASE_ANON_KEY || "";
 
   var MODES = {
     ask: {
