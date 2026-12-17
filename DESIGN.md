@@ -26,3 +26,6 @@ One gentle hero glow entrance. Hover: border turns accent. Respect prefers-reduc
 
 ## Do not
 No stock gradients everywhere, no emoji as UI icons, no ALL-CAPS labels, no numbered section markers, no cookie-cutter feature cards, no new colors outside the tokens.
+
+## /aaa fun mode
+The minimal dark style above applies to the portfolio. The `/aaa` page is the one place allowed to be loud, colorful, and playful, with its own palette per tab (Ask = pink to orange, Roast = red to hot orange, Feedback = blue to teal, Contact = brand purple to indigo), floating background shapes/sparkles, confetti burst on send, and high-contrast readable text on every gradient.

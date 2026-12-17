@@ -1,6 +1,6 @@
 # CONTENT.md (copy source of truth)
 
-Hero: "नमस्ते, I’m Aneesh." / "Born in Chitwan, now working in Malta. By day I’m an IT assistant. The rest of the time I build apps, wander around with a camera and listen to old songs."
+Hero: "नमस्ते, I’m Aneesh." / "From Chitwan to Malta, one curious step at a time. I build apps, take photos of everyday things, and keep a soft spot for old songs."
 Clocks: Malta (Europe/Malta), Chitwan (Asia/Kathmandu).
 
 Apps

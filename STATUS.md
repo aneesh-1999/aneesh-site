@@ -13,16 +13,18 @@ Last updated: 2026-12-17
 - T5: Built private owner inbox (`site/inbox.html`, `site/js/inbox.js`, inbox styles in `site/css/styles.css`) with Supabase Auth login, newest-first list, category filter tabs, unread badge, mark read/unread, delete, and `textContent`-only rendering.
 - T6: Added reply field + `Save reply` (`PATCH messages.reply`) and `Share as story` 1080×1920 PNG canvas download in `site/js/inbox.js` and `site/css/styles.css`.
 - T7: Added PWA manifest (`site/manifest.webmanifest`), PNG icons (`site/icons/`), service worker (`site/sw.js`), install prompt & push opt-in (`site/inbox.html`, `site/js/inbox.js`), `push_subscriptions` table + RLS (`supabase/schema.sql`), and Web Push delivery in `send-message`.
+- T1b: Built `/aaa` fun-mode page (`site/aaa/index.html`, `site/css/aaa.css`, `site/js/aaa.js`) and Cloudflare Pages `site/_redirects` with deep-linked tabs (`#ask`, `#roast`, `#feedback`, `#contact`), per-tab gradients, NGL-style card, Shuffle ideas, confetti burst, success screen, haptic feedback, `prefers-reduced-motion`, light/dark support, and Turnstile + `send-message` integration.
 
 ## In progress
-- Nothing. Next up is T8.
+- Nothing.
 
 ## Next
-T8 Deploy: GitHub repo, Cloudflare Pages, custom domain, HTTPS. Smoke test a real message end to end.
+T8 / T6 updates: deploy T1b to `https://aneesh-site.pages.dev`, or update the portfolio hero in `site/index.html` / upgrade `/inbox` to the T6 Reply photo studio.
 
 ## Decisions log
 - 2026-12-17: Plain HTML/CSS/JS + Supabase + Cloudflare Pages for v1. Reason: simple, free, fast. Move to Next.js only for the multi-user version.
 - 2026-12-17: Anonymous means no IP, no user agent stored.
+- 2026-12-17: Added `/aaa fun mode` to DESIGN.md, updated hero copy in CONTENT.md (removed IT assistant from hero), and added T1b + expanded T6 (Reply photo studio) in TASKS.md.
 
 ## Open questions
 - Where is the .com.np domain registered and who hosts its DNS?
