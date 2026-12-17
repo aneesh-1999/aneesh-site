@@ -305,17 +305,26 @@
     $("out").firstChild.textContent = t;
   }
 
-  function rateOk() {
+  function isRateLimited() {
     try {
       var n = Date.now();
       var l = JSON.parse(localStorage.getItem("aaa_sent") || "[]").filter(function (t) {
         return n - t < 3600000;
       });
-      if (l.length >= 5) return false;
+      return l.length >= 5;
+    } catch (e) {}
+    return false;
+  }
+
+  function recordSend() {
+    try {
+      var n = Date.now();
+      var l = JSON.parse(localStorage.getItem("aaa_sent") || "[]").filter(function (t) {
+        return n - t < 3600000;
+      });
       l.push(n);
       localStorage.setItem("aaa_sent", JSON.stringify(l));
     } catch (e) {}
-    return true;
   }
 
   $("f").addEventListener("submit", function (e) {
@@ -343,12 +352,12 @@
       show("This preview isn’t connected to an inbox yet, so nothing was sent.");
       return;
     }
-    if (!rateOk()) {
-      show("You’ve sent a few already. Please try again in an hour.");
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      show("Verification isn’t ready yet — wait a second and try again.");
       return;
     }
-    if (TURNSTILE_SITE_KEY && !turnstileToken) {
-      show("Please complete the verification check first.");
+    if (isRateLimited()) {
+      show("You’ve sent 5 messages in the last hour. Please try again later.");
       return;
     }
 
@@ -368,12 +377,18 @@
     })
       .then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (d) {
-          if (!r.ok) throw new Error(d.error || "Something went wrong. Please try again.");
+          if (!r.ok) {
+            var reason = d.error || d.message || ("Server returned HTTP " + r.status + ".");
+            throw new Error(reason);
+          }
+          recordSend();
           success(m.anon);
         });
       })
       .catch(function (err) {
-        show(err && err.message ? err.message : "Something went wrong. Please try again.");
+        var msg = (err && err.message) ? err.message : "Network error — please check your connection.";
+        show("Not sent: " + msg);
+        $("out").scrollIntoView({ behavior: "smooth", block: "nearest" });
         $("send").disabled = false;
       })
       .then(function () {
