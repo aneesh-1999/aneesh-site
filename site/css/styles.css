@@ -310,6 +310,71 @@ h2 {
   border-top: 1px solid var(--line);
 }
 
+.app-sur {
+  position: relative;
+  padding: 1.35rem 1.4rem 1.5rem;
+  margin-bottom: 1.75rem;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: radial-gradient(circle at 90% 15%, var(--glow), transparent 58%), var(--surface);
+}
+
+.app-sur + .app {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.app-head {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  margin-bottom: .65rem;
+}
+
+.app-head h3 {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem;
+}
+
+.app-icon {
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 13px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  flex: none;
+}
+
+.eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 1rem;
+  margin-left: .45rem;
+  vertical-align: middle;
+}
+
+.eq i {
+  display: block;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--accent);
+  height: 40%;
+  animation: eq-bars 1.1s ease-in-out infinite;
+}
+
+.eq i:nth-child(2) { animation-delay: .2s; height: 85%; }
+.eq i:nth-child(3) { animation-delay: .4s; height: 55%; }
+.eq i:nth-child(4) { animation-delay: .6s; height: 95%; }
+
+@keyframes eq-bars {
+  0%, 100% { transform: scaleY(.35); }
+  50% { transform: scaleY(1); }
+}
+
 h3 {
   font-family: var(--display);
   font-size: 1.7rem;
@@ -624,7 +689,7 @@ footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero::before, .now-dot, .now-text, .now-hero-title {
+  .hero::before, .now-dot, .now-text, .now-hero-title, .eq i {
     animation: none;
   }
   .now-text, .now-hero-title {
