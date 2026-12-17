@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aneesh Dallakoti – Developer, designer & IT assistant</title>
+<meta name="claude:search" content="Personal website of Aneesh (Anish) Dallakoti, a self-taught developer and UI/UX designer from Chitwan, Nepal who now works as an IT assistant in Malta. Shows a live Malta and Nepal clock, his apps (Sur Music, Leftovers), his story, his interests, and an anonymous Ask Me Anything and roast form. Dark, minimal, purple accents.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&family=Noto+Sans+Devanagari:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e0c14;--surface:#16131f;--text:#ece9f5;--muted:#a19cb5;--line:#2a2538;
+  --accent:#a78bfa;--accent-ink:#17102e;--glow:rgba(139,92,246,.38);--err:#ff8a9b;
+  --display:"Bricolage Grotesque","Noto Sans Devanagari","Helvetica Neue",Arial,sans-serif;
+  --body:"Instrument Sans","Helvetica Neue",Arial,sans-serif;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark;
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#faf8ff;--surface:#f0ebfc;--text:#1c1730;--muted:#5f5877;--line:#ddd5f2;--accent:#6d4adf;--accent-ink:#fff;--glow:rgba(139,92,246,.2);--err:#c2243f;color-scheme:light}}
+:root[data-theme="light"]{--bg:#faf8ff;--surface:#f0ebfc;--text:#1c1730;--muted:#5f5877;--line:#ddd5f2;--accent:#6d4adf;--accent-ink:#fff;--glow:rgba(139,92,246,.2);--err:#c2243f;color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:1.0625rem/1.65 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.wrap{max-width:64rem;margin:0 auto;padding:0 1.5rem}
+header{display:flex;justify-content:space-between;align-items:center;padding:1.5rem 0}
+.logo{font-family:var(--display);font-weight:700;text-decoration:none}
+nav{display:flex;gap:1.5rem}
+nav a{color:var(--muted);text-decoration:none;font-size:.95rem}
+nav a:hover{color:var(--text)}
+.hero{position:relative;padding:4rem 0 4.5rem}
+.hero::before{content:"";position:absolute;width:42rem;height:42rem;right:-16rem;top:-10rem;background:radial-gradient(circle,var(--glow),transparent 65%);pointer-events:none;animation:rise 1.6s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(2rem)}to{opacity:1;transform:none}}
+h1{position:relative;font-family:var(--display);font-weight:700;font-size:clamp(3.1rem,12vw,8rem);line-height:.96;letter-spacing:-.04em;margin:0 0 1.75rem}
+.lead{position:relative;max-width:36rem;color:var(--muted);font-size:1.25rem;margin:0 0 2rem}
+.clocks{position:relative;display:flex;flex-wrap:wrap;gap:.75rem;margin:0 0 2.25rem}
+.clock{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:.7rem 1.1rem;min-width:9.5rem}
+.clock b{display:block;font-family:var(--display);font-weight:500;font-size:1.9rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.clock span{color:var(--muted);font-size:.9rem}
+.btns{position:relative;display:flex;flex-wrap:wrap;gap:.75rem}
+.btn{display:inline-block;padding:.8rem 1.4rem;border-radius:999px;font-weight:500;text-decoration:none;border:1px solid var(--line)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:hover{border-color:var(--accent)}
+.sec{display:grid;grid-template-columns:13rem 1fr;gap:1rem 3rem;padding:3.5rem 0;border-top:1px solid var(--line)}
+h2{font-family:var(--display);font-size:1.5rem;letter-spacing:-.02em;margin:0;align-self:start}
+.app{padding:0 0 1.75rem}
+.app+.app{padding-top:1.75rem;border-top:1px solid var(--line)}
+h3{font-family:var(--display);font-size:1.7rem;letter-spacing:-.02em;margin:0 0 .5rem}
+.tag{font-size:.82rem;font-weight:400;margin-left:.4rem;padding:.15rem .65rem;border-radius:999px;background:var(--surface);color:var(--muted);border:1px solid var(--line);vertical-align:middle;letter-spacing:0}
+.app p{margin:0 0 .8rem;max-width:34rem}
+.links{display:flex;flex-wrap:wrap;gap:1.25rem}
+.links a{color:var(--accent);text-underline-offset:4px}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:8rem 1fr;gap:.25rem 1.5rem;padding:1.1rem 0;border-bottom:1px solid var(--line)}
+.tl li:first-child{padding-top:0}
+.tl time{color:var(--muted)}
+.tl b{font-family:var(--display);font-weight:500;font-size:1.2rem}
+.tl p{margin:.2rem 0 0;max-width:34rem}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-bottom:2rem}
+.three b{font-family:var(--display);font-weight:500;font-size:1.2rem;display:block}
+.three p{margin:.2rem 0 0;color:var(--muted)}
+blockquote{margin:0;font-family:var(--display);font-size:1.5rem;line-height:1.3;letter-spacing:-.01em;max-width:30rem}
+.tabs{display:flex;gap:.5rem;overflow-x:auto;padding-bottom:.25rem;margin-bottom:1rem;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:.55rem 1.1rem;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:.95rem;cursor:pointer}
+.tab:hover{border-color:var(--accent);color:var(--text)}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
+.card{max-width:34rem;background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.card-head{padding:1.1rem 1.4rem;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.8rem}
+.avatar{width:2.6rem;height:2.6rem;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:1.2rem;flex:none}
+.card-head b{display:block;font-family:var(--display);font-weight:500}
+.card-head span{color:var(--muted);font-size:.9rem}
+form{padding:1.4rem}
+label{display:block;font-size:.92rem;color:var(--muted);margin:0 0 .4rem}
+input,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:.85rem 1rem;font:inherit}
+textarea{min-height:8rem;resize:vertical;font-size:1.1rem}
+.field{margin-bottom:1rem}
+.count{text-align:right;color:var(--muted);font-size:.85rem;margin-top:.3rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.1rem}
+.chip{padding:.4rem .85rem;border-radius:999px;border:1px dashed var(--line);background:transparent;color:var(--muted);font:inherit;font-size:.9rem;cursor:pointer;text-align:left}
+.chip:hover{border-color:var(--accent);color:var(--text)}
+.send{width:100%;padding:1rem;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:500;font-size:1.05rem;cursor:pointer}
+.send:disabled{opacity:.6;cursor:default}
+.note{color:var(--muted);font-size:.9rem;margin:1rem 0 0}
+.msg{margin:1rem 0 0;padding:.9rem 1rem;border-radius:14px;border:1px solid var(--line);font-size:.95rem}
+.msg.ok{border-color:var(--accent)}.msg.err{border-color:var(--err);color:var(--err)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.contact p{margin:0 0 1.5rem;max-width:32rem;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:.75rem}
+footer{padding:2rem 0 3rem;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line)}
+@media (max-width:48rem){.sec{grid-template-columns:1fr;padding:2.5rem 0}.three{grid-template-columns:1fr}.tl li{grid-template-columns:1fr}nav{gap:1rem}.hero{padding:2.5rem 0 3.5rem}}
+@media (prefers-reduced-motion:reduce){.hero::before{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="logo" href="#top">Aneesh Dallakoti</a>
+  <nav aria-label="Main"><a href="#apps">Apps</a><a href="#story">Story</a><a href="#ask">Ask me</a><a href="#contact">Contact</a></nav>
+</header>
+<main id="top">
+  <div class="hero">
+    <h1>नमस्ते,<br>I’m Aneesh.</h1>
+    <p class="lead">Born in Chitwan, now working in Malta. By day I’m an IT assistant. The rest of the time I build apps, wander around with a camera and listen to old songs.</p>
+    <div class="clocks" aria-label="Local times">
+      <div class="clock"><b id="c-mt">--:--</b><span>Malta, where I am</span></div>
+      <div class="clock"><b id="c-np">--:--</b><span>Chitwan, where I’m from</span></div>
+    </div>
+    <div class="btns"><a class="btn primary" href="#ask">Ask me anything</a><a class="btn" href="#apps">See what I’ve built</a></div>
+  </div>
+
+  <section class="sec" id="apps">
+    <h2>What I’ve built</h2>
+    <div>
+      <article class="app"><h3>Sur Music <span class="tag">iOS</span><span class="tag">macOS</span></h3>
+        <p>A music app made for iPhone and Mac, designed to feel at home on both.</p>
+        <div class="links"><a href="https://github.com/aneesh-1999/sur-music" target="_blank" rel="noopener">Mac source code</a><a href="https://github.com/aneesh-1999/sur-music-ios" target="_blank" rel="noopener">iOS source code</a></div></article>
+      <article class="app"><h3>Leftovers <span class="tag">Android</span><span class="tag">iOS</span></h3>
+        <p>A personal finance and household app. The Android version is built with Kotlin, and the native iOS version is in progress.</p>
+        <div class="links"><a href="https://github.com/aneesh-1999/Leftovers" target="_blank" rel="noopener">Source code</a></div></article>
+      <article class="app"><h3>Next up <span class="tag">Web</span><span class="tag">Mobile</span></h3>
+        <p>More finance tools and web apps. My goal is that every one of them is free to use.</p>
+        <div class="links"><a href="https://github.com/aneesh-1999" target="_blank" rel="noopener">Follow on GitHub</a></div></article>
+    </div>
+  </section>
+
+  <section class="sec" id="story">
+    <h2>My story</h2>
+    <ul class="tl">
+      <li><time>1999</time><div><b>Born in Nepal</b><p>Where my curiosity and my open-minded, try-everything spirit began.</p></div></li>
+      <li><time>Over the years</time><div><b>Our family furniture business</b><p>Accounting and sales, stock and delivery, and leading the workshop artisans. I saw every step, from raw wood to a finished room.</p></div></li>
+      <li><time>2021–2025</time><div><b>Branch Manager, Lubrixis Engine Oil</b><p>Ran the Chitwan branch: customers, team, logistics and results.</p></div></li>
+      <li><time>May 11, 2026</time><div><b>Moved to Malta</b><p>Arrived as a temporary worker and settled into island life.</p></div></li>
+      <li><time>Today</time><div><b>IT Assistant</b><p>Fixing systems, supporting hardware and software, and teaching myself full-stack development on the side.</p></div></li>
+    </ul>
+  </section>
+
+  <section class="sec" id="off">
+    <h2>Off the clock</h2>
+    <div>
+      <div class="three">
+        <div><b>Exploring</b><p>Hidden spots, local landmarks and landscapes.</p></div>
+        <div><b>Photography</b><p>Small details, shapes and scenes from daily life.</p></div>
+        <div><b>Classic music</b><p>Nostalgic melodies, old songs and acoustic tracks.</p></div>
+      </div>
+      <blockquote>“Sometimes I want to know everything but not perfect in a single thing.”</blockquote>
+    </div>
+  </section>
+
+  <section class="sec" id="ask">
+    <h2>Ask Aneesh Anything</h2>
+    <div>
+      <p class="lead" style="margin-top:0">Send me a question, a confession, a roast or some honest feedback. Messages are anonymous, so say what you really think.</p>
+      <div class="tabs" role="tablist" aria-label="Message type">
+        <button class="tab" role="tab" aria-selected="true" data-k="ask">Ask me anything</button>
+        <button class="tab" role="tab" aria-selected="false" data-k="roast">Roast me</button>
+        <button class="tab" role="tab" aria-selected="false" data-k="feedback">Project feedback</button>
+        <button class="tab" role="tab" aria-selected="false" data-k="contact">Contact me</button>
+      </div>
+      <div class="card" role="tabpanel">
+        <div class="card-head"><div class="avatar" aria-hidden="true">A</div><div><b id="title">Ask me anything</b><span id="hint"></span></div></div>
+        <form id="f" novalidate>
+          <div class="hp"><label>Leave this empty<input id="hp" tabindex="-1" autocomplete="off"></label></div>
+          <div id="contactFields" hidden>
+            <div class="field"><label for="name">Your name</label><input id="name" autocomplete="name"></div>
+            <div class="field"><label for="email">Your email</label><input id="email" type="email" autocomplete="email"></div>
+            <div class="field"><label for="subject">Subject</label><input id="subject"></div>
+          </div>
+          <div class="field"><label for="body" id="bodyLabel">Your question</label><textarea id="body" maxlength="300"></textarea><div class="count"><span id="n">0</span>/300</div></div>
+          <div class="chips" id="chips" aria-label="Ideas to start with"></div>
+          <button class="send" id="send" type="submit">Send anonymously</button>
+          <div id="out" role="status" aria-live="polite"></div>
+          <p class="note" id="note"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec contact" id="contact">
+    <h2>Say hello</h2>
+    <div>
+      <p>Have a project, a collaboration idea or an IT problem? Pick whatever is easiest.</p>
+      <div class="row">
+        <a class="btn primary" href="mailto:work.anishdallakoti@gmail.com">Email me</a>
+        <a class="btn" href="https://wa.me/9779865236409" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn" href="https://www.instagram.com/iam_aneesh.d/" target="_blank" rel="noopener">Instagram</a>
+        <a class="btn" href="https://www.snapchat.com/add/aneesh_dc" target="_blank" rel="noopener">Snapchat</a>
+        <a class="btn" href="https://github.com/aneesh-1999" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>© 2026 Aneesh Dallakoti. Made in Malta, from Nepal.</footer>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function tick(){var d=new Date(),o={hour:"2-digit",minute:"2-digit",hour12:false};
+  $("c-mt").textContent=d.toLocaleTimeString("en-GB",Object.assign({timeZone:"Europe/Malta"},o));
+  $("c-np").textContent=d.toLocaleTimeString("en-GB",Object.assign({timeZone:"Asia/Kathmandu"},o))}
+try{tick();setInterval(tick,15000)}catch(e){}
+// Connect your Supabase project here when you deploy (table: messages).
+var SUPABASE_URL="",SUPABASE_ANON_KEY="";
+var MODES={
+  ask:{title:"Ask me anything",hint:"Questions and confessions, no name needed.",label:"Your question",ph:"Type your question here",btn:"Send anonymously",anon:true,chips:["What’s the best place you’ve seen in Malta?","What’s your dream app to build?","What do you miss most about Nepal?","Tell me a secret"]},
+  roast:{title:"Roast me",hint:"Brutally honest, in good fun.",label:"Your roast",ph:"Go ahead, roast me",btn:"Roast anonymously",anon:true,chips:["Jack of all trades, master of…","Your camera roll is just Malta walls"]},
+  feedback:{title:"Project feedback",hint:"Honest thoughts on my apps and ideas.",label:"Your feedback",ph:"Which app or idea, and what would make it better?",btn:"Send feedback",anon:true,chips:["I’d love a feature that…","The design could improve by…"]},
+  contact:{title:"Contact me",hint:"A direct message. Add your email if you want a reply.",label:"Your message",ph:"Hi Aneesh, let’s talk about…",btn:"Send message",anon:false,chips:[]}
+};
+var mode="ask";
+function setMode(k){mode=k;var m=MODES[k];
+  document.querySelectorAll(".tab").forEach(function(t){t.setAttribute("aria-selected",t.dataset.k===k?"true":"false")});
+  $("title").textContent=m.title;$("hint").textContent=m.hint;$("bodyLabel").textContent=m.label;$("body").placeholder=m.ph;$("send").textContent=m.btn;$("contactFields").hidden=m.anon;
+  $("note").textContent=m.anon?"I can’t see who sends a message. Please keep it kind enough to answer.":"Your details are only used to reply to you.";
+  var c=$("chips");c.innerHTML="";
+  m.chips.forEach(function(t){var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=t;b.onclick=function(){$("body").value=t;$("n").textContent=t.length;$("body").focus()};c.appendChild(b)});
+  $("out").innerHTML=""}
+document.querySelectorAll(".tab").forEach(function(t){t.onclick=function(){setMode(t.dataset.k)}});
+$("body").addEventListener("input",function(){$("n").textContent=$("body").value.length});
+function show(c,t){$("out").innerHTML='<div class="msg '+c+'"></div>';$("out").firstChild.textContent=t}
+function rateOk(){try{var n=Date.now(),l=JSON.parse(localStorage.getItem("aaa_sent")||"[]").filter(function(t){return n-t<3600000});if(l.length>=5)return false;l.push(n);localStorage.setItem("aaa_sent",JSON.stringify(l))}catch(e){}return true}
+$("f").addEventListener("submit",function(e){e.preventDefault();
+  var text=$("body").value.trim();if(!text){show("err","Write a message first.");return}
+  if($("hp").value)return;
+  var m=MODES[mode],p={category:mode,body:text};
+  if(!m.anon){p.name=$("name").value.trim();p.email=$("email").value.trim();p.subject=$("subject").value.trim();
+    if(p.email&&!/^\S+@\S+\.\S+$/.test(p.email)){show("err","That email doesn’t look right.");return}}
+  if(!SUPABASE_URL){show("err","This preview isn’t connected to an inbox yet, so nothing was sent.");return}
+  if(!rateOk()){show("err","You’ve sent a few messages already. Please try again in an hour.");return}
+  $("send").disabled=true;
+  fetch(SUPABASE_URL+"/rest/v1/messages",{method:"POST",headers:{"Content-Type":"application/json",apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+SUPABASE_ANON_KEY,Prefer:"return=minimal"},body:JSON.stringify(p)})
+  .then(function(r){if(!r.ok)throw 0;$("f").reset();$("n").textContent="0";show("ok",m.anon?"Sent! Your identity stays hidden.":"Sent! I’ll get back to you soon.")})
+  .catch(function(){show("err","Something went wrong. Please try again.")})
+  .then(function(){$("send").disabled=false})});
+setMode("ask");
+})();
+</script>
+</body>
+</html>
