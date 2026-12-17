@@ -73,7 +73,82 @@
 
 <footer>© 2026 Aneesh Dallakoti.</footer>
 </div>
+
+<div id="studioModal" class="studio-modal" role="dialog" aria-modal="true" aria-labelledby="studioTitle" hidden>
+  <div class="studio-dialog">
+    <div class="studio-top">
+      <h3 id="studioTitle">Reply photo studio</h3>
+      <button type="button" id="studioClose" class="btn-sm">Close</button>
+    </div>
+    <div class="studio-body">
+      <div class="studio-preview">
+        <canvas id="studioCanvas"></canvas>
+      </div>
+      <div class="studio-controls">
+        <div class="field">
+          <label>Style</label>
+          <div id="studioStyles" class="style-grid"></div>
+        </div>
+        <div class="studio-row">
+          <div class="field">
+            <label for="studioFormat">Format</label>
+            <select id="studioFormat">
+              <option value="story">Story (1080×1920)</option>
+              <option value="square">Square (1080×1080)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="studioFont">Font</label>
+            <select id="studioFont">
+              <option value="display">Bricolage</option>
+              <option value="sans">Instrument Sans</option>
+              <option value="mono">Monospace</option>
+            </select>
+          </div>
+        </div>
+        <div class="studio-row">
+          <div class="field">
+            <label for="studioSize">Text size</label>
+            <input id="studioSize" type="range" min="30" max="62" value="46">
+          </div>
+          <div class="field">
+            <label for="studioSticker">Sticker</label>
+            <select id="studioSticker">
+              <option value="">None</option>
+              <option value="🔥">🔥</option>
+              <option value="✨">✨</option>
+              <option value="💀">💀</option>
+              <option value="❤️">❤️</option>
+              <option value="😂">😂</option>
+              <option value="👀">👀</option>
+            </select>
+          </div>
+        </div>
+        <div class="studio-row">
+          <div class="field">
+            <label for="studioTextTone">Reply text</label>
+            <select id="studioTextTone">
+              <option value="light">Light text</option>
+              <option value="dark">Dark text</option>
+            </select>
+          </div>
+          <div class="field studio-check">
+            <label><input type="checkbox" id="studioShowReply" checked> Show reply</label>
+          </div>
+        </div>
+        <div class="studio-actions">
+          <button type="button" id="studioDownload" class="btn-sm primary">Download PNG</button>
+          <button type="button" id="studioShare" class="btn-sm">Share</button>
+          <button type="button" id="studioCopy" class="btn-sm">Copy image</button>
+        </div>
+        <p id="studioStatus" class="studio-status" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="js/config.js"></script>
+<script src="js/studio.js"></script>
 <script src="js/inbox.js"></script>
 </body>
 </html>

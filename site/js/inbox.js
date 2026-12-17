@@ -227,8 +227,12 @@
       var shareBtn = document.createElement("button");
       shareBtn.type = "button";
       shareBtn.className = "btn-sm";
-      shareBtn.textContent = "Share as story";
-      shareBtn.onclick = function () { shareAsStory(m, replyInput.value); };
+      shareBtn.textContent = "Reply as photo";
+      shareBtn.onclick = function () {
+        if (window.ReplyPhotoStudio) {
+          window.ReplyPhotoStudio.open(m, replyInput.value);
+        }
+      };
 
       var toggleBtn = document.createElement("button");
       toggleBtn.type = "button";

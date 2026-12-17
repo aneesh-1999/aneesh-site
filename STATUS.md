@@ -14,12 +14,13 @@ Last updated: 2026-12-17
 - T6: Added reply field + `Save reply` (`PATCH messages.reply`) and `Share as story` 1080×1920 PNG canvas download in `site/js/inbox.js` and `site/css/styles.css`.
 - T7: Added PWA manifest (`site/manifest.webmanifest`), PNG icons (`site/icons/`), service worker (`site/sw.js`), install prompt & push opt-in (`site/inbox.html`, `site/js/inbox.js`), `push_subscriptions` table + RLS (`supabase/schema.sql`), and Web Push delivery in `send-message`.
 - T1b: Built `/aaa` fun-mode page (`site/aaa/index.html`, `site/css/aaa.css`, `site/js/aaa.js`) and Cloudflare Pages `site/_redirects` with deep-linked tabs (`#ask`, `#roast`, `#feedback`, `#contact`), per-tab gradients, NGL-style card, Shuffle ideas, confetti burst, success screen, haptic feedback, `prefers-reduced-motion`, light/dark support, and Turnstile + `send-message` integration.
+- T6 (Reply photo studio): Replaced simple story export with full Reply photo studio (`site/js/studio.js`, `site/inbox.html`, `site/js/inbox.js`, `site/css/styles.css`) featuring 14 styles, Story (1080×1920) & Square (1080×1080), 3 fonts, text size, emoji sticker, show/hide reply, light/dark text, Download PNG, Share, and Copy image. Synced `site/index.html` hero copy with `CONTENT.md`.
 
 ## In progress
 - Nothing.
 
 ## Next
-T8 / T6 updates: deploy T1b to `https://aneesh-site.pages.dev`, or update the portfolio hero in `site/index.html` / upgrade `/inbox` to the T6 Reply photo studio.
+Commit & push T6 Reply photo studio (plus hero copy sync) to `main` for Cloudflare Pages, then proceed to T9 Polish when ready.
 
 ## Decisions log
 - 2026-12-17: Plain HTML/CSS/JS + Supabase + Cloudflare Pages for v1. Reason: simple, free, fast. Move to Next.js only for the multi-user version.
