@@ -24,7 +24,7 @@
       emo: ["💬", "✨", "❓", "🫣", "💭", "⭐"],
       lead: "👀 This is how I’ll see it",
       chips: [
-        "What’s the best place you’ve seen in Malta?",
+        "What’s the best place you’ve visited?",
         "What’s your dream app to build?",
         "What do you miss most about Nepal?",
         "Tell me a secret",
@@ -50,7 +50,7 @@
       lead: "🔥 Incoming roast",
       chips: [
         "Jack of all trades, master of…",
-        "Your camera roll is just Malta walls",
+        "Your camera roll is just random walls",
         "Your apps are free because…",
         "You said ‘just five minutes’ about…",
         "Your code has more TODOs than…"

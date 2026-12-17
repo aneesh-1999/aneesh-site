@@ -16,7 +16,7 @@ Max width 64rem. Sections are a two-column grid: title on the left (13rem), cont
 Dividers are 1px var(--line). Radius: 14px inputs, 16px small cards, 22px main card, 999px buttons and pills.
 
 ## Signature element
-The live Malta and Chitwan clocks in the hero (Intl time zones Europe/Malta and Asia/Kathmandu). Keep them.
+Live "Currently doing" status pill in the hero.
 
 ## Components
 Primary button (accent fill), secondary (outline), tabs (pill, selected = accent fill), suggestion chips (dashed outline), timeline rows (date left, text right), app rows (name, platform tags, text, links), message card with avatar.

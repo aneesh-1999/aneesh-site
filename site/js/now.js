@@ -4,17 +4,6 @@
   var SUPABASE_URL = config.SUPABASE_URL || "";
   var SUPABASE_ANON_KEY = config.SUPABASE_ANON_KEY || "";
 
-  function tick() {
-    var d = new Date();
-    var o = { hour: "2-digit", minute: "2-digit", hour12: false };
-    if ($("c-mt")) $("c-mt").textContent = d.toLocaleTimeString("en-GB", Object.assign({ timeZone: "Europe/Malta" }, o));
-    if ($("c-np")) $("c-np").textContent = d.toLocaleTimeString("en-GB", Object.assign({ timeZone: "Asia/Kathmandu" }, o));
-  }
-  try {
-    tick();
-    setInterval(tick, 15000);
-  } catch (e) {}
-
   function formatUpdated(iso) {
     try {
       return "Last updated " + new Date(iso).toLocaleString("en-GB", {
