@@ -482,6 +482,57 @@ h3 {
   padding: 0;
 }
 
+.story-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  list-style: none;
+  padding: .55rem 1.15rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 500;
+  font-size: .95rem;
+  cursor: pointer;
+  transition: border-color .15s ease;
+}
+
+.story-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.story-toggle::after {
+  content: "▾";
+  font-size: .85rem;
+  color: var(--accent);
+  transition: transform .2s ease;
+}
+
+.story-details[open] .story-toggle {
+  margin-bottom: 1.5rem;
+}
+
+.story-details[open] .story-toggle::after {
+  transform: rotate(180deg);
+}
+
+.story-toggle:hover {
+  border-color: var(--accent);
+}
+
+.story-close-lbl {
+  display: none;
+}
+
+.story-details[open] .story-open-lbl {
+  display: none;
+}
+
+.story-details[open] .story-close-lbl {
+  display: inline;
+}
+
 .tl li {
   display: grid;
   grid-template-columns: 8rem 1fr;
