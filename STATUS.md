@@ -20,11 +20,13 @@ Last updated: 2026-12-17
 - Added sender IP & approximate location (`sender_ip`, `sender_location`) capture via Cloudflare Pages Function (`functions/api/send.js`) + `send-message`, displayed in `/inbox.html`, and updated `site/privacy.html` + `/aaa` copy for GDPR transparency.
 - Added live "Currently doing" status pill in the hero (`site/index.html`, `site/css/styles.css`, `site/js/main.js`) backed by `site_status` table + RLS (`supabase/schema.sql`) and editable from `/inbox.html`, plus a dedicated `/now` page (`site/now/index.html`, `site/js/now.js`) with public voting polls (`polls` table + `vote_poll` RPC, managed from `/inbox.html`).
 
+- T8 (Deploy): Deployed to Cloudflare Pages (`https://aneesh-site.pages.dev`) and connected custom domain `https://anishdallakoti.com.np` with HTTPS.
+
 ## In progress
 - Nothing.
 
 ## Next
-Commit & push T9 to `main` for Cloudflare Pages, and optionally connect custom domain `anishdallakoti.com.np` (T8) or plan T10 later.
+T10 Later: multi-user NGL-style version (see ARCHITECTURE.md, Future).
 
 ## Decisions log
 - 2026-12-17: Plain HTML/CSS/JS + Supabase + Cloudflare Pages for v1. Reason: simple, free, fast. Move to Next.js only for the multi-user version.
