@@ -447,18 +447,33 @@ h3 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 1.25rem;
+  gap: .65rem;
 }
 
 .links a {
   color: var(--accent);
-  text-underline-offset: 4px;
+  text-decoration: none;
+  padding: .42rem .9rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: .9rem;
+  transition: border-color .15s ease, color .15s ease;
+}
+
+.links a:hover {
+  border-color: var(--text);
+  color: var(--text);
 }
 
 .links a.btn-sm.primary {
   color: var(--accent-ink);
-  text-decoration: none;
+  border-color: var(--accent);
   padding: .45rem 1rem;
+}
+
+.links a.btn-sm.primary:hover {
+  border-color: var(--text);
+  color: var(--accent-ink);
 }
 
 .tl {
