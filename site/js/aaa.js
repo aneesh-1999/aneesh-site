@@ -384,10 +384,10 @@
       });
   });
 
-  var h = (location.hash || "").slice(1);
+  var h = (location.hash || "").slice(1).toLowerCase();
   setMode(MODES[h] ? h : "ask");
   window.addEventListener("hashchange", function () {
-    var k = location.hash.slice(1);
+    var k = location.hash.slice(1).toLowerCase();
     if (MODES[k] && k !== mode) setMode(k);
   });
 
