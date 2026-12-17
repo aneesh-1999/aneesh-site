@@ -4,7 +4,7 @@ Hero: "नमस्ते, I’m Aneesh." / "Building apps, taking photos of eve
 
 Apps
 - Sur Music (iOS, macOS): music app for iPhone and Mac. Website: aneesh-1999.github.io/sur-music · Repos: github.com/aneesh-1999/sur-music and /sur-music-ios
-- Leftovers (Android, iOS): personal finance and household app. Android built with Kotlin, native iOS in progress. Repo: github.com/aneesh-1999/Leftovers
+- Leftovers (Android, iOS): daily personal finance and expense tracker that tells you what’s safe to spend today — with cloud sync, room expenses, subscriptions, and accounts. Android built with Kotlin, native iOS in progress. Repo: github.com/aneesh-1999/Leftovers
 - Next up: more finance tools and web apps, all aimed to be free.
 
 Story
