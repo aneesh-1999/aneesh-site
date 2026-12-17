@@ -338,6 +338,33 @@ h2 {
   padding-top: 0;
 }
 
+.fin-chart {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 1rem;
+  margin-left: .45rem;
+  vertical-align: middle;
+}
+
+.fin-chart i {
+  display: block;
+  width: 3px;
+  border-radius: 999px;
+  background: #2dd4bf;
+  animation: fin-bars 2.2s ease-in-out infinite;
+}
+
+.fin-chart i:nth-child(1) { height: 35%; animation-delay: 0s; }
+.fin-chart i:nth-child(2) { height: 55%; animation-delay: .2s; }
+.fin-chart i:nth-child(3) { height: 75%; animation-delay: .4s; }
+.fin-chart i:nth-child(4) { height: 100%; animation-delay: .6s; }
+
+@keyframes fin-bars {
+  0%, 100% { transform: scaleY(.65); opacity: .7; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
 .app-head {
   display: flex;
   align-items: center;
@@ -703,7 +730,7 @@ footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero::before, .now-dot, .now-text, .now-hero-title, .eq i {
+  .hero::before, .now-dot, .now-text, .now-hero-title, .eq i, .fin-chart i {
     animation: none;
   }
   .now-text, .now-hero-title {
