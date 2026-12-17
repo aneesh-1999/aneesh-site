@@ -1,0 +1,22 @@
+{
+  "name": "Aneesh Dallakoti – Inbox",
+  "short_name": "Aneesh",
+  "description": "Personal site and Ask Aneesh Anything inbox",
+  "start_url": "/inbox.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0e0c14",
+  "theme_color": "#a78bfa",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

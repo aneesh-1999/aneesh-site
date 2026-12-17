@@ -3,7 +3,9 @@
   var config = window.APP_CONFIG || {};
   var SUPABASE_URL = config.SUPABASE_URL || "";
   var SUPABASE_ANON_KEY = config.SUPABASE_ANON_KEY || "";
+  var VAPID_PUBLIC_KEY = config.VAPID_PUBLIC_KEY || "";
   var SESSION_KEY = "aaa_owner_session";
+  var deferredInstallPrompt = null;
 
   var messages = [];
   var activeCategory = "all";
@@ -54,6 +56,7 @@
     $("loginView").hidden = true;
     $("inboxView").hidden = false;
     $("logoutBtn").hidden = false;
+    initPushUi();
   }
 
   function authHeaders(token) {
@@ -568,6 +571,123 @@
       renderMessages();
     };
   });
+
+  function urlBase64ToUint8Array(base64String) {
+    var padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+    var base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+    var raw = window.atob(base64);
+    var output = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) {
+      output[i] = raw.charCodeAt(i);
+    }
+    return output;
+  }
+
+  function arrayBufferToBase64Url(buf) {
+    var bytes = new Uint8Array(buf);
+    var str = "";
+    for (var i = 0; i < bytes.length; i++) {
+      str += String.fromCharCode(bytes[i]);
+    }
+    return window.btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function initPushUi() {
+    var btn = $("notifyBtn");
+    if (!btn || !("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window) || !VAPID_PUBLIC_KEY) {
+      return;
+    }
+    btn.hidden = false;
+    navigator.serviceWorker.ready.then(function (reg) {
+      return reg.pushManager.getSubscription();
+    }).then(function (sub) {
+      btn.textContent = sub ? "Notifications on" : "Enable notifications";
+    }).catch(function () {});
+  }
+
+  function togglePushNotifications() {
+    var btn = $("notifyBtn");
+    var session = getSession();
+    if (!btn || !session) return;
+    btn.disabled = true;
+
+    navigator.serviceWorker.ready.then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (existing) {
+        if (existing) {
+          var endpoint = existing.endpoint;
+          return existing.unsubscribe().then(function () {
+            return fetch(SUPABASE_URL + "/rest/v1/push_subscriptions?endpoint=eq." + encodeURIComponent(endpoint), {
+              method: "DELETE",
+              headers: authHeaders(session.access_token)
+            });
+          }).then(function () {
+            btn.textContent = "Enable notifications";
+            showStatus($("inboxOut"), "ok", "Push notifications turned off.");
+          });
+        }
+
+        return Notification.requestPermission().then(function (perm) {
+          if (perm !== "granted") {
+            throw new Error("Notification permission was not granted.");
+          }
+          return reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+          });
+        }).then(function (sub) {
+          var p256dh = arrayBufferToBase64Url(sub.getKey("p256dh"));
+          var auth = arrayBufferToBase64Url(sub.getKey("auth"));
+          return fetch(SUPABASE_URL + "/rest/v1/push_subscriptions", {
+            method: "POST",
+            headers: Object.assign({ Prefer: "resolution=merge-duplicates,return=minimal" }, authHeaders(session.access_token)),
+            body: JSON.stringify({
+              endpoint: sub.endpoint,
+              p256dh: p256dh,
+              auth: auth
+            })
+          });
+        }).then(function (r) {
+          if (!r.ok) throw new Error("Could not save notification subscription.");
+          btn.textContent = "Notifications on";
+          showStatus($("inboxOut"), "ok", "Push notifications enabled.");
+        });
+      });
+    }).catch(function (err) {
+      showStatus($("inboxOut"), "err", err && err.message ? err.message : "Could not update notifications.");
+    }).then(function () {
+      btn.disabled = false;
+    });
+  }
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  }
+
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if ($("installBtn")) $("installBtn").hidden = false;
+  });
+
+  window.addEventListener("appinstalled", function () {
+    deferredInstallPrompt = null;
+    if ($("installBtn")) $("installBtn").hidden = true;
+  });
+
+  if ($("installBtn")) {
+    $("installBtn").addEventListener("click", function () {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.then(function () {
+        deferredInstallPrompt = null;
+        $("installBtn").hidden = true;
+      }).catch(function () {});
+    });
+  }
+
+  if ($("notifyBtn")) {
+    $("notifyBtn").addEventListener("click", togglePushNotifications);
+  }
 
   ensureValidSession().then(function (session) {
     if (session) {

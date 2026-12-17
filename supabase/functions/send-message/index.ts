@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import webpush from "npm:web-push@3.6.7";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -143,6 +144,49 @@ Deno.serve(async (req: Request) => {
 
   if (insertErr) {
     return json({ error: "Could not save message." }, 500);
+  }
+
+  // Best-effort Web Push notification to owner's subscribed devices.
+  const vapidPublic = Deno.env.get("VAPID_PUBLIC_KEY");
+  const vapidPrivate = Deno.env.get("VAPID_PRIVATE_KEY");
+  if (vapidPublic && vapidPrivate) {
+    try {
+      webpush.setVapidDetails(
+        Deno.env.get("VAPID_SUBJECT") || "mailto:work.anishdallakoti@gmail.com",
+        vapidPublic,
+        vapidPrivate,
+      );
+      const { data: subs } = await supabase
+        .from("push_subscriptions")
+        .select("id, endpoint, p256dh, auth");
+      if (subs && subs.length > 0) {
+        const pushPayload = JSON.stringify({
+          title: `New ${category} message`,
+          body: body.length > 120 ? body.slice(0, 117) + "…" : body,
+          url: "/inbox.html",
+        });
+        await Promise.all(
+          subs.map(async (sub) => {
+            try {
+              await webpush.sendNotification(
+                {
+                  endpoint: sub.endpoint,
+                  keys: { p256dh: sub.p256dh, auth: sub.auth },
+                },
+                pushPayload,
+              );
+            } catch (err: unknown) {
+              const statusCode = (err as { statusCode?: number })?.statusCode;
+              if (statusCode === 404 || statusCode === 410) {
+                await supabase.from("push_subscriptions").delete().eq("id", sub.id);
+              }
+            }
+          }),
+        );
+      }
+    } catch (err) {
+      console.error("Push notification error", err);
+    }
   }
 
   return json({ ok: true }, 201);
