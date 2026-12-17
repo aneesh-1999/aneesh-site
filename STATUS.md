@@ -11,12 +11,13 @@ Last updated: 2026-12-17
 - T3: Added site/js/config.js with public Supabase URL and anon key, loaded it in site/index.html, and wired site/js/main.js to read window.APP_CONFIG for REST inserts.
 - T4: Hardened schema (dropped direct anon INSERT on `messages`, added `rate_limits` with hashed IP + RLS), created and deployed `supabase/functions/send-message/index.ts` (Turnstile verification + 5/hour rate limit), and wired Cloudflare Turnstile (`0x4AAAAAAG0vreYFh-dPYm2U`) + `/functions/v1/send-message` into `site/`. Verified bot-style request returns `403` and 6th message in an hour returns `429`.
 - T5: Built private owner inbox (`site/inbox.html`, `site/js/inbox.js`, inbox styles in `site/css/styles.css`) with Supabase Auth login, newest-first list, category filter tabs, unread badge, mark read/unread, delete, and `textContent`-only rendering.
+- T6: Added reply field + `Save reply` (`PATCH messages.reply`) and `Share as story` 1080×1920 PNG canvas download in `site/js/inbox.js` and `site/css/styles.css`.
 
 ## In progress
-- Nothing. Next up is T6.
+- Nothing. Next up is T7.
 
 ## Next
-T6 Reply and share: reply field, plus "Share as story" that renders question and reply into a 1080x1920 canvas image to download.
+T7 PWA: manifest, service worker, install prompt, push notification for new messages.
 
 ## Decisions log
 - 2026-12-17: Plain HTML/CSS/JS + Supabase + Cloudflare Pages for v1. Reason: simple, free, fast. Move to Next.js only for the multi-user version.

@@ -193,8 +193,39 @@
       body.textContent = m.body;
       card.appendChild(body);
 
+      var replyBox = document.createElement("div");
+      replyBox.className = "msg-reply-box";
+
+      var replyLabel = document.createElement("label");
+      var replyId = "reply-" + m.id;
+      replyLabel.setAttribute("for", replyId);
+      replyLabel.textContent = "Your reply";
+
+      var replyInput = document.createElement("textarea");
+      replyInput.id = replyId;
+      replyInput.className = "reply-input";
+      replyInput.rows = 2;
+      replyInput.placeholder = "Write a reply…";
+      replyInput.value = m.reply || "";
+
+      replyBox.appendChild(replyLabel);
+      replyBox.appendChild(replyInput);
+      card.appendChild(replyBox);
+
       var actions = document.createElement("div");
       actions.className = "msg-actions";
+
+      var saveReplyBtn = document.createElement("button");
+      saveReplyBtn.type = "button";
+      saveReplyBtn.className = "btn-sm primary";
+      saveReplyBtn.textContent = m.reply ? "Update reply" : "Save reply";
+      saveReplyBtn.onclick = function () { saveReply(m, replyInput.value, saveReplyBtn); };
+
+      var shareBtn = document.createElement("button");
+      shareBtn.type = "button";
+      shareBtn.className = "btn-sm";
+      shareBtn.textContent = "Share as story";
+      shareBtn.onclick = function () { shareAsStory(m, replyInput.value); };
 
       var toggleBtn = document.createElement("button");
       toggleBtn.type = "button";
@@ -208,6 +239,8 @@
       delBtn.textContent = "Delete";
       delBtn.onclick = function () { deleteMessage(m, delBtn); };
 
+      actions.appendChild(saveReplyBtn);
+      actions.appendChild(shareBtn);
       actions.appendChild(toggleBtn);
       actions.appendChild(delBtn);
       card.appendChild(actions);
@@ -254,6 +287,180 @@
         }
         showStatus($("inboxOut"), "err", err && err.message ? err.message : "Could not load messages.");
       });
+  }
+
+  function saveReply(msg, rawReply, btn) {
+    var session = getSession();
+    if (!session) return;
+    var replyText = rawReply.trim();
+    btn.disabled = true;
+    fetch(SUPABASE_URL + "/rest/v1/messages?id=eq." + encodeURIComponent(msg.id), {
+      method: "PATCH",
+      headers: Object.assign({ Prefer: "return=minimal" }, authHeaders(session.access_token)),
+      body: JSON.stringify({ reply: replyText || null, is_read: true })
+    })
+      .then(function (r) {
+        if (!r.ok) throw new Error("Could not save reply.");
+        msg.reply = replyText || null;
+        msg.is_read = true;
+        renderMessages();
+        showStatus($("inboxOut"), "ok", replyText ? "Reply saved." : "Reply cleared.");
+      })
+      .catch(function (err) {
+        btn.disabled = false;
+        showStatus($("inboxOut"), "err", err && err.message ? err.message : "Could not save reply.");
+      });
+  }
+
+  function wrapLines(ctx, text, maxWidth) {
+    var paragraphs = String(text || "").split(/\r?\n/);
+    var lines = [];
+    paragraphs.forEach(function (para) {
+      var words = para.split(/\s+/).filter(Boolean);
+      if (!words.length) {
+        lines.push("");
+        return;
+      }
+      var line = "";
+      words.forEach(function (word) {
+        var test = line ? line + " " + word : word;
+        if (ctx.measureText(test).width <= maxWidth) {
+          line = test;
+        } else {
+          if (line) lines.push(line);
+          if (ctx.measureText(word).width <= maxWidth) {
+            line = word;
+          } else {
+            var chunk = "";
+            for (var i = 0; i < word.length; i++) {
+              var next = chunk + word[i];
+              if (ctx.measureText(next).width > maxWidth && chunk) {
+                lines.push(chunk);
+                chunk = word[i];
+              } else {
+                chunk = next;
+              }
+            }
+            line = chunk;
+          }
+        }
+      });
+      if (line) lines.push(line);
+    });
+    return lines;
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function shareAsStory(msg, draftReply) {
+    var replyText = (draftReply || msg.reply || "").trim();
+    if (!replyText) {
+      showStatus($("inboxOut"), "err", "Write a reply first before sharing as a story.");
+      return;
+    }
+
+    var W = 1080;
+    var H = 1920;
+    var canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    var ctx = canvas.getContext("2d");
+
+    // Background + purple radial glow matching DESIGN.md
+    ctx.fillStyle = "#0e0c14";
+    ctx.fillRect(0, 0, W, H);
+    var glow = ctx.createRadialGradient(W * 0.85, H * 0.14, 40, W * 0.85, H * 0.14, 720);
+    glow.addColorStop(0, "rgba(139, 92, 246, 0.34)");
+    glow.addColorStop(1, "rgba(14, 12, 20, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    var cardX = 96;
+    var cardW = W - 192;
+    var padX = 56;
+    var innerW = cardW - padX * 2;
+
+    // Measure question text
+    ctx.font = "500 44px 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif";
+    var qLines = wrapLines(ctx, msg.body, innerW);
+    var qLineH = 62;
+    var headerH = 112;
+    var qBoxH = headerH + 48 + qLines.length * qLineH + 52;
+
+    // Measure reply text
+    ctx.font = "500 48px 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif";
+    var rLines = wrapLines(ctx, replyText, innerW);
+    var rLineH = 68;
+    var totalContentH = qBoxH + 84 + rLines.length * rLineH;
+    var startY = Math.max(180, Math.round((H - totalContentH - 140) / 2));
+
+    // Question card
+    roundRect(ctx, cardX, startY, cardW, qBoxH, 36);
+    ctx.fillStyle = "#16131f";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#2a2538";
+    ctx.stroke();
+
+    // Accent header bar
+    ctx.save();
+    roundRect(ctx, cardX, startY, cardW, qBoxH, 36);
+    ctx.clip();
+    ctx.fillStyle = "#a78bfa";
+    ctx.fillRect(cardX, startY, cardW, headerH);
+    ctx.restore();
+
+    ctx.fillStyle = "#17102e";
+    ctx.font = "700 34px 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif";
+    ctx.textBaseline = "middle";
+    ctx.fillText(CATEGORY_LABELS[msg.category] || "Ask me anything", cardX + padX, startY + headerH / 2);
+
+    // Question text
+    ctx.fillStyle = "#ece9f5";
+    ctx.font = "500 44px 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif";
+    ctx.textBaseline = "top";
+    var qY = startY + headerH + 48;
+    qLines.forEach(function (line, i) {
+      ctx.fillText(line, cardX + padX, qY + i * qLineH);
+    });
+
+    // Reply text
+    var rY = startY + qBoxH + 84;
+    ctx.fillStyle = "#ece9f5";
+    ctx.font = "500 48px 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif";
+    rLines.forEach(function (line, i) {
+      ctx.fillText(line, cardX + padX, rY + i * rLineH);
+    });
+
+    // Footer signature
+    ctx.fillStyle = "#a19cb5";
+    ctx.font = "500 30px 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Aneesh Dallakoti · anishdallakoti.com.np", W / 2, H - 110);
+
+    canvas.toBlob(function (blob) {
+      if (!blob) {
+        showStatus($("inboxOut"), "err", "Could not generate story image.");
+        return;
+      }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "aaa-story-" + String(msg.id).slice(0, 8) + ".png";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      showStatus($("inboxOut"), "ok", "Story image downloaded (1080×1920).");
+    }, "image/png");
   }
 
   function toggleRead(msg, btn) {
