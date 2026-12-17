@@ -177,7 +177,13 @@
     b.classList.toggle("empty", !v.trim());
   }
 
+  function setText(id, val) {
+    var el = $(id);
+    if (el) el.textContent = val;
+  }
+
   function setMode(k) {
+    if (!MODES[k]) k = "ask";
     mode = k;
     var m = MODES[k];
     document.documentElement.style.setProperty("--c1", m.c[0]);
@@ -186,31 +192,34 @@
     if (metaTheme) metaTheme.setAttribute("content", m.c[0]);
 
     KEYS.forEach(function (x) {
-      $("bg-" + x).classList.toggle("on", x === k);
+      var bgEl = $("bg-" + x);
+      if (bgEl) bgEl.classList.toggle("on", x === k);
     });
     document.querySelectorAll(".tab").forEach(function (t) {
       t.setAttribute("aria-selected", t.dataset.k === k ? "true" : "false");
     });
 
-    $("title").textContent = m.title;
-    $("sub").textContent = m.sub;
-    $("bl").textContent = m.lead;
-    $("bl2").textContent = m.label;
-    $("body").placeholder = m.ph;
-    $("body").maxLength = m.max;
-    $("maxN").textContent = String(m.max);
-    $("send").textContent = m.btn;
-    $("cf").hidden = m.anon;
-    $("lockBadge").textContent = m.anon
+    setText("title", m.title);
+    setText("sub", m.sub);
+    setText("bl", m.lead);
+    setText("bl2", m.label);
+    if ($("body")) {
+      $("body").placeholder = m.ph;
+      $("body").maxLength = m.max;
+    }
+    setText("maxN", String(m.max));
+    setText("send", m.btn);
+    if ($("cf")) $("cf").hidden = m.anon;
+    setText("lockBadge", m.anon
       ? "🔒 100% anonymous. I can’t see who you are."
-      : "💌 Direct message to Aneesh";
-    $("note").textContent = m.anon
+      : "💌 Direct message to Aneesh");
+    setText("note", m.anon
       ? "Your name isn’t shown. Keep it fun, keep it real."
-      : "Your email is only used to reply to you.";
-    $("out").innerHTML = "";
-    $("done").hidden = true;
-    $("formView").hidden = false;
-    $("bub").classList.remove("fly");
+      : "Your email is only used to reply to you.");
+    if ($("out")) $("out").innerHTML = "";
+    if ($("done")) $("done").hidden = true;
+    if ($("formView")) $("formView").hidden = false;
+    if ($("bub")) $("bub").classList.remove("fly");
 
     chips();
     floaties();

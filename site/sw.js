@@ -1,4 +1,4 @@
-var CACHE_NAME = "aaa-v20";
+var CACHE_NAME = "aaa-v21";
 var SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -44,8 +44,10 @@ self.addEventListener("fetch", function (event) {
     event.respondWith(
       fetch(req)
         .then(function (res) {
-          var copy = res.clone();
-          caches.open(CACHE_NAME).then(function (cache) { cache.put(req, copy); });
+          if (res.ok) {
+            var copy = res.clone();
+            caches.open(CACHE_NAME).then(function (cache) { cache.put(req, copy); });
+          }
           return res;
         })
         .catch(function () {
