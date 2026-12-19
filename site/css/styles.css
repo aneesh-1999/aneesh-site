@@ -840,9 +840,12 @@ body {
   top: calc(env(safe-area-inset-top, 0px) + .75rem);
   display: flex;
   align-items: center;
-  gap: .2rem;
-  max-width: calc(100vw - 1.5rem);
-  padding: .3rem;
+  gap: .15rem;
+  max-width: calc(100vw - 1.25rem);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: .28rem;
   border: 1px solid var(--line);
   background: var(--navbg);
   backdrop-filter: blur(14px);
@@ -850,14 +853,19 @@ body {
   border-radius: 999px;
 }
 
+.nav::-webkit-scrollbar {
+  display: none;
+}
+
 .nav a {
+  flex: none;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   text-decoration: none;
   color: var(--muted);
   font-size: .92rem;
-  padding: .4rem .85rem;
+  padding: .4rem .8rem;
   border-radius: 999px;
   white-space: nowrap;
 }
@@ -874,6 +882,7 @@ body {
 }
 
 .tg {
+  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1118,9 +1127,15 @@ body {
 
 .bars i {
   width: 7px;
+  height: 30%;
   border-radius: 4px;
-  background: rgba(255, 255, 255, .75);
-  animation: eq 1.2s ease-in-out infinite alternate;
+  background: rgba(255, 255, 255, .82);
+  animation: eq 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes eq {
+  from { height: 18%; }
+  to { height: 100%; }
 }
 
 .bars i:nth-child(2) { animation-delay: -.3s; }
@@ -1148,7 +1163,12 @@ body {
   background: conic-gradient(#fff 0 62%, rgba(255, 255, 255, .28) 62% 100%);
   -webkit-mask: radial-gradient(circle, transparent 55%, #000 56%);
   mask: radial-gradient(circle, transparent 55%, #000 56%);
+  animation: spin-ring 8s linear infinite;
   pointer-events: none;
+}
+
+@keyframes spin-ring {
+  to { transform: rotate(360deg); }
 }
 
 .t a.l:focus-visible {
@@ -1303,7 +1323,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dot, .bars i {
+  .dot, .bars i, .ring {
     animation: none;
   }
   .bars i {
@@ -1450,6 +1470,34 @@ body {
   padding: .1rem .35rem;
   border-radius: 6px;
   font-size: .9em;
+}
+
+.tabs {
+  -webkit-overflow-scrolling: touch;
+}
+
+.admin-panel .card {
+  padding: 1.25rem;
+}
+
+@media (max-width: 48rem) {
+  .inbox-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .inbox-actions {
+    width: 100%;
+  }
+  .msg-card {
+    padding: 1.1rem;
+  }
+  .msg-actions .btn-sm {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .admin-panel .card {
+    padding: 1rem;
+  }
 }
 
 /* Inbox */

@@ -1812,11 +1812,20 @@
             var qrWrap = $("mfaQrWrap");
             if (qrWrap) {
               qrWrap.replaceChildren();
+              var qrRaw = String(d.totp.qr_code || "").trim();
+              var qrSrc = qrRaw;
+              var svgDataMatch = qrRaw.match(/^data:image\/svg\+xml[^,]*,([\s\S]*)$/i);
+              if (qrRaw.indexOf("<svg") === 0) {
+                qrSrc = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(qrRaw);
+              } else if (svgDataMatch && svgDataMatch[1].trim().indexOf("<") === 0) {
+                qrSrc = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgDataMatch[1]);
+              }
               var img = document.createElement("img");
               img.alt = "Authenticator QR code";
               img.width = 180;
               img.height = 180;
-              img.src = d.totp.qr_code || "";
+              img.style.display = "block";
+              img.src = qrSrc;
               qrWrap.appendChild(img);
             }
             if ($("mfaSecretText")) $("mfaSecretText").textContent = d.totp.secret || "";

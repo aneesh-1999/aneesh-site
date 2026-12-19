@@ -1,4 +1,4 @@
-var CACHE_NAME = "aaa-v38";
+var CACHE_NAME = "aaa-v39";
 var SHELL_ASSETS = [
   "./",
   "./index.html",

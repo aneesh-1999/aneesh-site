@@ -260,6 +260,48 @@
   }
   loadPhotos();
 
+  function loadHomeNotes() {
+    var sec = $("homeNotes");
+    var list = $("homeNotesList");
+    if (!sec || !list || !SUPABASE_URL || !SUPABASE_ANON_KEY) return;
+    fetch(SUPABASE_URL + "/rest/v1/notes?is_published=eq.true&select=slug,title,published_at,created_at&order=published_at.desc.nullslast,created_at.desc&limit=3", {
+      cache: "no-store",
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: "Bearer " + SUPABASE_ANON_KEY
+      }
+    })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        if (!Array.isArray(rows) || !rows.length) {
+          sec.hidden = true;
+          return;
+        }
+        list.replaceChildren();
+        rows.forEach(function (n) {
+          var card = document.createElement("article");
+          card.className = "msg-card";
+          var head = document.createElement("div");
+          head.className = "msg-head";
+          var a = document.createElement("a");
+          a.className = "note-link-title";
+          a.href = "notes/#" + encodeURIComponent(n.slug);
+          a.textContent = n.title;
+          var t = document.createElement("time");
+          try {
+            t.textContent = new Date(n.published_at || n.created_at).toLocaleDateString("en-GB", { dateStyle: "medium" });
+          } catch (e) {}
+          head.appendChild(a);
+          head.appendChild(t);
+          card.appendChild(head);
+          list.appendChild(card);
+        });
+        sec.hidden = false;
+      })
+      .catch(function () {});
+  }
+  loadHomeNotes();
+
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
       setTimeout(function () {
