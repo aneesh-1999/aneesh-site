@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="../css/askapp.css?v=56">
+<link rel="stylesheet" href="../css/askapp.css?v=59">
 </head>
 <body class="ask-app">
 <div class="wrap">
@@ -33,15 +33,34 @@
         <img id="appUserAvatar" src="../icons/avatars/default.svg" alt="" width="28" height="28">
         <span id="appUserHandle">@user</span>
       </div>
-      <button type="button" id="appSettingsBtn" class="btn sm" hidden>Settings</button>
+      <button type="button" id="appSettingsBtn" class="btn sm hide-mobile" hidden>Settings</button>
       <button type="button" id="appThemeBtn" class="btn sm icon-only" aria-label="Switch theme">◐</button>
-      <button type="button" id="appInstallBtn" class="btn sm" hidden>Install</button>
+      <button type="button" id="appInstallBtn" class="btn sm install-btn">
+        <svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Install</span>
+      </button>
       <button type="button" id="appNavSignIn" class="btn sm primary">Sign in</button>
-      <button type="button" id="appLogoutBtn" class="btn sm" hidden>Sign out</button>
+      <button type="button" id="appLogoutBtn" class="btn sm hide-mobile" hidden>Sign out</button>
     </div>
   </header>
 
   <main>
+    <div id="pwaInstallBanner" class="pwa-banner" hidden>
+      <div class="pwa-banner-left">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </span>
+        <div>
+          <strong>Get the Ask Anythings app</strong>
+          <span class="pwa-banner-sub">Add to Home Screen for instant access</span>
+        </div>
+      </div>
+      <div class="pwa-banner-actions">
+        <button type="button" id="pwaBannerInstallBtn" class="btn primary sm">Install</button>
+        <button type="button" id="pwaBannerCloseBtn" class="btn sm icon-only" aria-label="Dismiss install banner">✕</button>
+      </div>
+    </div>
+
     <!-- Landing Page -->
     <div id="appLandingView">
       <section class="ngl-hero" aria-label="Ask Anythings overview">
@@ -54,7 +73,10 @@
         </div>
         <div class="ngl-hero-grid">
           <div class="ngl-hero-copy">
-            <span class="ngl-badge">✨ YOUR SPACE. YOUR RULES.</span>
+            <span class="ngl-badge">
+              <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 5.6L20 11l-5.8 2.4L12 19l-2.2-5.6L4 11l5.8-2.4z"/></svg>
+              YOUR SPACE. YOUR RULES.
+            </span>
             <h1>real friends.<br>anonymous Q&amp;A.</h1>
             <p class="ngl-hero-desc">Curious what people really think about you? Claim your unique link, drop it on your story, and get honest anonymous messages in seconds.</p>
             <div class="ngl-hero-ctas">
@@ -62,9 +84,9 @@
               <a class="btn ngl-cta-glass" href="#howItWorks">See How It Works</a>
             </div>
             <div class="ngl-trust-row">
-              <span>🔒 100% anonymous senders</span>
-              <span>⚡ Free forever</span>
-              <span>📱 Install as app</span>
+              <span class="trust-pill"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>100% anonymous senders</span>
+              <span class="trust-pill"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Free forever</span>
+              <span class="trust-pill"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>Install as app</span>
             </div>
           </div>
 
@@ -96,10 +118,10 @@
           <p class="sec-sub">Pick a vibe to preview what friends see when they open your page.</p>
         </div>
         <div class="ngl-mode-pills" id="nglModeSwitch" role="tablist" aria-label="Preview message modes">
-          <button type="button" class="mode-pill is-active" data-mode="ask" role="tab" aria-selected="true">💬 Ask me</button>
-          <button type="button" class="mode-pill" data-mode="roast" role="tab" aria-selected="false">🔥 Roast me</button>
-          <button type="button" class="mode-pill" data-mode="feedback" role="tab" aria-selected="false">🚀 Feedback</button>
-          <button type="button" class="mode-pill" data-mode="contact" role="tab" aria-selected="false">💌 Say hi</button>
+          <button type="button" class="mode-pill is-active" data-mode="ask" role="tab" aria-selected="true"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Ask me</button>
+          <button type="button" class="mode-pill" data-mode="roast" role="tab" aria-selected="false"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c.5 4.5-3 6.5-3 10a4.5 4.5 0 0 0 9 0c0-3.5-2.5-5.5-2-8-1.5 1.5-2.5 2-4-2z"/></svg>Roast me</button>
+          <button type="button" class="mode-pill" data-mode="feedback" role="tab" aria-selected="false"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>Feedback</button>
+          <button type="button" class="mode-pill" data-mode="contact" role="tab" aria-selected="false"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>Say hi</button>
         </div>
         <div class="ngl-preview-banner" id="nglModeBanner" data-mode="ask">
           <div class="ngl-preview-inner">
@@ -514,7 +536,7 @@
             <div class="s-kv-list">
               <div class="s-kv"><span>Mode</span><strong id="pwaStandaloneStatus">Browser tab</strong></div>
               <div class="s-kv"><span>Connection</span><strong id="pwaOnlineStatus">Online</strong></div>
-              <div class="s-kv"><span>App version</span><strong>Ask Anythings · v56</strong></div>
+              <div class="s-kv"><span>App version</span><strong>Ask Anythings · v59</strong></div>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.85rem">
               <button type="button" id="pwaInstallBtn" class="btn primary sm" hidden>Install app</button>
@@ -609,8 +631,35 @@
   </div>
 </div>
 
-<script data-cfasync="false" src="../js/config.js?v=56" defer></script>
-<script data-cfasync="false" src="../js/studio.js?v=56" defer></script>
-<script data-cfasync="false" src="../js/app.js?v=56" defer></script>
+<nav id="appBottomNav" class="app-bottom-nav" aria-label="App navigation" hidden>
+  <button type="button" class="bnav-btn is-active" data-bnav="inbox">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span>Inbox</span>
+    <span id="bottomUnreadBadge" class="bnav-badge" hidden>0</span>
+  </button>
+  <button type="button" class="bnav-btn" data-bnav="share">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>
+    <span>Share Link</span>
+  </button>
+  <button type="button" class="bnav-btn" data-bnav="settings">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span>Settings</span>
+  </button>
+</nav>
+
+<div id="installHelpModal" class="studio-modal" role="dialog" aria-modal="true" aria-labelledby="installHelpTitle" hidden>
+  <div class="studio-dialog" style="max-width:26rem">
+    <div class="studio-top">
+      <h3 id="installHelpTitle" style="font:700 1.25rem var(--display);margin:0">Install Ask Anythings</h3>
+      <button type="button" id="installHelpClose" class="btn sm">Close</button>
+    </div>
+    <p id="installHelpText" style="margin:0 0 1rem;color:var(--soft);font-size:.95rem">Add Ask Anythings to your home screen so it opens full-screen like a native app.</p>
+    <div class="s-info-note" id="installHelpSteps" style="margin-top:0"></div>
+  </div>
+</div>
+
+<script data-cfasync="false" src="../js/config.js?v=59" defer></script>
+<script data-cfasync="false" src="../js/studio.js?v=59" defer></script>
+<script data-cfasync="false" src="../js/app.js?v=59" defer></script>
 </body>
 </html>

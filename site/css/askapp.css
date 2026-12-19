@@ -66,6 +66,8 @@ body.ask-app {
   background: var(--bg);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
   overflow-x: hidden;
   transition: background .25s ease, color .25s ease;
 }
@@ -100,11 +102,17 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 
 /* Header */
 .app-nav {
+  position: sticky;
+  top: 0;
+  z-index: 30;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: .75rem;
-  padding: 1rem 0;
+  padding: .85rem 0;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);
 }
 
@@ -1384,6 +1392,181 @@ input:focus, textarea:focus, select:focus {
 
 .s-info-note code {
   font-size: .8rem;
+}
+
+.ngl-badge, .trust-pill, .mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .42rem;
+}
+
+.trust-pill {
+  padding: .34rem .75rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .16);
+  border: 1px solid rgba(255, 255, 255, .28);
+  backdrop-filter: blur(8px);
+  font-size: .82rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.ic {
+  flex-shrink: 0;
+}
+
+/* PWA Install Banner */
+.pwa-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem;
+  margin-top: 1rem;
+  padding: .85rem 1rem;
+  border-radius: 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 28px rgba(17, 12, 34, .08);
+}
+
+.pwa-banner-left {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  min-width: 0;
+}
+
+.pwa-banner-left strong {
+  display: block;
+  font: 700 .95rem var(--display);
+}
+
+.pwa-banner-sub {
+  display: block;
+  font-size: .8rem;
+  color: var(--soft);
+}
+
+.pwa-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+}
+
+/* Mobile PWA Bottom Tab Bar */
+.app-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 48rem) {
+  .wrap {
+    padding-left: max(.9rem, env(safe-area-inset-left, 0px));
+    padding-right: max(.9rem, env(safe-area-inset-right, 0px));
+  }
+  .hide-mobile {
+    display: none !important;
+  }
+  .app-nav {
+    gap: .4rem;
+  }
+  .brand {
+    font-size: .92rem;
+    gap: .45rem;
+    white-space: nowrap;
+  }
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+  .nav-actions {
+    gap: .3rem;
+    flex-shrink: 0;
+  }
+  .user-chip {
+    padding: .18rem;
+  }
+  .user-chip span {
+    display: none;
+  }
+  .install-btn {
+    width: 40px;
+    padding: 0;
+  }
+  .install-btn span {
+    display: none;
+  }
+  .icon-only {
+    width: 40px;
+  }
+  .btn.sm {
+    min-height: 40px;
+    padding: .35rem .75rem;
+    font-size: .84rem;
+  }
+  .ngl-hero {
+    margin: 1rem 0 1.75rem;
+    padding: 1.65rem 1.15rem;
+    border-radius: 24px;
+  }
+  .ngl-hero h1 {
+    font-size: clamp(1.9rem, 8.5vw, 2.5rem);
+  }
+  .s-card, .dash-share, .auth-box, .msg-card {
+    padding: 1.1rem;
+    border-radius: 20px;
+  }
+  .app-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: .25rem;
+    padding: .45rem .75rem calc(.45rem + env(safe-area-inset-bottom, 0px));
+    background: color-mix(in srgb, var(--card) 92%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -10px 30px rgba(17, 12, 34, .1);
+  }
+  .bnav-btn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .2rem;
+    min-height: 48px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--soft);
+    font: 600 .74rem var(--body);
+    cursor: pointer;
+  }
+  .bnav-btn.is-active {
+    color: var(--accent);
+    background: var(--surface);
+  }
+  .bnav-badge {
+    position: absolute;
+    top: 4px;
+    right: calc(50% - 22px);
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #ec1187, #ff5c39);
+    color: #ffffff;
+    font: 700 .68rem/18px var(--display);
+  }
+  body.has-bottom-nav .wrap {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 [hidden] {

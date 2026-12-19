@@ -161,8 +161,16 @@
     if ($("appSettingsView")) $("appSettingsView").hidden = which !== "settings";
     $("appNavSignIn").hidden = which !== "landing";
     $("appLogoutBtn").hidden = which !== "inbox" && which !== "onboard" && which !== "settings";
-    $("appUserChip").hidden = which !== "inbox" && which !== "settings";
-    if ($("appSettingsBtn")) $("appSettingsBtn").hidden = which !== "inbox" && which !== "settings";
+    var inApp = which === "inbox" || which === "settings";
+    $("appUserChip").hidden = !inApp;
+    if ($("appSettingsBtn")) $("appSettingsBtn").hidden = !inApp;
+    if ($("appBottomNav")) {
+      $("appBottomNav").hidden = !inApp;
+      document.body.classList.toggle("has-bottom-nav", inApp);
+      $("appBottomNav").querySelectorAll("[data-bnav]").forEach(function (b) {
+        b.classList.toggle("is-active", b.dataset.bnav === which);
+      });
+    }
   }
 
   // Theme toggle
@@ -394,6 +402,10 @@
     var unread = messages.filter(function (m) { return !m.is_read && !m.is_archived; }).length;
     $("appStatTotal").textContent = String(messages.filter(function (m) { return !m.is_archived; }).length);
     $("appStatUnread").textContent = String(unread);
+    if ($("bottomUnreadBadge")) {
+      $("bottomUnreadBadge").textContent = unread > 99 ? "99+" : String(unread);
+      $("bottomUnreadBadge").hidden = unread === 0;
+    }
 
     var filtered = messages.filter(function (m) {
       if (inboxFilter === "unread") return !m.is_read && !m.is_archived;
@@ -783,17 +795,81 @@
     toast("Signed out");
   });
 
+  function isStandaloneMode() {
+    return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  }
+
+  function updateInstallUi() {
+    var standalone = isStandaloneMode();
+    if ($("appInstallBtn")) $("appInstallBtn").hidden = standalone;
+    if ($("pwaInstallBtn")) $("pwaInstallBtn").hidden = standalone;
+    var dismissed = false;
+    try { dismissed = localStorage.getItem("aaa_install_dismissed") === "1"; } catch (e) {}
+    if ($("pwaInstallBanner")) $("pwaInstallBanner").hidden = standalone || dismissed;
+  }
+
+  function showInstallHelp() {
+    var ua = navigator.userAgent || "";
+    var isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if ($("installHelpSteps")) {
+      $("installHelpSteps").textContent = isIos
+        ? "On iPhone/iPad Safari: tap the Share button at the bottom of your screen, then choose “Add to Home Screen”."
+        : "In Chrome or Edge: open the browser menu (⋮) and tap “Install app” or “Add to Home Screen”.";
+    }
+    if ($("installHelpModal")) $("installHelpModal").hidden = false;
+  }
+
+  function triggerInstall() {
+    if (deferredInstall) {
+      try {
+        Promise.resolve(deferredInstall.prompt())
+          .then(function () { return deferredInstall && deferredInstall.userChoice; })
+          .then(function (res) {
+            if (res && res.outcome === "accepted") {
+              deferredInstall = null;
+              if ($("pwaInstallBanner")) $("pwaInstallBanner").hidden = true;
+              if ($("appInstallBtn")) $("appInstallBtn").hidden = true;
+            }
+          })
+          .catch(function () { showInstallHelp(); });
+        return;
+      } catch (e) {
+        showInstallHelp();
+        return;
+      }
+    }
+    showInstallHelp();
+  }
+
+  updateInstallUi();
   window.addEventListener("beforeinstallprompt", function (e) {
     e.preventDefault();
     deferredInstall = e;
-    $("appInstallBtn").hidden = false;
+    updateInstallUi();
   });
-  $("appInstallBtn").addEventListener("click", function () {
-    if (!deferredInstall) return;
-    deferredInstall.prompt();
+  window.addEventListener("appinstalled", function () {
     deferredInstall = null;
-    $("appInstallBtn").hidden = true;
+    if ($("appInstallBtn")) $("appInstallBtn").hidden = true;
+    if ($("pwaInstallBanner")) $("pwaInstallBanner").hidden = true;
+    toast("Ask Anythings installed!");
   });
+
+  if ($("appInstallBtn")) $("appInstallBtn").addEventListener("click", triggerInstall);
+  if ($("pwaBannerInstallBtn")) $("pwaBannerInstallBtn").addEventListener("click", triggerInstall);
+  if ($("pwaBannerCloseBtn")) {
+    $("pwaBannerCloseBtn").addEventListener("click", function () {
+      if ($("pwaInstallBanner")) $("pwaInstallBanner").hidden = true;
+      try { localStorage.setItem("aaa_install_dismissed", "1"); } catch (e) {}
+    });
+  }
+  if ($("installHelpClose")) {
+    $("installHelpClose").addEventListener("click", function () { $("installHelpModal").hidden = true; });
+  }
+  if ($("installHelpModal")) {
+    $("installHelpModal").addEventListener("click", function (e) {
+      if (e.target === $("installHelpModal")) $("installHelpModal").hidden = true;
+    });
+  }
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
@@ -941,7 +1017,7 @@
       $("pwaOnlineStatus").textContent = navigator.onLine ? "Online" : "Offline";
     }
     if ($("pwaInstallBtn")) {
-      $("pwaInstallBtn").hidden = !deferredInstall;
+      $("pwaInstallBtn").hidden = isStandaloneMode();
     }
   }
 
@@ -987,6 +1063,22 @@
   if ($("appSettingsBtn")) $("appSettingsBtn").addEventListener("click", openSettings);
   if ($("dashEditProfileBtn")) $("dashEditProfileBtn").addEventListener("click", openSettings);
   if ($("settingsBackBtn")) $("settingsBackBtn").addEventListener("click", closeSettings);
+  if ($("appBottomNav")) {
+    $("appBottomNav").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-bnav]");
+      if (!btn) return;
+      var target = btn.dataset.bnav;
+      if (target === "inbox") {
+        closeSettings();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (target === "share") {
+        showView("inbox");
+        $("appShareBtn").click();
+      } else if (target === "settings") {
+        openSettings();
+      }
+    });
+  }
 
   if ($("settingsAvatarFile")) {
     $("settingsAvatarFile").addEventListener("change", function () {
@@ -995,17 +1087,64 @@
       if (!file) return;
       if (!/^image\/(png|jpeg|webp)$/i.test(file.type)) {
         if (st) { st.className = "handle-status err"; st.textContent = "Choose a PNG, JPEG, or WebP image."; }
+        $("settingsAvatarFile").value = "";
         return;
       }
       if (file.size > 2 * 1024 * 1024) {
         if (st) { st.className = "handle-status err"; st.textContent = "Image must be under 2 MB."; }
+        $("settingsAvatarFile").value = "";
         return;
       }
-      if (st) {
-        st.className = "handle-status err";
-        st.textContent = "Direct file upload requires an avatars Storage bucket in Supabase. Pick a preset below or paste an https:// image URL.";
+      var sess = getSession();
+      if (!sess || !currentUser || !SUPABASE_URL || !SUPABASE_ANON_KEY) {
+        if (st) { st.className = "handle-status err"; st.textContent = "Sign in to upload a photo."; }
+        $("settingsAvatarFile").value = "";
+        return;
       }
-      $("settingsAvatarFile").value = "";
+      var ext = file.type === "image/png" ? "png" : (file.type === "image/webp" ? "webp" : "jpg");
+      var objectPath = currentUser.id + "/avatar-" + Date.now() + "." + ext;
+      if (st) { st.className = "handle-status"; st.textContent = "Uploading photo…"; }
+      fetch(SUPABASE_URL + "/storage/v1/object/avatars/" + objectPath, {
+        method: "POST",
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: "Bearer " + sess.access_token,
+          "Content-Type": file.type,
+          "x-upsert": "true"
+        },
+        body: file
+      })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (d) {
+            if (!r.ok) throw new Error((d && (d.message || d.error)) || "Upload failed.");
+            return SUPABASE_URL + "/storage/v1/object/public/avatars/" + objectPath;
+          });
+        })
+        .then(function (publicUrl) {
+          settingsAvatar = publicUrl;
+          if ($("settingsAvatarUrl")) $("settingsAvatarUrl").value = publicUrl;
+          if ($("settingsAvatarPreview")) $("settingsAvatarPreview").src = publicUrl;
+          return fetch(SUPABASE_URL + "/rest/v1/profiles?id=eq." + encodeURIComponent(currentUser.id), {
+            method: "PATCH",
+            headers: Object.assign({ Prefer: "return=minimal" }, authHeaders(sess.access_token)),
+            body: JSON.stringify({ avatar_url: publicUrl })
+          }).then(function (pr) {
+            if (pr.ok && currentProfile) {
+              currentProfile.avatar_url = publicUrl;
+              if ($("appUserAvatar")) $("appUserAvatar").src = publicUrl;
+              if ($("dashAvatarImg")) $("dashAvatarImg").src = publicUrl;
+            }
+          });
+        })
+        .then(function () {
+          refreshSettingsAvatars();
+          if (st) { st.className = "handle-status ok"; st.textContent = "✓ Photo uploaded and saved!"; }
+          toast("Avatar updated");
+        })
+        .catch(function (err) {
+          if (st) { st.className = "handle-status err"; st.textContent = (err && err.message) || "Upload failed."; }
+        })
+        .then(function () { $("settingsAvatarFile").value = ""; });
     });
   }
 
