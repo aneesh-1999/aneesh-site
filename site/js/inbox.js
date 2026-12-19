@@ -87,7 +87,7 @@
   }
 
   function setAdminPanel(name) {
-    var panels = ["inbox", "now", "polls", "aaa", "settings"];
+    var panels = ["inbox", "now", "projects", "polls", "aaa", "settings"];
     if (panels.indexOf(name) === -1) name = "inbox";
     panels.forEach(function (p) {
       var el = $("panel-" + p);
@@ -107,6 +107,7 @@
     setAdminPanel(initPanel || "inbox");
     initPushUi();
     loadNowStatus();
+    loadAdminProjects();
     loadPolls();
     loadAaaControls();
     loadMfaSettings();
@@ -135,6 +136,257 @@
       showInboxView();
       loadMessages();
       return true;
+    });
+  }
+
+  var adminProjects = [];
+
+  function parseProjectLinks(raw) {
+    return String(raw || "")
+      .split(/\n+/)
+      .map(function (line) {
+        var parts = line.split("|");
+        if (parts.length < 2) return null;
+        var label = parts[0].trim();
+        var url = parts.slice(1).join("|").trim();
+        if (!label || !url) return null;
+        return { label: label, url: url };
+      })
+      .filter(Boolean);
+  }
+
+  function formatProjectLinks(links) {
+    if (!Array.isArray(links)) return "";
+    return links
+      .filter(function (l) { return l && l.label && l.url; })
+      .map(function (l) { return l.label + " | " + l.url; })
+      .join("\n");
+  }
+
+  function resetProjectForm() {
+    if ($("projEditId")) $("projEditId").value = "";
+    if ($("projFormTitle")) $("projFormTitle").textContent = "Add project";
+    if ($("projectForm")) $("projectForm").reset();
+    if ($("projPublished")) $("projPublished").checked = true;
+    if ($("projCancelBtn")) $("projCancelBtn").hidden = true;
+  }
+
+  function renderAdminProjects() {
+    var list = $("adminProjectsList");
+    if (!list) return;
+    list.replaceChildren();
+    if (!adminProjects.length) {
+      var empty = document.createElement("p");
+      empty.className = "note";
+      empty.textContent = "No projects yet.";
+      list.appendChild(empty);
+      return;
+    }
+
+    adminProjects.forEach(function (p, idx) {
+      var card = document.createElement("article");
+      card.className = "msg-card";
+
+      var head = document.createElement("div");
+      head.className = "msg-head";
+      var meta = document.createElement("div");
+      meta.className = "msg-meta";
+      var title = document.createElement("b");
+      title.textContent = p.name;
+      meta.appendChild(title);
+      var vis = document.createElement("span");
+      vis.className = "tag";
+      vis.textContent = p.is_published ? "Published" : "Hidden";
+      meta.appendChild(vis);
+      head.appendChild(meta);
+      card.appendChild(head);
+
+      var desc = document.createElement("p");
+      desc.className = "msg-body";
+      desc.textContent = p.description;
+      card.appendChild(desc);
+
+      var actions = document.createElement("div");
+      actions.className = "msg-actions";
+
+      var editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "btn-sm primary";
+      editBtn.textContent = "Edit";
+      editBtn.onclick = function () {
+        $("projEditId").value = p.id;
+        $("projFormTitle").textContent = "Edit " + p.name;
+        $("projName").value = p.name || "";
+        $("projPlatforms").value = Array.isArray(p.platforms) ? p.platforms.join(", ") : "";
+        $("projDesc").value = p.description || "";
+        $("projLinks").value = formatProjectLinks(p.links);
+        $("projStyle").value = p.style || "default";
+        $("projPublished").checked = !!p.is_published;
+        $("projCancelBtn").hidden = false;
+        $("projName").focus();
+      };
+
+      var upBtn = document.createElement("button");
+      upBtn.type = "button";
+      upBtn.className = "btn-sm";
+      upBtn.textContent = "↑";
+      upBtn.disabled = idx === 0;
+      upBtn.onclick = function () { swapProjectOrder(idx, idx - 1); };
+
+      var downBtn = document.createElement("button");
+      downBtn.type = "button";
+      downBtn.className = "btn-sm";
+      downBtn.textContent = "↓";
+      downBtn.disabled = idx === adminProjects.length - 1;
+      downBtn.onclick = function () { swapProjectOrder(idx, idx + 1); };
+
+      var hideBtn = document.createElement("button");
+      hideBtn.type = "button";
+      hideBtn.className = "btn-sm";
+      hideBtn.textContent = p.is_published ? "Hide" : "Publish";
+      hideBtn.onclick = function () { toggleProjectPublished(p); };
+
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn-sm danger";
+      delBtn.textContent = "Delete";
+      delBtn.onclick = function () { deleteProject(p); };
+
+      actions.appendChild(editBtn);
+      actions.appendChild(upBtn);
+      actions.appendChild(downBtn);
+      actions.appendChild(hideBtn);
+      actions.appendChild(delBtn);
+      card.appendChild(actions);
+      list.appendChild(card);
+    });
+  }
+
+  function loadAdminProjects() {
+    var session = getSession();
+    if (!session || !session.access_token || !$("adminProjectsList")) return;
+    fetch(SUPABASE_URL + "/rest/v1/projects?select=*&order=sort_order.asc,created_at.asc", {
+      headers: authHeaders(session.access_token)
+    })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        adminProjects = Array.isArray(rows) ? rows : [];
+        renderAdminProjects();
+      })
+      .catch(function () {});
+  }
+
+  function swapProjectOrder(i, j) {
+    var session = getSession();
+    var a = adminProjects[i];
+    var b = adminProjects[j];
+    if (!session || !a || !b) return;
+    var orderA = i + 1;
+    var orderB = j + 1;
+    Promise.all([
+      fetch(SUPABASE_URL + "/rest/v1/projects?id=eq." + encodeURIComponent(a.id), {
+        method: "PATCH",
+        headers: Object.assign({ Prefer: "return=minimal" }, authHeaders(session.access_token)),
+        body: JSON.stringify({ sort_order: orderB })
+      }),
+      fetch(SUPABASE_URL + "/rest/v1/projects?id=eq." + encodeURIComponent(b.id), {
+        method: "PATCH",
+        headers: Object.assign({ Prefer: "return=minimal" }, authHeaders(session.access_token)),
+        body: JSON.stringify({ sort_order: orderA })
+      })
+    ])
+      .then(function () { loadAdminProjects(); })
+      .catch(function () {});
+  }
+
+  function toggleProjectPublished(p) {
+    var session = getSession();
+    if (!session) return;
+    fetch(SUPABASE_URL + "/rest/v1/projects?id=eq." + encodeURIComponent(p.id), {
+      method: "PATCH",
+      headers: Object.assign({ Prefer: "return=minimal" }, authHeaders(session.access_token)),
+      body: JSON.stringify({ is_published: !p.is_published })
+    })
+      .then(function (r) {
+        if (!r.ok) throw new Error("Could not update project.");
+        loadAdminProjects();
+      })
+      .catch(function (err) {
+        showStatus($("projOut"), "err", err && err.message ? err.message : "Could not update project.");
+      });
+  }
+
+  function deleteProject(p) {
+    if (!window.confirm("Delete project “" + p.name + "”?")) return;
+    var session = getSession();
+    if (!session) return;
+    fetch(SUPABASE_URL + "/rest/v1/projects?id=eq." + encodeURIComponent(p.id), {
+      method: "DELETE",
+      headers: authHeaders(session.access_token)
+    })
+      .then(function (r) {
+        if (!r.ok) throw new Error("Could not delete project.");
+        loadAdminProjects();
+      })
+      .catch(function (err) {
+        showStatus($("projOut"), "err", err && err.message ? err.message : "Could not delete project.");
+      });
+  }
+
+  if ($("projCancelBtn")) {
+    $("projCancelBtn").addEventListener("click", resetProjectForm);
+  }
+
+  if ($("projectForm")) {
+    $("projectForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var session = getSession();
+      if (!session) return;
+      var editId = $("projEditId").value;
+      var name = $("projName").value.trim();
+      var desc = $("projDesc").value.trim();
+      if (!name || !desc) {
+        showStatus($("projOut"), "err", "Name and description are required.");
+        return;
+      }
+      var platforms = $("projPlatforms").value
+        .split(",")
+        .map(function (s) { return s.trim(); })
+        .filter(Boolean);
+      var links = parseProjectLinks($("projLinks").value);
+      var payload = {
+        name: name,
+        platforms: platforms,
+        description: desc,
+        links: links,
+        style: $("projStyle").value || "default",
+        is_published: $("projPublished").checked
+      };
+      if (!editId) payload.sort_order = adminProjects.length + 1;
+
+      var btn = $("projSaveBtn");
+      btn.disabled = true;
+      showStatus($("projOut"), "", "");
+      var url = editId
+        ? SUPABASE_URL + "/rest/v1/projects?id=eq." + encodeURIComponent(editId)
+        : SUPABASE_URL + "/rest/v1/projects";
+      fetch(url, {
+        method: editId ? "PATCH" : "POST",
+        headers: Object.assign({ Prefer: "return=minimal" }, authHeaders(session.access_token)),
+        body: JSON.stringify(payload)
+      })
+        .then(function (r) {
+          if (!r.ok) throw new Error("Could not save project.");
+          resetProjectForm();
+          showStatus($("projOut"), "ok", "Project saved.");
+          loadAdminProjects();
+        })
+        .catch(function (err) {
+          showStatus($("projOut"), "err", err && err.message ? err.message : "Could not save project.");
+        })
+        .then(function () {
+          btn.disabled = false;
+        });
     });
   }
 

@@ -76,6 +76,100 @@
   }
   loadNowStatus();
 
+  function safeHref(url) {
+    var s = String(url || "").trim();
+    if (/^https?:\/\//i.test(s) || s.charAt(0) === "/") return s;
+    return "#";
+  }
+
+  function buildProjectTile(p) {
+    var art = document.createElement("article");
+    var style = p.style || "default";
+    var cls = "t rv in ";
+    if (style === "music") cls += "music s3";
+    else if (style === "left") cls += "left s3";
+    else if (style === "mini") cls += "mini s2";
+    else cls += "s3";
+    art.className = cls;
+
+    var h3 = document.createElement("h3");
+    h3.textContent = p.name || "";
+    art.appendChild(h3);
+
+    if (Array.isArray(p.platforms)) {
+      p.platforms.forEach(function (plat) {
+        var tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = plat;
+        art.appendChild(tag);
+      });
+    }
+
+    var desc = document.createElement("p");
+    desc.className = style === "mini" ? "" : "tl";
+    desc.textContent = p.description || "";
+    art.appendChild(desc);
+
+    if (Array.isArray(p.links) && p.links.length) {
+      var linksWrap = document.createElement("div");
+      linksWrap.className = "t-links";
+      p.links.forEach(function (lnk) {
+        if (!lnk || !lnk.label || !lnk.url) return;
+        var a = document.createElement("a");
+        a.className = "l";
+        if (style === "mini" || style === "default") a.style.color = "var(--accent)";
+        a.href = safeHref(lnk.url);
+        if (/^https?:\/\//i.test(a.href)) {
+          a.target = "_blank";
+          a.rel = "noopener";
+        }
+        a.textContent = lnk.label;
+        linksWrap.appendChild(a);
+      });
+      art.appendChild(linksWrap);
+    }
+
+    if (style === "music") {
+      var bars = document.createElement("div");
+      bars.className = "bars";
+      bars.setAttribute("aria-hidden", "true");
+      for (var i = 0; i < 7; i++) bars.appendChild(document.createElement("i"));
+      art.appendChild(bars);
+    } else if (style === "left") {
+      var ring = document.createElement("div");
+      ring.className = "ring";
+      ring.setAttribute("aria-hidden", "true");
+      art.appendChild(ring);
+    }
+
+    return art;
+  }
+
+  function loadProjects() {
+    var grid = $("bentoGrid");
+    var offTile = $("offClockTile");
+    if (!grid || !offTile || !SUPABASE_URL || !SUPABASE_ANON_KEY) return;
+    fetch(SUPABASE_URL + "/rest/v1/projects?is_published=eq.true&select=id,name,platforms,description,links,style,sort_order&order=sort_order.asc,created_at.asc", {
+      cache: "no-store",
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: "Bearer " + SUPABASE_ANON_KEY
+      }
+    })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        if (!Array.isArray(rows) || !rows.length) return;
+        while (grid.firstChild && grid.firstChild !== offTile) {
+          grid.removeChild(grid.firstChild);
+        }
+        rows.forEach(function (p) {
+          grid.insertBefore(buildProjectTile(p), offTile);
+        });
+      })
+      .catch(function () {});
+  }
+  loadProjects();
+
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
       setTimeout(function () {

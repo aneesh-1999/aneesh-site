@@ -89,6 +89,25 @@ create policy "owner reads aaa_moderation" on aaa_moderation for select to authe
 create policy "owner updates aaa_moderation" on aaa_moderation for update to authenticated using (auth.uid() = '8c147751-4657-43c5-abaa-df168df951f5');
 create policy "owner inserts aaa_moderation" on aaa_moderation for insert to authenticated with check (auth.uid() = '8c147751-4657-43c5-abaa-df168df951f5');
 
+-- Projects shown in the home bento grid (public reads published, owner manages all).
+create table projects (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(name) between 1 and 80),
+  platforms text[] not null default '{}',
+  description text not null check (char_length(description) between 1 and 400),
+  links jsonb not null default '[]'::jsonb,
+  style text not null default 'default' check (style in ('music','left','mini','default')),
+  is_published boolean not null default true,
+  sort_order int not null default 0,
+  created_at timestamptz not null default now()
+);
+alter table projects enable row level security;
+create policy "anyone reads published projects" on projects for select to anon using (is_published = true);
+create policy "owner reads all projects" on projects for select to authenticated using (auth.uid() = '8c147751-4657-43c5-abaa-df168df951f5');
+create policy "owner inserts projects" on projects for insert to authenticated with check (auth.uid() = '8c147751-4657-43c5-abaa-df168df951f5');
+create policy "owner updates projects" on projects for update to authenticated using (auth.uid() = '8c147751-4657-43c5-abaa-df168df951f5');
+create policy "owner deletes projects" on projects for delete to authenticated using (auth.uid() = '8c147751-4657-43c5-abaa-df168df951f5');
+
 -- Public polls on /now (public read + vote_poll RPC, owner-only create/edit/delete).
 create table polls (
   id uuid primary key default gen_random_uuid(),

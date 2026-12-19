@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="../css/styles.css?v=33">
+<link rel="stylesheet" href="../css/styles.css?v=34">
 </head>
 <body>
 <div class="wrap">
@@ -72,6 +72,7 @@
     <div class="tabs admin-tabs" id="adminTabs" role="tablist" aria-label="Admin sections">
       <button class="tab" role="tab" aria-selected="true" data-panel="inbox">Inbox</button>
       <button class="tab" role="tab" aria-selected="false" data-panel="now">Right now</button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="projects">Projects</button>
       <button class="tab" role="tab" aria-selected="false" data-panel="polls">Polls</button>
       <button class="tab" role="tab" aria-selected="false" data-panel="aaa">AAA controls</button>
       <button class="tab" role="tab" aria-selected="false" data-panel="settings">2FA &amp; Settings</button>
@@ -113,6 +114,56 @@
         <input id="listeningInput" maxlength="140" placeholder="Old classic songs.">
         <button type="submit" id="statusSaveBtn" class="btn-sm primary">Update Right now</button>
       </form>
+    </div>
+
+    <div id="panel-projects" class="admin-panel" role="tabpanel" hidden>
+      <div class="card" style="margin-bottom:1rem">
+        <div class="card-head">
+          <div>
+            <b id="projFormTitle">Add project</b>
+            <span>Shown in “What I’ve built” on the home page.</span>
+          </div>
+        </div>
+        <form id="projectForm" novalidate>
+          <input type="hidden" id="projEditId">
+          <div class="field">
+            <label for="projName">Name</label>
+            <input id="projName" maxlength="80" placeholder="Sur Music" required>
+          </div>
+          <div class="field">
+            <label for="projPlatforms">Platforms (comma separated)</label>
+            <input id="projPlatforms" placeholder="iOS, macOS">
+          </div>
+          <div class="field">
+            <label for="projDesc">Description</label>
+            <textarea id="projDesc" maxlength="400" rows="3" placeholder="What it does…" required></textarea>
+          </div>
+          <div class="field">
+            <label for="projLinks">Links (one per line: Label | https://url)</label>
+            <textarea id="projLinks" rows="3" placeholder="Website | https://example.com"></textarea>
+          </div>
+          <div class="studio-row">
+            <div class="field">
+              <label for="projStyle">Tile style</label>
+              <select id="projStyle">
+                <option value="default">Default card</option>
+                <option value="music">Purple-pink + equalizer</option>
+                <option value="left">Teal-blue + ring</option>
+                <option value="mini">Compact mini</option>
+              </select>
+            </div>
+            <div class="field studio-check">
+              <label><input type="checkbox" id="projPublished" checked> Published</label>
+            </div>
+          </div>
+          <div class="bulk-actions">
+            <button type="submit" id="projSaveBtn" class="btn-sm primary">Save project</button>
+            <button type="button" id="projCancelBtn" class="btn-sm" hidden>Cancel edit</button>
+          </div>
+          <div id="projOut" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+      <div id="adminProjectsList" class="inbox-list"></div>
     </div>
 
     <div id="panel-polls" class="admin-panel" role="tabpanel" hidden>
@@ -278,8 +329,8 @@
   </div>
 </div>
 
-<script data-cfasync="false" src="../js/config.js?v=33" defer></script>
-<script data-cfasync="false" src="../js/studio.js?v=33" defer></script>
-<script data-cfasync="false" src="../js/inbox.js?v=33" defer></script>
+<script data-cfasync="false" src="../js/config.js?v=34" defer></script>
+<script data-cfasync="false" src="../js/studio.js?v=34" defer></script>
+<script data-cfasync="false" src="../js/inbox.js?v=34" defer></script>
 </body>
 </html>
