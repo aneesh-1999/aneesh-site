@@ -112,6 +112,7 @@
     loadAdminNotes();
     loadPolls();
     loadAaaControls();
+    loadSiteSettingsAdmin();
     loadMfaSettings();
   }
 
@@ -902,6 +903,95 @@
         })
         .catch(function (err) {
           showStatus($("aaaOut"), "err", err && err.message ? err.message : "Could not save AAA controls.");
+        })
+        .then(function () {
+          btn.disabled = false;
+        });
+    });
+  }
+
+  function loadSiteSettingsAdmin() {
+    var session = getSession();
+    if (!session || !session.access_token || !$("siteSettingsForm")) return;
+    fetch(SUPABASE_URL + "/rest/v1/site_settings?id=eq.1&select=hero_line,contact_links,visible_sections,analytics_url", {
+      headers: authHeaders(session.access_token)
+    })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        var cfg = Array.isArray(rows) && rows[0];
+        if (!cfg) return;
+        if ($("setHeroLine") && cfg.hero_line) $("setHeroLine").value = cfg.hero_line;
+        var cl = cfg.contact_links || {};
+        if ($("setEmail")) $("setEmail").value = cl.email || "";
+        if ($("setWhatsapp")) $("setWhatsapp").value = cl.whatsapp || "";
+        if ($("setInstagram")) $("setInstagram").value = cl.instagram || "";
+        if ($("setSnapchat")) $("setSnapchat").value = cl.snapchat || "";
+        if ($("setGithub")) $("setGithub").value = cl.github || "";
+        var vs = cfg.visible_sections || {};
+        if ($("secNow")) $("secNow").checked = vs.now !== false;
+        if ($("secWork")) $("secWork").checked = vs.work !== false;
+        if ($("secPhotos")) $("secPhotos").checked = vs.photos !== false;
+        if ($("secTools")) $("secTools").checked = vs.tools !== false;
+        if ($("secAsk")) $("secAsk").checked = vs.ask !== false;
+        if ($("secStory")) $("secStory").checked = vs.story !== false;
+        if ($("secContact")) $("secContact").checked = vs.contact !== false;
+        if ($("setAnalyticsUrl")) $("setAnalyticsUrl").value = cfg.analytics_url || "https://dash.cloudflare.com/";
+        if ($("analyticsLink") && /^https?:\/\//i.test(cfg.analytics_url || "")) {
+          $("analyticsLink").href = cfg.analytics_url;
+        }
+      })
+      .catch(function () {});
+  }
+
+  if ($("siteSettingsForm")) {
+    $("siteSettingsForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var session = getSession();
+      if (!session) return;
+      var hero = $("setHeroLine").value.trim();
+      if (!hero) {
+        showStatus($("siteSettingsOut"), "err", "Hero line cannot be empty.");
+        return;
+      }
+      var analyticsUrl = $("setAnalyticsUrl").value.trim() || "https://dash.cloudflare.com/";
+      var payload = {
+        hero_line: hero,
+        contact_links: {
+          email: $("setEmail").value.trim(),
+          whatsapp: $("setWhatsapp").value.trim(),
+          instagram: $("setInstagram").value.trim(),
+          snapchat: $("setSnapchat").value.trim(),
+          github: $("setGithub").value.trim()
+        },
+        visible_sections: {
+          now: $("secNow").checked,
+          work: $("secWork").checked,
+          photos: $("secPhotos").checked,
+          tools: $("secTools").checked,
+          ask: $("secAsk").checked,
+          story: $("secStory").checked,
+          contact: $("secContact").checked
+        },
+        analytics_url: analyticsUrl,
+        updated_at: new Date().toISOString()
+      };
+      var btn = $("siteSettingsSaveBtn");
+      btn.disabled = true;
+      showStatus($("siteSettingsOut"), "", "");
+      fetch(SUPABASE_URL + "/rest/v1/site_settings?id=eq.1", {
+        method: "PATCH",
+        headers: Object.assign({ Prefer: "return=minimal" }, authHeaders(session.access_token)),
+        body: JSON.stringify(payload)
+      })
+        .then(function (r) {
+          if (!r.ok) throw new Error("Could not save site settings.");
+          if ($("analyticsLink") && /^https?:\/\//i.test(analyticsUrl)) {
+            $("analyticsLink").href = analyticsUrl;
+          }
+          showStatus($("siteSettingsOut"), "ok", "Site settings saved.");
+        })
+        .catch(function (err) {
+          showStatus($("siteSettingsOut"), "err", err && err.message ? err.message : "Could not save site settings.");
         })
         .then(function () {
           btn.disabled = false;

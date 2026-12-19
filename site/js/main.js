@@ -78,9 +78,57 @@
 
   function safeHref(url) {
     var s = String(url || "").trim();
-    if (/^https?:\/\//i.test(s) || s.charAt(0) === "/") return s;
+    if (/^(https?:\/\/|mailto:)/i.test(s) || s.charAt(0) === "/") return s;
     return "#";
   }
+
+  var photosSectionDisabled = false;
+
+  function loadSiteSettings() {
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return;
+    fetch(SUPABASE_URL + "/rest/v1/site_settings?id=eq.1&select=hero_line,contact_links,visible_sections", {
+      cache: "no-store",
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: "Bearer " + SUPABASE_ANON_KEY
+      }
+    })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        var cfg = Array.isArray(rows) && rows[0];
+        if (!cfg) return;
+        if (cfg.hero_line && $("heroLead")) {
+          $("heroLead").textContent = cfg.hero_line;
+        }
+        if (cfg.contact_links && typeof cfg.contact_links === "object") {
+          ["email", "whatsapp", "instagram", "snapchat", "github"].forEach(function (k) {
+            var a = document.querySelector('[data-contact="' + k + '"]');
+            var val = cfg.contact_links[k];
+            if (a && val) {
+              var href = safeHref(val);
+              if (href !== "#") {
+                a.href = href;
+                a.hidden = false;
+              }
+            } else if (a && val === "") {
+              a.hidden = true;
+            }
+          });
+        }
+        if (cfg.visible_sections && typeof cfg.visible_sections === "object") {
+          ["now", "work", "tools", "ask", "story", "contact"].forEach(function (id) {
+            var sec = $(id);
+            if (sec && cfg.visible_sections[id] === false) sec.hidden = true;
+          });
+          if (cfg.visible_sections.photos === false) {
+            photosSectionDisabled = true;
+            if ($("photos")) $("photos").hidden = true;
+          }
+        }
+      })
+      .catch(function () {});
+  }
+  loadSiteSettings();
 
   function buildProjectTile(p) {
     var art = document.createElement("article");
@@ -206,7 +254,7 @@
           }
           grid.appendChild(fig);
         });
-        sec.hidden = !grid.children.length;
+        sec.hidden = photosSectionDisabled || !grid.children.length;
       })
       .catch(function () {});
   }

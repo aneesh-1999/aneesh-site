@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="../css/styles.css?v=36">
+<link rel="stylesheet" href="../css/styles.css?v=37">
 </head>
 <body>
 <div class="wrap">
@@ -288,6 +288,62 @@
     </div>
 
     <div id="panel-settings" class="admin-panel" role="tabpanel" hidden>
+      <div class="card" style="margin-bottom:1rem">
+        <div class="card-head">
+          <div>
+            <b>Site settings</b>
+            <span>Edit hero copy, contact links, home section visibility, and analytics.</span>
+          </div>
+        </div>
+        <form id="siteSettingsForm" novalidate>
+          <div class="field">
+            <label for="setHeroLine">Hero line</label>
+            <textarea id="setHeroLine" rows="2" maxlength="300" required></textarea>
+          </div>
+          <div class="field">
+            <label for="setEmail">Email link</label>
+            <input id="setEmail" placeholder="mailto:work.anishdallakoti@gmail.com">
+          </div>
+          <div class="field">
+            <label for="setWhatsapp">WhatsApp URL</label>
+            <input id="setWhatsapp" placeholder="https://wa.me/...">
+          </div>
+          <div class="field">
+            <label for="setInstagram">Instagram URL</label>
+            <input id="setInstagram" placeholder="https://www.instagram.com/...">
+          </div>
+          <div class="field">
+            <label for="setSnapchat">Snapchat URL</label>
+            <input id="setSnapchat" placeholder="https://www.snapchat.com/add/...">
+          </div>
+          <div class="field">
+            <label for="setGithub">GitHub URL</label>
+            <input id="setGithub" placeholder="https://github.com/...">
+          </div>
+          <div class="field">
+            <label>Home sections</label>
+            <div class="bulk-actions">
+              <label class="bulk-check"><input type="checkbox" id="secNow" checked> Right now</label>
+              <label class="bulk-check"><input type="checkbox" id="secWork" checked> Work</label>
+              <label class="bulk-check"><input type="checkbox" id="secPhotos" checked> Photos</label>
+              <label class="bulk-check"><input type="checkbox" id="secTools" checked> Tools</label>
+              <label class="bulk-check"><input type="checkbox" id="secAsk" checked> AAA banner</label>
+              <label class="bulk-check"><input type="checkbox" id="secStory" checked> Story</label>
+              <label class="bulk-check"><input type="checkbox" id="secContact" checked> Contact</label>
+            </div>
+          </div>
+          <div class="field">
+            <label for="setAnalyticsUrl">Cloudflare Web Analytics URL</label>
+            <input id="setAnalyticsUrl" placeholder="https://dash.cloudflare.com/">
+          </div>
+          <div class="bulk-actions">
+            <button type="submit" id="siteSettingsSaveBtn" class="btn-sm primary">Save settings</button>
+            <a id="analyticsLink" class="btn-sm" href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Open Cloudflare Analytics ↗</a>
+          </div>
+          <div id="siteSettingsOut" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+
       <div class="card">
         <div class="card-head">
           <div>
@@ -393,8 +449,8 @@
   </div>
 </div>
 
-<script data-cfasync="false" src="../js/config.js?v=36" defer></script>
-<script data-cfasync="false" src="../js/studio.js?v=36" defer></script>
-<script data-cfasync="false" src="../js/inbox.js?v=36" defer></script>
+<script data-cfasync="false" src="../js/config.js?v=37" defer></script>
+<script data-cfasync="false" src="../js/studio.js?v=37" defer></script>
+<script data-cfasync="false" src="../js/inbox.js?v=37" defer></script>
 </body>
 </html>
