@@ -66,6 +66,8 @@
     $("loginView").hidden = false;
     $("inboxView").hidden = true;
     $("logoutBtn").hidden = true;
+    if ($("adminBottomNav")) $("adminBottomNav").hidden = true;
+    closeMoreSheet();
     if ($("loginForm")) $("loginForm").hidden = false;
     if ($("mfaForm")) $("mfaForm").hidden = true;
     pendingMfaFactorId = "";
@@ -78,12 +80,37 @@
     $("loginView").hidden = false;
     $("inboxView").hidden = true;
     $("logoutBtn").hidden = true;
+    if ($("adminBottomNav")) $("adminBottomNav").hidden = true;
+    closeMoreSheet();
     if ($("loginForm")) $("loginForm").hidden = true;
     if ($("mfaForm")) $("mfaForm").hidden = false;
     if ($("mfaCode")) {
       $("mfaCode").value = "";
       $("mfaCode").focus();
     }
+  }
+
+  var ADMIN_TITLES = {
+    inbox: "Inbox",
+    now: "Right now",
+    projects: "Projects",
+    photos: "Photos",
+    notes: "Notes",
+    polls: "Polls",
+    aaa: "AAA controls",
+    settings: "2FA & Settings"
+  };
+
+  function closeMoreSheet() {
+    if ($("adminMoreSheet")) $("adminMoreSheet").hidden = true;
+    if ($("adminMoreBackdrop")) $("adminMoreBackdrop").hidden = true;
+    if ($("adminMoreBtn")) $("adminMoreBtn").setAttribute("aria-expanded", "false");
+  }
+
+  function openMoreSheet() {
+    if ($("adminMoreSheet")) $("adminMoreSheet").hidden = false;
+    if ($("adminMoreBackdrop")) $("adminMoreBackdrop").hidden = false;
+    if ($("adminMoreBtn")) $("adminMoreBtn").setAttribute("aria-expanded", "true");
   }
 
   function setAdminPanel(name) {
@@ -93,9 +120,24 @@
       var el = $("panel-" + p);
       if (el) el.hidden = p !== name;
     });
+    if ($("adminSectionTitle")) {
+      $("adminSectionTitle").textContent = ADMIN_TITLES[name] || "Admin";
+    }
     document.querySelectorAll("#adminTabs .tab").forEach(function (btn) {
       btn.setAttribute("aria-selected", btn.dataset.panel === name ? "true" : "false");
     });
+    var inMore = ["photos", "polls", "aaa", "settings"].indexOf(name) !== -1;
+    document.querySelectorAll("#adminBottomNav .app-tab[data-panel]").forEach(function (btn) {
+      btn.setAttribute("aria-selected", btn.dataset.panel === name ? "true" : "false");
+    });
+    if ($("adminMoreBtn")) {
+      $("adminMoreBtn").setAttribute("aria-selected", inMore ? "true" : "false");
+    }
+    document.querySelectorAll("#adminMoreSheet .app-sheet-item[data-panel]").forEach(function (btn) {
+      btn.setAttribute("aria-selected", btn.dataset.panel === name ? "true" : "false");
+    });
+    closeMoreSheet();
+    window.scrollTo({ top: 0, behavior: "smooth" });
     try { history.replaceState(null, "", "#" + name); } catch (e) {}
   }
 
@@ -103,6 +145,7 @@
     $("loginView").hidden = true;
     $("inboxView").hidden = false;
     $("logoutBtn").hidden = false;
+    if ($("adminBottomNav")) $("adminBottomNav").hidden = false;
     var initPanel = (location.hash || "").slice(1).toLowerCase();
     setAdminPanel(initPanel || "inbox");
     initPushUi();
@@ -1107,6 +1150,7 @@
     } else {
       badge.hidden = true;
     }
+    if ($("bottomUnreadDot")) $("bottomUnreadDot").hidden = unread === 0;
   }
 
   function getFilteredMessages() {
@@ -1946,6 +1990,22 @@
       setAdminPanel(t.dataset.panel);
     });
   });
+
+  document.querySelectorAll("#adminBottomNav .app-tab[data-panel], #adminMoreSheet .app-sheet-item[data-panel]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      try { navigator.vibrate && navigator.vibrate(10); } catch (e) {}
+      setAdminPanel(btn.dataset.panel);
+    });
+  });
+
+  if ($("adminMoreBtn")) {
+    $("adminMoreBtn").addEventListener("click", function () {
+      if ($("adminMoreSheet") && !$("adminMoreSheet").hidden) closeMoreSheet();
+      else openMoreSheet();
+    });
+  }
+  if ($("adminMoreBackdrop")) $("adminMoreBackdrop").addEventListener("click", closeMoreSheet);
+  if ($("adminMoreClose")) $("adminMoreClose").addEventListener("click", closeMoreSheet);
 
   $("logoutBtn").addEventListener("click", function () {
     var session = getSession();

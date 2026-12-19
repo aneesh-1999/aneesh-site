@@ -6,23 +6,40 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c0a12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Admin">
+<script data-cfasync="false">try{var sv=localStorage.getItem("theme");if(sv)document.documentElement.setAttribute("data-theme",sv);}catch(e){}</script>
 <link rel="icon" href="../favicon.png" type="image/png">
-<link rel="manifest" href="../manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="../css/styles.css?v=42">
+<link rel="stylesheet" href="../css/styles.css?v=44">
+<link rel="stylesheet" href="../css/admin.css?v=44">
 </head>
-<body>
+<body class="admin-app">
 <div class="wrap">
-<header>
-  <a class="logo" href="../index.html">Aneesh Dallakoti</a>
-  <nav aria-label="Admin">
-    <a href="../index.html">Site</a>
-    <button type="button" id="logoutBtn" class="nav-btn" hidden>Sign out</button>
-  </nav>
+<header class="app-header">
+  <a class="app-brand" href="../index.html">
+    <img src="https://avatars.githubusercontent.com/u/105485477?v=4" alt="Aneesh Dallakoti" width="32" height="32" decoding="async">
+    <span class="app-brand-text">
+      <strong>Aneesh Admin</strong>
+      <span>anishdallakoti.com.np</span>
+    </span>
+  </a>
+  <div class="app-top-actions">
+    <a class="icon-btn" href="../index.html" aria-label="View public site">
+      <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      <span>Site</span>
+    </a>
+    <button type="button" id="logoutBtn" class="icon-btn" hidden>
+      <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      <span>Sign out</span>
+    </button>
+  </div>
 </header>
 
 <main class="inbox-main">
@@ -30,7 +47,7 @@
     <div class="card">
       <div class="card-head">
         <div class="avatar"><img src="https://avatars.githubusercontent.com/u/105485477?v=4" alt="Aneesh Dallakoti" width="42" height="42" decoding="async"></div>
-        <div><b>Owner admin</b><span>Sign in to manage your site and inbox.</span></div>
+        <div><b>Owner sign in</b><span>Access your inbox, apps, notes, and settings.</span></div>
       </div>
       <form id="loginForm" novalidate>
         <div class="field">
@@ -59,40 +76,70 @@
   <section id="inboxView" hidden>
     <div class="inbox-head">
       <div class="inbox-title">
-        <h2>Admin</h2>
+        <h2 id="adminSectionTitle">Inbox</h2>
         <span id="unreadBadge" class="badge" hidden>0 unread</span>
       </div>
       <div class="inbox-actions">
         <button type="button" id="installBtn" class="btn-sm" hidden>Install app</button>
-        <button type="button" id="notifyBtn" class="btn-sm" hidden>Enable notifications</button>
-        <button type="button" id="refreshBtn" class="btn">Refresh</button>
+        <button type="button" id="notifyBtn" class="btn-sm" hidden>Enable alerts</button>
+        <button type="button" id="refreshBtn" class="icon-btn">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <span>Refresh</span>
+        </button>
       </div>
     </div>
 
     <div class="tabs admin-tabs" id="adminTabs" role="tablist" aria-label="Admin sections">
-      <button class="tab" role="tab" aria-selected="true" data-panel="inbox">Inbox</button>
-      <button class="tab" role="tab" aria-selected="false" data-panel="now">Right now</button>
-      <button class="tab" role="tab" aria-selected="false" data-panel="projects">Projects</button>
-      <button class="tab" role="tab" aria-selected="false" data-panel="photos">Photos</button>
-      <button class="tab" role="tab" aria-selected="false" data-panel="notes">Notes</button>
-      <button class="tab" role="tab" aria-selected="false" data-panel="polls">Polls</button>
-      <button class="tab" role="tab" aria-selected="false" data-panel="aaa">AAA controls</button>
-      <button class="tab" role="tab" aria-selected="false" data-panel="settings">2FA &amp; Settings</button>
+      <button class="tab" role="tab" aria-selected="true" data-panel="inbox">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+        <span>Inbox</span>
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="now">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span>Right now</span>
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="projects">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Projects</span>
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="photos">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <span>Photos</span>
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="notes">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Notes</span>
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="polls">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Polls</span>
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="aaa">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>AAA controls</span>
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="settings">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>2FA &amp; Settings</span>
+      </button>
     </div>
 
     <div id="inboxOut" role="status" aria-live="polite"></div>
 
     <div id="panel-inbox" class="admin-panel" role="tabpanel">
       <div class="inbox-toolbar">
-        <input id="inboxSearch" type="search" placeholder="Search messages, replies, or sender…" aria-label="Search messages">
+        <div class="search-wrap">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="inboxSearch" type="search" placeholder="Search messages, replies, or sender…" aria-label="Search messages">
+        </div>
         <button type="button" id="exportCsvBtn" class="btn-sm">Export CSV</button>
       </div>
       <div class="tabs" id="catTabs" role="tablist" aria-label="Filter by category">
         <button class="tab" role="tab" aria-selected="true" data-cat="all">All</button>
-        <button class="tab" role="tab" aria-selected="false" data-cat="ask">Ask me anything</button>
-        <button class="tab" role="tab" aria-selected="false" data-cat="roast">Roast me</button>
-        <button class="tab" role="tab" aria-selected="false" data-cat="feedback">Project feedback</button>
-        <button class="tab" role="tab" aria-selected="false" data-cat="contact">Contact me</button>
+        <button class="tab" role="tab" aria-selected="false" data-cat="ask">Ask me</button>
+        <button class="tab" role="tab" aria-selected="false" data-cat="roast">Roast</button>
+        <button class="tab" role="tab" aria-selected="false" data-cat="feedback">Feedback</button>
+        <button class="tab" role="tab" aria-selected="false" data-cat="contact">Contact</button>
         <button class="tab" role="tab" aria-selected="false" data-cat="archived">Archived</button>
       </div>
       <div id="bulkBar" class="bulk-bar" hidden>
@@ -107,15 +154,17 @@
     </div>
 
     <div id="panel-now" class="admin-panel" role="tabpanel" hidden>
-      <form id="statusForm" class="status-editor" novalidate>
-        <label for="statusInput">Building</label>
-        <input id="statusInput" maxlength="140" placeholder="Leftovers for iOS, and this website.">
-        <label for="learningInput">Learning</label>
-        <input id="learningInput" maxlength="140" placeholder="Full-stack development.">
-        <label for="listeningInput">Listening to</label>
-        <input id="listeningInput" maxlength="140" placeholder="Old classic songs.">
-        <button type="submit" id="statusSaveBtn" class="btn-sm primary">Update Right now</button>
-      </form>
+      <div class="card">
+        <form id="statusForm" class="status-editor" novalidate style="margin:0">
+          <label for="statusInput">Building</label>
+          <input id="statusInput" maxlength="140" placeholder="Leftovers for iOS, and this website.">
+          <label for="learningInput">Learning</label>
+          <input id="learningInput" maxlength="140" placeholder="Full-stack development.">
+          <label for="listeningInput">Listening to</label>
+          <input id="listeningInput" maxlength="140" placeholder="Old classic songs.">
+          <button type="submit" id="statusSaveBtn" class="btn-sm primary">Update Right now</button>
+        </form>
+      </div>
     </div>
 
     <div id="panel-projects" class="admin-panel" role="tabpanel" hidden>
@@ -154,8 +203,8 @@
                 <option value="mini">Compact mini</option>
               </select>
             </div>
-            <div class="field studio-check">
-              <label><input type="checkbox" id="projPublished" checked> Published</label>
+            <div class="field">
+              <label class="switch-row"><span>Published</span><input type="checkbox" id="projPublished" checked></label>
             </div>
           </div>
           <div class="bulk-actions">
@@ -185,8 +234,8 @@
             <label for="photoCaption">Caption</label>
             <input id="photoCaption" maxlength="200" placeholder="Morning light in Chitwan…">
           </div>
-          <div class="field studio-check">
-            <label><input type="checkbox" id="photoPublished" checked> Published</label>
+          <div class="field">
+            <label class="switch-row"><span>Published</span><input type="checkbox" id="photoPublished" checked></label>
           </div>
           <button type="submit" id="photoUploadBtn" class="btn-sm primary">Upload photo</button>
           <div id="photoOut" role="status" aria-live="polite"></div>
@@ -217,8 +266,8 @@
             <label for="noteBodyInput">Body (Markdown: # headings, - lists, `code`, [link](https://...))</label>
             <textarea id="noteBodyInput" maxlength="10000" rows="6" placeholder="Write your note…" required></textarea>
           </div>
-          <div class="field studio-check">
-            <label><input type="checkbox" id="notePublishedInput"> Publish immediately</label>
+          <div class="field">
+            <label class="switch-row"><span>Publish immediately</span><input type="checkbox" id="notePublishedInput"></label>
           </div>
           <div class="bulk-actions">
             <button type="submit" id="noteSaveBtn" class="btn-sm primary">Save note</button>
@@ -231,9 +280,8 @@
     </div>
 
     <div id="panel-polls" class="admin-panel" role="tabpanel" hidden>
-      <section class="inbox-polls" style="border-top:0;padding-top:0;margin-top:0">
-        <h3>Now page polls</h3>
-        <form id="pollForm" class="poll-editor" novalidate>
+      <div class="card">
+        <form id="pollForm" class="poll-editor" novalidate style="margin:0">
           <div class="field">
             <label for="pollQuestion">Question</label>
             <input id="pollQuestion" maxlength="200" placeholder="Should I build a music app for Android?">
@@ -244,8 +292,8 @@
           </div>
           <button type="submit" id="pollAddBtn" class="btn-sm primary">Add poll</button>
         </form>
-        <div id="inboxPollsList" class="inbox-list"></div>
-      </section>
+      </div>
+      <div id="inboxPollsList" class="inbox-list" style="margin-top:1rem"></div>
     </div>
 
     <div id="panel-aaa" class="admin-panel" role="tabpanel" hidden>
@@ -258,7 +306,7 @@
         </div>
         <form id="aaaControlForm" novalidate>
           <div class="field">
-            <label class="bulk-check"><input type="checkbox" id="aaaPaused"> Pause receiving messages</label>
+            <label class="switch-row"><span>Pause receiving messages</span><input type="checkbox" id="aaaPaused"></label>
           </div>
           <div class="field">
             <label for="aaaPauseMsg">Message shown when paused</label>
@@ -266,12 +314,10 @@
           </div>
           <div class="field">
             <label>Enabled tabs</label>
-            <div class="bulk-actions">
-              <label class="bulk-check"><input type="checkbox" id="aaaTabAsk" checked> Ask me</label>
-              <label class="bulk-check"><input type="checkbox" id="aaaTabRoast" checked> Roast me</label>
-              <label class="bulk-check"><input type="checkbox" id="aaaTabFeedback" checked> Feedback</label>
-              <label class="bulk-check"><input type="checkbox" id="aaaTabContact" checked> Say hi</label>
-            </div>
+            <label class="switch-row"><span>Ask me</span><input type="checkbox" id="aaaTabAsk" checked></label>
+            <label class="switch-row"><span>Roast me</span><input type="checkbox" id="aaaTabRoast" checked></label>
+            <label class="switch-row"><span>Feedback</span><input type="checkbox" id="aaaTabFeedback" checked></label>
+            <label class="switch-row"><span>Say hi</span><input type="checkbox" id="aaaTabContact" checked></label>
           </div>
           <div class="field">
             <label for="aaaBlockedWords">Blocked words (comma or new line separated)</label>
@@ -322,15 +368,13 @@
           </div>
           <div class="field">
             <label>Home sections</label>
-            <div class="bulk-actions">
-              <label class="bulk-check"><input type="checkbox" id="secNow" checked> Right now</label>
-              <label class="bulk-check"><input type="checkbox" id="secWork" checked> Work</label>
-              <label class="bulk-check"><input type="checkbox" id="secPhotos" checked> Photos</label>
-              <label class="bulk-check"><input type="checkbox" id="secTools" checked> Tools</label>
-              <label class="bulk-check"><input type="checkbox" id="secAsk" checked> AAA banner</label>
-              <label class="bulk-check"><input type="checkbox" id="secStory" checked> Story</label>
-              <label class="bulk-check"><input type="checkbox" id="secContact" checked> Contact</label>
-            </div>
+            <label class="switch-row"><span>Right now</span><input type="checkbox" id="secNow" checked></label>
+            <label class="switch-row"><span>Work</span><input type="checkbox" id="secWork" checked></label>
+            <label class="switch-row"><span>Photos</span><input type="checkbox" id="secPhotos" checked></label>
+            <label class="switch-row"><span>Tools</span><input type="checkbox" id="secTools" checked></label>
+            <label class="switch-row"><span>AAA banner</span><input type="checkbox" id="secAsk" checked></label>
+            <label class="switch-row"><span>Story</span><input type="checkbox" id="secStory" checked></label>
+            <label class="switch-row"><span>Contact</span><input type="checkbox" id="secContact" checked></label>
           </div>
           <div class="field">
             <label for="setAnalyticsUrl">Cloudflare Web Analytics URL</label>
@@ -356,13 +400,13 @@
           <button type="button" id="mfaDisableBtn" class="btn-sm danger" hidden>Remove 2FA</button>
         </div>
         <div id="mfaEnrollBox" hidden style="margin-top:1rem">
-          <p class="note" style="text-align:left;margin-bottom:.75rem">Scan this QR code in Google Authenticator, 1Password, or Apple Passwords, or enter the secret manually:</p>
+          <p class="note" style="text-align:left;margin-bottom:.75rem">Scan this QR code in Google Authenticator, 1Password, or Apple Passwords, or enter the manual setup key:</p>
           <div id="mfaQrWrap" class="mfa-qr"></div>
           <p class="note" style="text-align:left;margin-bottom:.5rem"><a id="mfaUriLink" class="btn-sm" href="#" hidden>Open in Authenticator app</a></p>
           <p class="note" style="text-align:left;word-break:break-all">Manual setup key: <code id="mfaSecretText"></code></p>
           <form id="mfaConfirmForm" novalidate style="margin-top:.75rem">
             <div class="field">
-              <label for="mfaConfirmCode">Enter 6-digit code to confirm</label>
+              <label for="mfaConfirmCode">Enter 6-digit code from app to confirm</label>
               <input id="mfaConfirmCode" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="123456">
             </div>
             <button type="submit" id="mfaConfirmBtn" class="btn-sm primary">Enable 2FA</button>
@@ -375,6 +419,54 @@
 </main>
 
 <footer>© 2026 Aneesh Dallakoti.</footer>
+</div>
+
+<nav id="adminBottomNav" class="app-tabbar" aria-label="Admin navigation" hidden>
+  <button type="button" class="app-tab" data-panel="inbox" aria-selected="true">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+    <span class="app-tab-lbl">Inbox</span>
+    <span id="bottomUnreadDot" class="app-tab-dot" hidden></span>
+  </button>
+  <button type="button" class="app-tab" data-panel="now" aria-selected="false">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    <span class="app-tab-lbl">Now</span>
+  </button>
+  <button type="button" class="app-tab" data-panel="projects" aria-selected="false">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+    <span class="app-tab-lbl">Apps</span>
+  </button>
+  <button type="button" class="app-tab" data-panel="notes" aria-selected="false">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    <span class="app-tab-lbl">Notes</span>
+  </button>
+  <button type="button" id="adminMoreBtn" class="app-tab" aria-expanded="false" aria-controls="adminMoreSheet">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+    <span class="app-tab-lbl">More</span>
+  </button>
+</nav>
+
+<div id="adminMoreBackdrop" class="sheet-backdrop" hidden></div>
+<div id="adminMoreSheet" class="app-sheet" role="dialog" aria-modal="true" aria-label="More admin sections" hidden>
+  <div class="app-sheet-handle" aria-hidden="true"></div>
+  <div class="app-sheet-grid">
+    <button type="button" class="app-sheet-item" data-panel="photos">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      <span>Photos</span>
+    </button>
+    <button type="button" class="app-sheet-item" data-panel="polls">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>Polls</span>
+    </button>
+    <button type="button" class="app-sheet-item" data-panel="aaa">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>AAA controls</span>
+    </button>
+    <button type="button" class="app-sheet-item" data-panel="settings">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <span>2FA &amp; Settings</span>
+    </button>
+  </div>
+  <button type="button" id="adminMoreClose" class="btn-sm" style="width:100%;margin-top:.75rem">Close</button>
 </div>
 
 <div id="studioModal" class="studio-modal" role="dialog" aria-modal="true" aria-labelledby="studioTitle" hidden>
@@ -450,8 +542,8 @@
   </div>
 </div>
 
-<script data-cfasync="false" src="../js/config.js?v=42" defer></script>
-<script data-cfasync="false" src="../js/studio.js?v=42" defer></script>
-<script data-cfasync="false" src="../js/inbox.js?v=42" defer></script>
+<script data-cfasync="false" src="../js/config.js?v=44" defer></script>
+<script data-cfasync="false" src="../js/studio.js?v=44" defer></script>
+<script data-cfasync="false" src="../js/inbox.js?v=44" defer></script>
 </body>
 </html>

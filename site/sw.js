@@ -1,10 +1,12 @@
-var CACHE_NAME = "aaa-v42";
+var CACHE_NAME = "aaa-v44";
 var SHELL_ASSETS = [
   "./",
   "./index.html",
   "./offline.html",
   "./admin/",
+  "./admin/manifest.webmanifest",
   "./css/styles.css",
+  "./css/admin.css",
   "./js/config.js",
   "./js/main.js",
   "./js/inbox.js",

@@ -1,0 +1,287 @@
+/* Modern Admin App Shell & Components (loads after styles.css) */
+body.admin-app {
+  background: var(--bg);
+}
+
+body.admin-app .wrap {
+  max-width: 72rem;
+}
+
+.ico {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.ico-sm {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+/* Top App Header */
+body.admin-app .app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem;
+  padding: .9rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.app-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  text-decoration: none;
+  min-height: 44px;
+}
+
+.app-brand img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--line);
+}
+
+.app-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.app-brand-text strong {
+  font-family: var(--display);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.app-brand-text span {
+  font-size: .75rem;
+  color: var(--muted);
+}
+
+.app-top-actions {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 44px;
+  padding: .45rem .85rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: .88rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+
+.icon-btn:hover {
+  border-color: var(--accent);
+}
+
+/* Desktop Sidebar + Workspace Grid */
+@media (min-width: 48.01rem) {
+  body.admin-app .inbox-main {
+    padding-top: 1.5rem;
+  }
+
+  body.admin-app #inboxView:not([hidden]) {
+    display: grid;
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  body.admin-app .admin-tabs {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    position: sticky;
+    top: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    padding: .5rem;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--surface);
+    overflow: visible;
+  }
+
+  body.admin-app .admin-tabs .tab {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    justify-content: flex-start;
+    border: 0;
+    border-radius: 12px;
+    padding: .65rem .85rem;
+    font-size: .92rem;
+    text-align: left;
+    color: var(--muted);
+  }
+
+  body.admin-app .admin-tabs .tab:hover {
+    background: rgba(167, 139, 250, .1);
+    color: var(--text);
+  }
+
+  body.admin-app .admin-tabs .tab[aria-selected="true"] {
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+
+  body.admin-app .inbox-head,
+  body.admin-app #inboxOut,
+  body.admin-app .admin-panel {
+    grid-column: 2;
+  }
+}
+
+/* Section Header & Cards */
+body.admin-app .inbox-head {
+  margin-bottom: 1rem;
+}
+
+body.admin-app .inbox-title h2 {
+  font-size: clamp(1.45rem, 4vw, 1.9rem);
+  margin: 0;
+}
+
+body.admin-app .card,
+body.admin-app .msg-card {
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, .14);
+}
+
+body.admin-app .inbox-toolbar {
+  align-items: center;
+}
+
+.search-wrap {
+  position: relative;
+  flex: 1 1 14rem;
+  display: flex;
+  align-items: center;
+}
+
+.search-wrap .ico {
+  position: absolute;
+  left: .85rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.search-wrap input {
+  width: 100%;
+  padding-left: 2.5rem !important;
+  border-radius: 14px;
+}
+
+/* Modern Toggle Switch */
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  min-height: 44px;
+  padding: .4rem 0;
+  cursor: pointer;
+}
+
+.switch-row input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 44px;
+  height: 26px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--line);
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transition: background .2s;
+}
+
+.switch-row input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform .2s;
+}
+
+.switch-row input[type="checkbox"]:checked {
+  background: var(--accent);
+}
+
+.switch-row input[type="checkbox"]:checked::after {
+  transform: translateX(18px);
+}
+
+/* Mobile Bottom Tab Bar & Sheet */
+@media (max-width: 48rem) {
+  body.admin-app .app-header {
+    padding: .65rem max(1.25rem, env(safe-area-inset-left, 0px));
+  }
+
+  body.admin-app .app-tabbar {
+    gap: .2rem;
+    padding: .4rem .5rem calc(.45rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  body.admin-app .app-tab {
+    border-radius: 14px;
+    min-height: 50px;
+    gap: .2rem;
+    font-size: .72rem;
+    letter-spacing: .01em;
+    transition: background .15s, color .15s;
+  }
+
+  body.admin-app .app-tab[aria-selected="true"] {
+    background: rgba(167, 139, 250, .14);
+    color: var(--accent);
+  }
+
+  body.admin-app .app-tab-dot {
+    top: .4rem;
+    right: 28%;
+    border: 2px solid var(--bg);
+    width: .58rem;
+    height: .58rem;
+  }
+
+  body.admin-app .app-sheet-item {
+    gap: .65rem;
+    min-height: 54px;
+    border-radius: 16px;
+    font-size: .92rem;
+  }
+
+  body.admin-app .app-sheet-item .ico {
+    color: var(--accent);
+  }
+}
