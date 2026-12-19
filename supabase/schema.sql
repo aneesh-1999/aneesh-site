@@ -5,6 +5,7 @@ create table messages (
   name text, email text, subject text,
   reply text,
   is_read boolean not null default false,
+  is_archived boolean not null default false,
   created_at timestamptz not null default now()
 );
 alter table messages enable row level security;

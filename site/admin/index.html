@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="../css/styles.css?v=31">
+<link rel="stylesheet" href="../css/styles.css?v=32">
 </head>
 <body>
 <div class="wrap">
@@ -79,12 +79,25 @@
     <div id="inboxOut" role="status" aria-live="polite"></div>
 
     <div id="panel-inbox" class="admin-panel" role="tabpanel">
+      <div class="inbox-toolbar">
+        <input id="inboxSearch" type="search" placeholder="Search messages, replies, or sender…" aria-label="Search messages">
+        <button type="button" id="exportCsvBtn" class="btn-sm">Export CSV</button>
+      </div>
       <div class="tabs" id="catTabs" role="tablist" aria-label="Filter by category">
         <button class="tab" role="tab" aria-selected="true" data-cat="all">All</button>
         <button class="tab" role="tab" aria-selected="false" data-cat="ask">Ask me anything</button>
         <button class="tab" role="tab" aria-selected="false" data-cat="roast">Roast me</button>
         <button class="tab" role="tab" aria-selected="false" data-cat="feedback">Project feedback</button>
         <button class="tab" role="tab" aria-selected="false" data-cat="contact">Contact me</button>
+        <button class="tab" role="tab" aria-selected="false" data-cat="archived">Archived</button>
+      </div>
+      <div id="bulkBar" class="bulk-bar" hidden>
+        <label class="bulk-check"><input type="checkbox" id="bulkSelectAll"> <span id="bulkCount">0 selected</span></label>
+        <div class="bulk-actions">
+          <button type="button" id="bulkReadBtn" class="btn-sm">Mark read</button>
+          <button type="button" id="bulkArchiveBtn" class="btn-sm">Archive</button>
+          <button type="button" id="bulkDeleteBtn" class="btn-sm danger">Delete</button>
+        </div>
       </div>
       <div id="list" class="inbox-list"></div>
     </div>
@@ -225,8 +238,8 @@
   </div>
 </div>
 
-<script data-cfasync="false" src="../js/config.js?v=31" defer></script>
-<script data-cfasync="false" src="../js/studio.js?v=31" defer></script>
-<script data-cfasync="false" src="../js/inbox.js?v=31" defer></script>
+<script data-cfasync="false" src="../js/config.js?v=32" defer></script>
+<script data-cfasync="false" src="../js/studio.js?v=32" defer></script>
+<script data-cfasync="false" src="../js/inbox.js?v=32" defer></script>
 </body>
 </html>

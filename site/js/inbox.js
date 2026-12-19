@@ -9,6 +9,8 @@
 
   var messages = [];
   var activeCategory = "all";
+  var searchQuery = "";
+  var selectedIds = {};
 
   var CATEGORY_LABELS = {
     ask: "Ask me anything",
@@ -235,7 +237,7 @@
   }
 
   function updateUnreadBadge() {
-    var unread = messages.filter(function (m) { return !m.is_read; }).length;
+    var unread = messages.filter(function (m) { return !m.is_read && !m.is_archived; }).length;
     var badge = $("unreadBadge");
     if (unread > 0) {
       badge.textContent = unread + " unread";
@@ -245,21 +247,59 @@
     }
   }
 
+  function getFilteredMessages() {
+    var q = searchQuery.trim().toLowerCase();
+    return messages.filter(function (m) {
+      if (activeCategory === "archived") {
+        if (!m.is_archived) return false;
+      } else {
+        if (m.is_archived) return false;
+        if (activeCategory !== "all" && m.category !== activeCategory) return false;
+      }
+      if (!q) return true;
+      var hay = [m.body, m.reply, m.name, m.email, m.subject, m.category]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+  }
+
+  function updateBulkBar(filtered) {
+    var bar = $("bulkBar");
+    var countEl = $("bulkCount");
+    var selAll = $("bulkSelectAll");
+    var archBtn = $("bulkArchiveBtn");
+    if (!bar) return;
+    var ids = Object.keys(selectedIds).filter(function (id) { return selectedIds[id]; });
+    bar.hidden = !filtered.length;
+    if (countEl) countEl.textContent = ids.length ? ids.length + " selected" : "Select";
+    if (selAll) {
+      selAll.checked = filtered.length > 0 && filtered.every(function (m) { return !!selectedIds[m.id]; });
+    }
+    if (archBtn) {
+      archBtn.textContent = activeCategory === "archived" ? "Unarchive" : "Archive";
+    }
+  }
+
   function renderMessages() {
     var list = $("list");
-    list.innerHTML = "";
+    list.replaceChildren();
     updateUnreadBadge();
 
-    var filtered = activeCategory === "all"
-      ? messages
-      : messages.filter(function (m) { return m.category === activeCategory; });
+    var filtered = getFilteredMessages();
+    updateBulkBar(filtered);
 
     if (!filtered.length) {
       var empty = document.createElement("p");
       empty.className = "note";
-      empty.textContent = activeCategory === "all"
-        ? "No messages yet."
-        : "No messages in this category.";
+      empty.textContent = searchQuery.trim()
+        ? "No messages match your search."
+        : activeCategory === "archived"
+          ? "No archived messages."
+          : activeCategory === "all"
+            ? "No messages yet."
+            : "No messages in this category.";
       list.appendChild(empty);
       return;
     }
@@ -273,6 +313,18 @@
 
       var meta = document.createElement("div");
       meta.className = "msg-meta";
+
+      var sel = document.createElement("input");
+      sel.type = "checkbox";
+      sel.className = "msg-select";
+      sel.setAttribute("aria-label", "Select message");
+      sel.checked = !!selectedIds[m.id];
+      sel.onchange = function () {
+        if (sel.checked) selectedIds[m.id] = true;
+        else delete selectedIds[m.id];
+        updateBulkBar(filtered);
+      };
+      meta.appendChild(sel);
 
       var tag = document.createElement("span");
       tag.className = "tag";
@@ -362,6 +414,12 @@
       toggleBtn.textContent = m.is_read ? "Mark unread" : "Mark read";
       toggleBtn.onclick = function () { toggleRead(m, toggleBtn); };
 
+      var archiveBtn = document.createElement("button");
+      archiveBtn.type = "button";
+      archiveBtn.className = "btn-sm";
+      archiveBtn.textContent = m.is_archived ? "Unarchive" : "Archive";
+      archiveBtn.onclick = function () { toggleArchive(m, archiveBtn); };
+
       var delBtn = document.createElement("button");
       delBtn.type = "button";
       delBtn.className = "btn-sm danger";
@@ -371,6 +429,7 @@
       actions.appendChild(saveReplyBtn);
       actions.appendChild(shareBtn);
       actions.appendChild(toggleBtn);
+      actions.appendChild(archiveBtn);
       actions.appendChild(delBtn);
       card.appendChild(actions);
 
@@ -611,6 +670,155 @@
         btn.disabled = false;
         showStatus($("inboxOut"), "err", err && err.message ? err.message : "Could not update message.");
       });
+  }
+
+  function toggleArchive(msg, btn) {
+    var session = getSession();
+    if (!session) return;
+    btn.disabled = true;
+    var nextArchived = !msg.is_archived;
+    fetch(SUPABASE_URL + "/rest/v1/messages?id=eq." + encodeURIComponent(msg.id), {
+      method: "PATCH",
+      headers: Object.assign({ Prefer: "return=minimal" }, authHeaders(session.access_token)),
+      body: JSON.stringify({ is_archived: nextArchived })
+    })
+      .then(function (r) {
+        if (!r.ok) throw new Error("Could not update archive state.");
+        msg.is_archived = nextArchived;
+        delete selectedIds[msg.id];
+        renderMessages();
+      })
+      .catch(function (err) {
+        btn.disabled = false;
+        showStatus($("inboxOut"), "err", err && err.message ? err.message : "Could not update message.");
+      });
+  }
+
+  function selectedIdList() {
+    return Object.keys(selectedIds).filter(function (id) { return selectedIds[id]; });
+  }
+
+  function bulkPatch(patchObj, onSuccess) {
+    var session = getSession();
+    var ids = selectedIdList();
+    if (!session || !ids.length) return;
+    var inList = "(" + ids.map(encodeURIComponent).join(",") + ")";
+    fetch(SUPABASE_URL + "/rest/v1/messages?id=in." + inList, {
+      method: "PATCH",
+      headers: Object.assign({ Prefer: "return=minimal" }, authHeaders(session.access_token)),
+      body: JSON.stringify(patchObj)
+    })
+      .then(function (r) {
+        if (!r.ok) throw new Error("Bulk update failed.");
+        onSuccess(ids);
+        selectedIds = {};
+        renderMessages();
+      })
+      .catch(function (err) {
+        showStatus($("inboxOut"), "err", err && err.message ? err.message : "Bulk update failed.");
+      });
+  }
+
+  if ($("inboxSearch")) {
+    $("inboxSearch").addEventListener("input", function () {
+      searchQuery = $("inboxSearch").value;
+      renderMessages();
+    });
+  }
+
+  if ($("bulkSelectAll")) {
+    $("bulkSelectAll").addEventListener("change", function () {
+      var checked = $("bulkSelectAll").checked;
+      getFilteredMessages().forEach(function (m) {
+        if (checked) selectedIds[m.id] = true;
+        else delete selectedIds[m.id];
+      });
+      renderMessages();
+    });
+  }
+
+  if ($("bulkReadBtn")) {
+    $("bulkReadBtn").addEventListener("click", function () {
+      bulkPatch({ is_read: true }, function (ids) {
+        messages.forEach(function (m) {
+          if (ids.indexOf(m.id) !== -1) m.is_read = true;
+        });
+      });
+    });
+  }
+
+  if ($("bulkArchiveBtn")) {
+    $("bulkArchiveBtn").addEventListener("click", function () {
+      var nextArchived = activeCategory !== "archived";
+      bulkPatch({ is_archived: nextArchived }, function (ids) {
+        messages.forEach(function (m) {
+          if (ids.indexOf(m.id) !== -1) m.is_archived = nextArchived;
+        });
+      });
+    });
+  }
+
+  if ($("bulkDeleteBtn")) {
+    $("bulkDeleteBtn").addEventListener("click", function () {
+      var session = getSession();
+      var ids = selectedIdList();
+      if (!session || !ids.length) return;
+      if (!window.confirm("Delete " + ids.length + " selected message(s)? This cannot be undone.")) return;
+      var inList = "(" + ids.map(encodeURIComponent).join(",") + ")";
+      fetch(SUPABASE_URL + "/rest/v1/messages?id=in." + inList, {
+        method: "DELETE",
+        headers: authHeaders(session.access_token)
+      })
+        .then(function (r) {
+          if (!r.ok) throw new Error("Bulk delete failed.");
+          messages = messages.filter(function (m) { return ids.indexOf(m.id) === -1; });
+          selectedIds = {};
+          renderMessages();
+        })
+        .catch(function (err) {
+          showStatus($("inboxOut"), "err", err && err.message ? err.message : "Bulk delete failed.");
+        });
+    });
+  }
+
+  function csvCell(val) {
+    var s = String(val == null ? "" : val);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+
+  if ($("exportCsvBtn")) {
+    $("exportCsvBtn").addEventListener("click", function () {
+      var rows = getFilteredMessages();
+      if (!rows.length) {
+        showStatus($("inboxOut"), "err", "No messages to export.");
+        return;
+      }
+      var header = ["created_at", "category", "body", "reply", "name", "email", "subject", "is_read", "is_archived"];
+      var lines = [header.join(",")];
+      rows.forEach(function (m) {
+        lines.push([
+          csvCell(m.created_at),
+          csvCell(m.category),
+          csvCell(m.body),
+          csvCell(m.reply),
+          csvCell(m.name),
+          csvCell(m.email),
+          csvCell(m.subject),
+          csvCell(m.is_read),
+          csvCell(m.is_archived)
+        ].join(","));
+      });
+      var blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "aneesh-messages-" + new Date().toISOString().slice(0, 10) + ".csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
   }
 
   function deleteMessage(msg, btn) {
