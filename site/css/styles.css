@@ -1384,6 +1384,33 @@ body {
   cursor: pointer;
 }
 
+.photos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1rem;
+}
+
+.photo-card {
+  margin: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.photo-card img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
+
+.photo-card figcaption {
+  padding: .85rem 1rem;
+  color: var(--muted);
+  font-size: .92rem;
+}
+
 /* Inbox */
 [hidden] {
   display: none !important;

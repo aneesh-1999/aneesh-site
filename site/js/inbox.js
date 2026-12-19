@@ -87,7 +87,7 @@
   }
 
   function setAdminPanel(name) {
-    var panels = ["inbox", "now", "projects", "polls", "aaa", "settings"];
+    var panels = ["inbox", "now", "projects", "photos", "polls", "aaa", "settings"];
     if (panels.indexOf(name) === -1) name = "inbox";
     panels.forEach(function (p) {
       var el = $("panel-" + p);
@@ -108,6 +108,7 @@
     initPushUi();
     loadNowStatus();
     loadAdminProjects();
+    loadAdminPhotos();
     loadPolls();
     loadAaaControls();
     loadMfaSettings();
@@ -383,6 +384,235 @@
         })
         .catch(function (err) {
           showStatus($("projOut"), "err", err && err.message ? err.message : "Could not save project.");
+        })
+        .then(function () {
+          btn.disabled = false;
+        });
+    });
+  }
+
+  var adminPhotos = [];
+
+  function renderAdminPhotos() {
+    var list = $("adminPhotosList");
+    if (!list) return;
+    list.replaceChildren();
+    if (!adminPhotos.length) {
+      var empty = document.createElement("p");
+      empty.className = "note";
+      empty.textContent = "No photos uploaded yet.";
+      list.appendChild(empty);
+      return;
+    }
+
+    adminPhotos.forEach(function (ph, idx) {
+      var card = document.createElement("article");
+      card.className = "msg-card";
+
+      var head = document.createElement("div");
+      head.className = "msg-head";
+      var vis = document.createElement("span");
+      vis.className = "tag";
+      vis.textContent = ph.is_published ? "Published" : "Hidden";
+      head.appendChild(vis);
+      card.appendChild(head);
+
+      var img = document.createElement("img");
+      img.src = ph.public_url;
+      img.alt = ph.caption || "Uploaded photo";
+      img.loading = "lazy";
+      img.style.width = "100%";
+      img.style.maxHeight = "14rem";
+      img.style.objectFit = "cover";
+      img.style.borderRadius = "14px";
+      img.style.marginBottom = ".75rem";
+      card.appendChild(img);
+
+      var capInput = document.createElement("input");
+      capInput.className = "reply-input";
+      capInput.maxLength = 200;
+      capInput.placeholder = "Caption…";
+      capInput.value = ph.caption || "";
+      capInput.style.marginBottom = ".65rem";
+      card.appendChild(capInput);
+
+      var actions = document.createElement("div");
+      actions.className = "msg-actions";
+
+      var saveCapBtn = document.createElement("button");
+      saveCapBtn.type = "button";
+      saveCapBtn.className = "btn-sm primary";
+      saveCapBtn.textContent = "Save caption";
+      saveCapBtn.onclick = function () {
+        var session = getSession();
+        if (!session) return;
+        fetch(SUPABASE_URL + "/rest/v1/photos?id=eq." + encodeURIComponent(ph.id), {
+          method: "PATCH",
+          headers: Object.assign({ Prefer: "return=minimal" }, authHeaders(session.access_token)),
+          body: JSON.stringify({ caption: capInput.value.trim() })
+        }).then(function (r) {
+          if (!r.ok) throw new Error("Could not save caption.");
+          showStatus($("photoOut"), "ok", "Caption saved.");
+          loadAdminPhotos();
+        }).catch(function (err) {
+          showStatus($("photoOut"), "err", err && err.message ? err.message : "Could not save caption.");
+        });
+      };
+
+      var upBtn = document.createElement("button");
+      upBtn.type = "button";
+      upBtn.className = "btn-sm";
+      upBtn.textContent = "↑";
+      upBtn.disabled = idx === 0;
+      upBtn.onclick = function () { swapPhotoOrder(idx, idx - 1); };
+
+      var downBtn = document.createElement("button");
+      downBtn.type = "button";
+      downBtn.className = "btn-sm";
+      downBtn.textContent = "↓";
+      downBtn.disabled = idx === adminPhotos.length - 1;
+      downBtn.onclick = function () { swapPhotoOrder(idx, idx + 1); };
+
+      var hideBtn = document.createElement("button");
+      hideBtn.type = "button";
+      hideBtn.className = "btn-sm";
+      hideBtn.textContent = ph.is_published ? "Hide" : "Publish";
+      hideBtn.onclick = function () {
+        var session = getSession();
+        if (!session) return;
+        fetch(SUPABASE_URL + "/rest/v1/photos?id=eq." + encodeURIComponent(ph.id), {
+          method: "PATCH",
+          headers: Object.assign({ Prefer: "return=minimal" }, authHeaders(session.access_token)),
+          body: JSON.stringify({ is_published: !ph.is_published })
+        }).then(function (r) {
+          if (r.ok) loadAdminPhotos();
+        });
+      };
+
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn-sm danger";
+      delBtn.textContent = "Delete";
+      delBtn.onclick = function () { deletePhoto(ph); };
+
+      actions.appendChild(saveCapBtn);
+      actions.appendChild(upBtn);
+      actions.appendChild(downBtn);
+      actions.appendChild(hideBtn);
+      actions.appendChild(delBtn);
+      card.appendChild(actions);
+      list.appendChild(card);
+    });
+  }
+
+  function loadAdminPhotos() {
+    var session = getSession();
+    if (!session || !session.access_token || !$("adminPhotosList")) return;
+    fetch(SUPABASE_URL + "/rest/v1/photos?select=*&order=sort_order.asc,created_at.desc", {
+      headers: authHeaders(session.access_token)
+    })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        adminPhotos = Array.isArray(rows) ? rows : [];
+        renderAdminPhotos();
+      })
+      .catch(function () {});
+  }
+
+  function swapPhotoOrder(i, j) {
+    var session = getSession();
+    var a = adminPhotos[i];
+    var b = adminPhotos[j];
+    if (!session || !a || !b) return;
+    Promise.all([
+      fetch(SUPABASE_URL + "/rest/v1/photos?id=eq." + encodeURIComponent(a.id), {
+        method: "PATCH",
+        headers: Object.assign({ Prefer: "return=minimal" }, authHeaders(session.access_token)),
+        body: JSON.stringify({ sort_order: j + 1 })
+      }),
+      fetch(SUPABASE_URL + "/rest/v1/photos?id=eq." + encodeURIComponent(b.id), {
+        method: "PATCH",
+        headers: Object.assign({ Prefer: "return=minimal" }, authHeaders(session.access_token)),
+        body: JSON.stringify({ sort_order: i + 1 })
+      })
+    ]).then(function () { loadAdminPhotos(); }).catch(function () {});
+  }
+
+  function deletePhoto(ph) {
+    if (!window.confirm("Delete this photo?")) return;
+    var session = getSession();
+    if (!session) return;
+    fetch(SUPABASE_URL + "/rest/v1/photos?id=eq." + encodeURIComponent(ph.id), {
+      method: "DELETE",
+      headers: authHeaders(session.access_token)
+    })
+      .then(function (r) {
+        if (!r.ok) throw new Error("Could not delete photo.");
+        if (ph.storage_path) {
+          fetch(SUPABASE_URL + "/storage/v1/object/photos/" + encodeURIComponent(ph.storage_path), {
+            method: "DELETE",
+            headers: {
+              apikey: SUPABASE_ANON_KEY,
+              Authorization: "Bearer " + session.access_token
+            }
+          }).catch(function () {});
+        }
+        loadAdminPhotos();
+      })
+      .catch(function (err) {
+        showStatus($("photoOut"), "err", err && err.message ? err.message : "Could not delete photo.");
+      });
+  }
+
+  if ($("photoForm")) {
+    $("photoForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var session = getSession();
+      var fileInput = $("photoFile");
+      var file = fileInput && fileInput.files && fileInput.files[0];
+      if (!session || !file) {
+        showStatus($("photoOut"), "err", "Choose an image file first.");
+        return;
+      }
+      var ext = (file.name.split(".").pop() || "jpg").replace(/[^a-z0-9]/gi, "").toLowerCase() || "jpg";
+      var path = Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
+      var btn = $("photoUploadBtn");
+      btn.disabled = true;
+      showStatus($("photoOut"), "", "");
+
+      fetch(SUPABASE_URL + "/storage/v1/object/photos/" + encodeURIComponent(path), {
+        method: "POST",
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: "Bearer " + session.access_token,
+          "Content-Type": file.type || "image/jpeg"
+        },
+        body: file
+      })
+        .then(function (r) {
+          if (!r.ok) throw new Error("Could not upload image.");
+          var publicUrl = SUPABASE_URL + "/storage/v1/object/public/photos/" + encodeURIComponent(path);
+          return fetch(SUPABASE_URL + "/rest/v1/photos", {
+            method: "POST",
+            headers: Object.assign({ Prefer: "return=minimal" }, authHeaders(session.access_token)),
+            body: JSON.stringify({
+              storage_path: path,
+              public_url: publicUrl,
+              caption: $("photoCaption") ? $("photoCaption").value.trim() : "",
+              is_published: $("photoPublished") ? $("photoPublished").checked : true,
+              sort_order: adminPhotos.length + 1
+            })
+          });
+        })
+        .then(function (r) {
+          if (!r.ok) throw new Error("Could not save photo record.");
+          $("photoForm").reset();
+          if ($("photoPublished")) $("photoPublished").checked = true;
+          showStatus($("photoOut"), "ok", "Photo uploaded.");
+          loadAdminPhotos();
+        })
+        .catch(function (err) {
+          showStatus($("photoOut"), "err", err && err.message ? err.message : "Photo upload failed.");
         })
         .then(function () {
           btn.disabled = false;

@@ -170,6 +170,48 @@
   }
   loadProjects();
 
+  function loadPhotos() {
+    var sec = $("photos");
+    var grid = $("photosGrid");
+    if (!sec || !grid || !SUPABASE_URL || !SUPABASE_ANON_KEY) return;
+    fetch(SUPABASE_URL + "/rest/v1/photos?is_published=eq.true&select=id,public_url,caption,sort_order&order=sort_order.asc,created_at.desc", {
+      cache: "no-store",
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: "Bearer " + SUPABASE_ANON_KEY
+      }
+    })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        if (!Array.isArray(rows) || !rows.length) {
+          sec.hidden = true;
+          return;
+        }
+        grid.replaceChildren();
+        rows.forEach(function (p) {
+          var url = safeHref(p.public_url);
+          if (url === "#") return;
+          var fig = document.createElement("figure");
+          fig.className = "photo-card";
+          var img = document.createElement("img");
+          img.src = url;
+          img.alt = p.caption || "Photo by Aneesh";
+          img.loading = "lazy";
+          img.decoding = "async";
+          fig.appendChild(img);
+          if (p.caption) {
+            var cap = document.createElement("figcaption");
+            cap.textContent = p.caption;
+            fig.appendChild(cap);
+          }
+          grid.appendChild(fig);
+        });
+        sec.hidden = !grid.children.length;
+      })
+      .catch(function () {});
+  }
+  loadPhotos();
+
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
       setTimeout(function () {

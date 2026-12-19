@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="../css/styles.css?v=34">
+<link rel="stylesheet" href="../css/styles.css?v=35">
 </head>
 <body>
 <div class="wrap">
@@ -73,6 +73,7 @@
       <button class="tab" role="tab" aria-selected="true" data-panel="inbox">Inbox</button>
       <button class="tab" role="tab" aria-selected="false" data-panel="now">Right now</button>
       <button class="tab" role="tab" aria-selected="false" data-panel="projects">Projects</button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="photos">Photos</button>
       <button class="tab" role="tab" aria-selected="false" data-panel="polls">Polls</button>
       <button class="tab" role="tab" aria-selected="false" data-panel="aaa">AAA controls</button>
       <button class="tab" role="tab" aria-selected="false" data-panel="settings">2FA &amp; Settings</button>
@@ -164,6 +165,33 @@
         </form>
       </div>
       <div id="adminProjectsList" class="inbox-list"></div>
+    </div>
+
+    <div id="panel-photos" class="admin-panel" role="tabpanel" hidden>
+      <div class="card" style="margin-bottom:1rem">
+        <div class="card-head">
+          <div>
+            <b>Upload photo</b>
+            <span>Shown in “Through my lens” on the home page when published.</span>
+          </div>
+        </div>
+        <form id="photoForm" novalidate>
+          <div class="field">
+            <label for="photoFile">Image file</label>
+            <input id="photoFile" type="file" accept="image/*" required>
+          </div>
+          <div class="field">
+            <label for="photoCaption">Caption</label>
+            <input id="photoCaption" maxlength="200" placeholder="Morning light in Chitwan…">
+          </div>
+          <div class="field studio-check">
+            <label><input type="checkbox" id="photoPublished" checked> Published</label>
+          </div>
+          <button type="submit" id="photoUploadBtn" class="btn-sm primary">Upload photo</button>
+          <div id="photoOut" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+      <div id="adminPhotosList" class="inbox-list"></div>
     </div>
 
     <div id="panel-polls" class="admin-panel" role="tabpanel" hidden>
@@ -329,8 +357,8 @@
   </div>
 </div>
 
-<script data-cfasync="false" src="../js/config.js?v=34" defer></script>
-<script data-cfasync="false" src="../js/studio.js?v=34" defer></script>
-<script data-cfasync="false" src="../js/inbox.js?v=34" defer></script>
+<script data-cfasync="false" src="../js/config.js?v=35" defer></script>
+<script data-cfasync="false" src="../js/studio.js?v=35" defer></script>
+<script data-cfasync="false" src="../js/inbox.js?v=35" defer></script>
 </body>
 </html>

@@ -108,6 +108,23 @@ create policy "owner inserts projects" on projects for insert to authenticated w
 create policy "owner updates projects" on projects for update to authenticated using (auth.uid() = '8c147751-4657-43c5-abaa-df168df951f5');
 create policy "owner deletes projects" on projects for delete to authenticated using (auth.uid() = '8c147751-4657-43c5-abaa-df168df951f5');
 
+-- Photos gallery ("Through my lens") + Storage bucket.
+create table photos (
+  id uuid primary key default gen_random_uuid(),
+  storage_path text not null,
+  public_url text not null,
+  caption text not null default '' check (char_length(caption) <= 200),
+  is_published boolean not null default true,
+  sort_order int not null default 0,
+  created_at timestamptz not null default now()
+);
+alter table photos enable row level security;
+create policy "anyone reads published photos" on photos for select to anon using (is_published = true);
+create policy "owner reads all photos" on photos for select to authenticated using (auth.uid() = '8c147751-4657-43c5-abaa-df168df951f5');
+create policy "owner inserts photos" on photos for insert to authenticated with check (auth.uid() = '8c147751-4657-43c5-abaa-df168df951f5');
+create policy "owner updates photos" on photos for update to authenticated using (auth.uid() = '8c147751-4657-43c5-abaa-df168df951f5');
+create policy "owner deletes photos" on photos for delete to authenticated using (auth.uid() = '8c147751-4657-43c5-abaa-df168df951f5');
+
 -- Public polls on /now (public read + vote_poll RPC, owner-only create/edit/delete).
 create table polls (
   id uuid primary key default gen_random_uuid(),
