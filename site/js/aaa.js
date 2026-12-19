@@ -263,7 +263,7 @@
     }
     if (recipientHandle) {
       if ($("handleName")) $("handleName").textContent = "@" + recipientHandle;
-      fetch(SUPABASE_URL + "/rest/v1/profiles?handle=eq." + encodeURIComponent(recipientHandle) + "&select=handle,display_name,avatar_url,is_paused", {
+      fetch(SUPABASE_URL + "/rest/v1/profiles?handle=eq." + encodeURIComponent(recipientHandle) + "&select=handle,display_name,avatar_url,is_paused,bio,profile_theme", {
         cache: "no-store",
         headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY }
       })
@@ -280,6 +280,21 @@
           }
           document.title = "Ask " + prof.display_name + " Anything – @" + prof.handle;
           if ($("handleName")) $("handleName").textContent = "@" + prof.handle;
+          if ($("profileBio")) {
+            var bioText = (prof.bio || "").trim();
+            $("profileBio").textContent = bioText;
+            $("profileBio").hidden = !bioText;
+          }
+          if (prof.profile_theme && prof.profile_theme !== "default" && $("bg-ask")) {
+            var themeGrads = {
+              sunset: ["#ec1187", "#ff5c39", "#ff8a00"],
+              neon: ["#0f172a", "#4c1d95", "#ec4899"],
+              ocean: ["#0284c7", "#0ea5e9", "#14b8a6"],
+              grape: ["#1e1b4b", "#6d28d9", "#a855f7"]
+            };
+            var tg = themeGrads[prof.profile_theme];
+            if (tg) $("bg-ask").style.background = "linear-gradient(150deg," + tg.join(",") + ")";
+          }
           if ($("avatarImg")) {
             if (prof.avatar_url && /^(\/icons\/avatars\/[a-z0-9-]+\.svg|https?:\/\/)/i.test(prof.avatar_url)) {
               $("avatarImg").src = prof.avatar_url;

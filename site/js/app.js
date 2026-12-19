@@ -1038,6 +1038,12 @@
     }
     if ($("settingsDisplayName")) $("settingsDisplayName").value = currentProfile.display_name || "";
     if ($("settingsHandle")) $("settingsHandle").value = currentProfile.handle || "";
+    if ($("settingsBio")) $("settingsBio").value = currentProfile.bio || "";
+    if ($("settingsProfileTheme")) $("settingsProfileTheme").value = currentProfile.profile_theme || "default";
+    if ($("settingsBlockedWords")) {
+      $("settingsBlockedWords").value = Array.isArray(currentProfile.blocked_words) ? currentProfile.blocked_words.join(", ") : "";
+    }
+    if ($("settingsWordsOut")) $("settingsWordsOut").textContent = "";
     if ($("settingsPauseToggle")) $("settingsPauseToggle").checked = !!currentProfile.is_paused;
     var isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1";
     var pubHref = isLocal ? "/u/?handle=" + encodeURIComponent(currentProfile.handle) : "/Askanything/" + encodeURIComponent(currentProfile.handle);
@@ -1060,16 +1066,27 @@
     showView("inbox");
   }
 
+  function selectSettingsTab(secId) {
+    if ($("settingsNav")) {
+      $("settingsNav").querySelectorAll(".s-nav-item").forEach(function (a) {
+        var on = a.dataset.sec === secId;
+        a.classList.toggle("is-active", on);
+        a.setAttribute("aria-selected", on ? "true" : "false");
+      });
+    }
+    document.querySelectorAll("#appSettingsView .s-card").forEach(function (c) {
+      c.classList.toggle("is-active", c.id === secId);
+    });
+  }
+
   if ($("appSettingsBtn")) $("appSettingsBtn").addEventListener("click", openSettings);
   if ($("dashEditProfileBtn")) $("dashEditProfileBtn").addEventListener("click", openSettings);
   if ($("settingsBackBtn")) $("settingsBackBtn").addEventListener("click", closeSettings);
   if ($("settingsNav")) {
     $("settingsNav").addEventListener("click", function (e) {
-      var link = e.target.closest(".s-nav-item");
-      if (!link) return;
-      $("settingsNav").querySelectorAll(".s-nav-item").forEach(function (a) {
-        a.classList.toggle("is-active", a === link);
-      });
+      var btn = e.target.closest("[data-sec]");
+      if (!btn) return;
+      selectSettingsTab(btn.dataset.sec);
     });
   }
   if ($("appBottomNav")) {
@@ -1221,6 +1238,32 @@
     });
   }
 
+  if ($("settingsSaveWordsBtn")) {
+    $("settingsSaveWordsBtn").addEventListener("click", function () {
+      var sess = getSession();
+      if (!sess || !currentProfile) return;
+      var raw = ($("settingsBlockedWords") ? $("settingsBlockedWords").value : "") || "";
+      var list = raw.split(",").map(function (w) { return w.trim().toLowerCase(); }).filter(Boolean);
+      var out = $("settingsWordsOut");
+      $("settingsSaveWordsBtn").disabled = true;
+      fetch(SUPABASE_URL + "/rest/v1/profiles?id=eq." + encodeURIComponent(currentProfile.id), {
+        method: "PATCH",
+        headers: Object.assign({ Prefer: "return=minimal" }, authHeaders(sess.access_token)),
+        body: JSON.stringify({ blocked_words: list })
+      })
+        .then(function (r) {
+          if (!r.ok) throw new Error("Could not save blocked words.");
+          currentProfile.blocked_words = list;
+          if (out) { out.className = "handle-status ok"; out.textContent = "✓ Blocked words saved (" + list.length + ")"; }
+          toast("Blocked words updated");
+        })
+        .catch(function (err) {
+          if (out) { out.className = "handle-status err"; out.textContent = (err && err.message) || "Save failed."; }
+        })
+        .then(function () { $("settingsSaveWordsBtn").disabled = false; });
+    });
+  }
+
   if ($("settingsForm")) {
     $("settingsForm").addEventListener("submit", function (e) {
       e.preventDefault();
@@ -1228,6 +1271,8 @@
       if (!sess || !currentProfile) return;
       var nextName = ($("settingsDisplayName").value || "").trim();
       var nextHandle = ($("settingsHandle").value || "").trim().toLowerCase().replace(/^@/, "");
+      var nextBio = ($("settingsBio") ? $("settingsBio").value : "").trim().slice(0, 160);
+      var nextTheme = ($("settingsProfileTheme") ? $("settingsProfileTheme").value : "default") || "default";
       var customUrl = ($("settingsAvatarUrl") ? $("settingsAvatarUrl").value : "").trim();
       var nextAvatar = /^https?:\/\//i.test(customUrl) ? customUrl : safeAvatarUrl(settingsAvatar);
       var nextPaused = !!$("settingsPauseToggle").checked;
@@ -1248,6 +1293,8 @@
           body: JSON.stringify({
             display_name: nextName,
             handle: nextHandle,
+            bio: nextBio,
+            profile_theme: nextTheme,
             avatar_url: nextAvatar,
             is_paused: nextPaused
           })
@@ -1264,6 +1311,8 @@
               currentProfile = Array.isArray(d) && d[0] ? d[0] : Object.assign({}, currentProfile, {
                 display_name: nextName,
                 handle: nextHandle,
+                bio: nextBio,
+                profile_theme: nextTheme,
                 avatar_url: nextAvatar,
                 is_paused: nextPaused
               });

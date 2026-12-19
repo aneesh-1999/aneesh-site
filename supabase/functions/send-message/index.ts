@@ -113,7 +113,7 @@ Deno.serve(async (req: Request) => {
     }
     const { data: profile } = await supabase
       .from("profiles")
-      .select("id, is_paused")
+      .select("id, is_paused, blocked_words")
       .eq("handle", recipientHandle)
       .maybeSingle();
     if (!profile) {
@@ -121,6 +121,16 @@ Deno.serve(async (req: Request) => {
     }
     if (profile.is_paused) {
       return json({ error: "This user has paused receiving messages." }, 403);
+    }
+    if (Array.isArray(profile.blocked_words) && profile.blocked_words.length > 0) {
+      const lowerText = `${body} ${payload.name || ""} ${payload.subject || ""}`.toLowerCase();
+      const hit = profile.blocked_words.some((w) => {
+        const clean = String(w || "").trim().toLowerCase();
+        return clean.length > 0 && lowerText.includes(clean);
+      });
+      if (hit) {
+        return json({ error: "Your message contains a blocked word." }, 400);
+      }
     }
     recipientId = profile.id;
   } else {
