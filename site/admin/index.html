@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="../css/styles.css?v=35">
+<link rel="stylesheet" href="../css/styles.css?v=36">
 </head>
 <body>
 <div class="wrap">
@@ -74,6 +74,7 @@
       <button class="tab" role="tab" aria-selected="false" data-panel="now">Right now</button>
       <button class="tab" role="tab" aria-selected="false" data-panel="projects">Projects</button>
       <button class="tab" role="tab" aria-selected="false" data-panel="photos">Photos</button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="notes">Notes</button>
       <button class="tab" role="tab" aria-selected="false" data-panel="polls">Polls</button>
       <button class="tab" role="tab" aria-selected="false" data-panel="aaa">AAA controls</button>
       <button class="tab" role="tab" aria-selected="false" data-panel="settings">2FA &amp; Settings</button>
@@ -192,6 +193,41 @@
         </form>
       </div>
       <div id="adminPhotosList" class="inbox-list"></div>
+    </div>
+
+    <div id="panel-notes" class="admin-panel" role="tabpanel" hidden>
+      <div class="card" style="margin-bottom:1rem">
+        <div class="card-head">
+          <div>
+            <b id="noteFormTitle">Write note</b>
+            <span>Published notes appear on <a href="../notes/" target="_blank" rel="noopener">/notes/</a>.</span>
+          </div>
+        </div>
+        <form id="noteForm" novalidate>
+          <input type="hidden" id="noteEditId">
+          <div class="field">
+            <label for="noteTitleInput">Title</label>
+            <input id="noteTitleInput" maxlength="140" placeholder="Building Leftovers in public" required>
+          </div>
+          <div class="field">
+            <label for="noteSlugInput">URL slug (lowercase letters, numbers, hyphens)</label>
+            <input id="noteSlugInput" maxlength="80" placeholder="building-leftovers-in-public" required>
+          </div>
+          <div class="field">
+            <label for="noteBodyInput">Body (Markdown: # headings, - lists, `code`, [link](https://...))</label>
+            <textarea id="noteBodyInput" maxlength="10000" rows="6" placeholder="Write your note…" required></textarea>
+          </div>
+          <div class="field studio-check">
+            <label><input type="checkbox" id="notePublishedInput"> Publish immediately</label>
+          </div>
+          <div class="bulk-actions">
+            <button type="submit" id="noteSaveBtn" class="btn-sm primary">Save note</button>
+            <button type="button" id="noteCancelBtn" class="btn-sm" hidden>Cancel edit</button>
+          </div>
+          <div id="noteOut" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+      <div id="adminNotesList" class="inbox-list"></div>
     </div>
 
     <div id="panel-polls" class="admin-panel" role="tabpanel" hidden>
@@ -357,8 +393,8 @@
   </div>
 </div>
 
-<script data-cfasync="false" src="../js/config.js?v=35" defer></script>
-<script data-cfasync="false" src="../js/studio.js?v=35" defer></script>
-<script data-cfasync="false" src="../js/inbox.js?v=35" defer></script>
+<script data-cfasync="false" src="../js/config.js?v=36" defer></script>
+<script data-cfasync="false" src="../js/studio.js?v=36" defer></script>
+<script data-cfasync="false" src="../js/inbox.js?v=36" defer></script>
 </body>
 </html>

@@ -1411,6 +1411,47 @@ body {
   font-size: .92rem;
 }
 
+.note-link-title {
+  font-family: var(--display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.note-link-title:hover {
+  color: var(--accent);
+}
+
+.note-body {
+  max-width: 44rem;
+  line-height: 1.75;
+}
+
+.note-body h2, .note-body h3 {
+  font-family: var(--display);
+  margin: 1.8rem 0 .6rem;
+}
+
+.note-body p {
+  margin: 0 0 1rem;
+}
+
+.note-body ul {
+  margin: 0 0 1rem;
+  padding-left: 1.3rem;
+}
+
+.note-body code {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: .1rem .35rem;
+  border-radius: 6px;
+  font-size: .9em;
+}
+
 /* Inbox */
 [hidden] {
   display: none !important;

@@ -87,7 +87,7 @@
   }
 
   function setAdminPanel(name) {
-    var panels = ["inbox", "now", "projects", "photos", "polls", "aaa", "settings"];
+    var panels = ["inbox", "now", "projects", "photos", "notes", "polls", "aaa", "settings"];
     if (panels.indexOf(name) === -1) name = "inbox";
     panels.forEach(function (p) {
       var el = $("panel-" + p);
@@ -109,6 +109,7 @@
     loadNowStatus();
     loadAdminProjects();
     loadAdminPhotos();
+    loadAdminNotes();
     loadPolls();
     loadAaaControls();
     loadMfaSettings();
@@ -613,6 +614,195 @@
         })
         .catch(function (err) {
           showStatus($("photoOut"), "err", err && err.message ? err.message : "Photo upload failed.");
+        })
+        .then(function () {
+          btn.disabled = false;
+        });
+    });
+  }
+
+  var adminNotes = [];
+
+  function slugifyNote(text) {
+    return String(text || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 80);
+  }
+
+  function resetNoteForm() {
+    if ($("noteEditId")) $("noteEditId").value = "";
+    if ($("noteFormTitle")) $("noteFormTitle").textContent = "Write note";
+    if ($("noteForm")) $("noteForm").reset();
+    if ($("noteCancelBtn")) $("noteCancelBtn").hidden = true;
+  }
+
+  function renderAdminNotes() {
+    var list = $("adminNotesList");
+    if (!list) return;
+    list.replaceChildren();
+    if (!adminNotes.length) {
+      var empty = document.createElement("p");
+      empty.className = "note";
+      empty.textContent = "No notes yet.";
+      list.appendChild(empty);
+      return;
+    }
+
+    adminNotes.forEach(function (n) {
+      var card = document.createElement("article");
+      card.className = "msg-card";
+
+      var head = document.createElement("div");
+      head.className = "msg-head";
+      var meta = document.createElement("div");
+      meta.className = "msg-meta";
+      var title = document.createElement("b");
+      title.textContent = n.title;
+      meta.appendChild(title);
+      var status = document.createElement("span");
+      status.className = "tag";
+      status.textContent = n.is_published ? "Published" : "Draft";
+      meta.appendChild(status);
+      head.appendChild(meta);
+      var time = document.createElement("time");
+      time.textContent = formatDate(n.updated_at || n.created_at);
+      head.appendChild(time);
+      card.appendChild(head);
+
+      var actions = document.createElement("div");
+      actions.className = "msg-actions";
+
+      var editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "btn-sm primary";
+      editBtn.textContent = "Edit";
+      editBtn.onclick = function () {
+        $("noteEditId").value = n.id;
+        $("noteFormTitle").textContent = "Edit note";
+        $("noteTitleInput").value = n.title || "";
+        $("noteSlugInput").value = n.slug || "";
+        $("noteBodyInput").value = n.body || "";
+        $("notePublishedInput").checked = !!n.is_published;
+        $("noteCancelBtn").hidden = false;
+        $("noteTitleInput").focus();
+      };
+
+      var pubBtn = document.createElement("button");
+      pubBtn.type = "button";
+      pubBtn.className = "btn-sm";
+      pubBtn.textContent = n.is_published ? "Unpublish" : "Publish";
+      pubBtn.onclick = function () {
+        var session = getSession();
+        if (!session) return;
+        var nextPub = !n.is_published;
+        fetch(SUPABASE_URL + "/rest/v1/notes?id=eq." + encodeURIComponent(n.id), {
+          method: "PATCH",
+          headers: Object.assign({ Prefer: "return=minimal" }, authHeaders(session.access_token)),
+          body: JSON.stringify({
+            is_published: nextPub,
+            published_at: nextPub ? (n.published_at || new Date().toISOString()) : null,
+            updated_at: new Date().toISOString()
+          })
+        }).then(function (r) {
+          if (r.ok) loadAdminNotes();
+        });
+      };
+
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn-sm danger";
+      delBtn.textContent = "Delete";
+      delBtn.onclick = function () {
+        if (!window.confirm("Delete note “" + n.title + "”?")) return;
+        var session = getSession();
+        if (!session) return;
+        fetch(SUPABASE_URL + "/rest/v1/notes?id=eq." + encodeURIComponent(n.id), {
+          method: "DELETE",
+          headers: authHeaders(session.access_token)
+        }).then(function (r) {
+          if (r.ok) loadAdminNotes();
+        });
+      };
+
+      actions.appendChild(editBtn);
+      actions.appendChild(pubBtn);
+      actions.appendChild(delBtn);
+      card.appendChild(actions);
+      list.appendChild(card);
+    });
+  }
+
+  function loadAdminNotes() {
+    var session = getSession();
+    if (!session || !session.access_token || !$("adminNotesList")) return;
+    fetch(SUPABASE_URL + "/rest/v1/notes?select=*&order=updated_at.desc", {
+      headers: authHeaders(session.access_token)
+    })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        adminNotes = Array.isArray(rows) ? rows : [];
+        renderAdminNotes();
+      })
+      .catch(function () {});
+  }
+
+  if ($("noteTitleInput") && $("noteSlugInput")) {
+    $("noteTitleInput").addEventListener("input", function () {
+      if (!$("noteEditId").value) {
+        $("noteSlugInput").value = slugifyNote($("noteTitleInput").value);
+      }
+    });
+  }
+
+  if ($("noteCancelBtn")) {
+    $("noteCancelBtn").addEventListener("click", resetNoteForm);
+  }
+
+  if ($("noteForm")) {
+    $("noteForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var session = getSession();
+      if (!session) return;
+      var editId = $("noteEditId").value;
+      var title = $("noteTitleInput").value.trim();
+      var slug = slugifyNote($("noteSlugInput").value.trim() || title);
+      var body = $("noteBodyInput").value.trim();
+      var pub = $("notePublishedInput").checked;
+      if (!title || !slug || !body) {
+        showStatus($("noteOut"), "err", "Title, slug, and body are required.");
+        return;
+      }
+      var btn = $("noteSaveBtn");
+      btn.disabled = true;
+      showStatus($("noteOut"), "", "");
+      var nowIso = new Date().toISOString();
+      var payload = {
+        title: title,
+        slug: slug,
+        body: body,
+        is_published: pub,
+        updated_at: nowIso
+      };
+      if (pub) payload.published_at = nowIso;
+
+      var url = editId
+        ? SUPABASE_URL + "/rest/v1/notes?id=eq." + encodeURIComponent(editId)
+        : SUPABASE_URL + "/rest/v1/notes";
+      fetch(url, {
+        method: editId ? "PATCH" : "POST",
+        headers: Object.assign({ Prefer: "return=minimal" }, authHeaders(session.access_token)),
+        body: JSON.stringify(payload)
+      })
+        .then(function (r) {
+          if (!r.ok) throw new Error("Could not save note (check slug is unique).");
+          resetNoteForm();
+          showStatus($("noteOut"), "ok", "Note saved.");
+          loadAdminNotes();
+        })
+        .catch(function (err) {
+          showStatus($("noteOut"), "err", err && err.message ? err.message : "Could not save note.");
         })
         .then(function () {
           btn.disabled = false;
