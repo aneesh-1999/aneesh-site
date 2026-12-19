@@ -214,7 +214,7 @@
     if ($("projFormTitle")) $("projFormTitle").textContent = "Add project";
     if ($("projectForm")) $("projectForm").reset();
     if ($("projPublished")) $("projPublished").checked = true;
-    if ($("projCancelBtn")) $("projCancelBtn").hidden = true;
+    if ($("projFormCard")) $("projFormCard").hidden = true;
   }
 
   function renderAdminProjects() {
@@ -268,7 +268,7 @@
         $("projLinks").value = formatProjectLinks(p.links);
         $("projStyle").value = p.style || "default";
         $("projPublished").checked = !!p.is_published;
-        $("projCancelBtn").hidden = false;
+        if ($("projFormCard")) $("projFormCard").hidden = false;
         $("projName").focus();
       };
 
@@ -379,6 +379,13 @@
       });
   }
 
+  if ($("projNewToggle")) {
+    $("projNewToggle").addEventListener("click", function () {
+      resetProjectForm();
+      if ($("projFormCard")) $("projFormCard").hidden = false;
+      if ($("projName")) $("projName").focus();
+    });
+  }
   if ($("projCancelBtn")) {
     $("projCancelBtn").addEventListener("click", resetProjectForm);
   }
@@ -653,6 +660,7 @@
           if (!r.ok) throw new Error("Could not save photo record.");
           $("photoForm").reset();
           if ($("photoPublished")) $("photoPublished").checked = true;
+          if ($("photoFormCard")) $("photoFormCard").hidden = true;
           showStatus($("photoOut"), "ok", "Photo uploaded.");
           loadAdminPhotos();
         })
@@ -675,11 +683,22 @@
       .slice(0, 80);
   }
 
+  if ($("photoNewToggle")) {
+    $("photoNewToggle").addEventListener("click", function () {
+      if ($("photoFormCard")) $("photoFormCard").hidden = !$("photoFormCard").hidden;
+    });
+  }
+  if ($("photoCloseBtn")) {
+    $("photoCloseBtn").addEventListener("click", function () {
+      if ($("photoFormCard")) $("photoFormCard").hidden = true;
+    });
+  }
+
   function resetNoteForm() {
     if ($("noteEditId")) $("noteEditId").value = "";
     if ($("noteFormTitle")) $("noteFormTitle").textContent = "Write note";
     if ($("noteForm")) $("noteForm").reset();
-    if ($("noteCancelBtn")) $("noteCancelBtn").hidden = true;
+    if ($("noteFormCard")) $("noteFormCard").hidden = true;
   }
 
   function renderAdminNotes() {
@@ -729,7 +748,7 @@
         $("noteSlugInput").value = n.slug || "";
         $("noteBodyInput").value = n.body || "";
         $("notePublishedInput").checked = !!n.is_published;
-        $("noteCancelBtn").hidden = false;
+        if ($("noteFormCard")) $("noteFormCard").hidden = false;
         $("noteTitleInput").focus();
       };
 
@@ -772,6 +791,15 @@
 
       actions.appendChild(editBtn);
       actions.appendChild(pubBtn);
+      if (n.is_published && n.slug) {
+        var viewLink = document.createElement("a");
+        viewLink.className = "btn-sm";
+        viewLink.href = "../notes/#" + encodeURIComponent(n.slug);
+        viewLink.target = "_blank";
+        viewLink.rel = "noopener";
+        viewLink.textContent = "View ↗";
+        actions.appendChild(viewLink);
+      }
       actions.appendChild(delBtn);
       card.appendChild(actions);
       list.appendChild(card);
@@ -800,8 +828,25 @@
     });
   }
 
+  if ($("noteNewToggle")) {
+    $("noteNewToggle").addEventListener("click", function () {
+      resetNoteForm();
+      if ($("noteFormCard")) $("noteFormCard").hidden = false;
+      if ($("noteTitleInput")) $("noteTitleInput").focus();
+    });
+  }
   if ($("noteCancelBtn")) {
     $("noteCancelBtn").addEventListener("click", resetNoteForm);
+  }
+  if ($("pollNewToggle")) {
+    $("pollNewToggle").addEventListener("click", function () {
+      if ($("pollFormCard")) $("pollFormCard").hidden = !$("pollFormCard").hidden;
+    });
+  }
+  if ($("pollCloseBtn")) {
+    $("pollCloseBtn").addEventListener("click", function () {
+      if ($("pollFormCard")) $("pollFormCard").hidden = true;
+    });
   }
 
   if ($("noteForm")) {
@@ -1142,7 +1187,9 @@
   }
 
   function updateUnreadBadge() {
-    var unread = messages.filter(function (m) { return !m.is_read && !m.is_archived; }).length;
+    var active = messages.filter(function (m) { return !m.is_archived; });
+    var unread = active.filter(function (m) { return !m.is_read; }).length;
+    var replied = active.filter(function (m) { return Boolean(m.reply && m.reply.trim()); }).length;
     var badge = $("unreadBadge");
     if (unread > 0) {
       badge.textContent = unread + " unread";
@@ -1151,6 +1198,9 @@
       badge.hidden = true;
     }
     if ($("bottomUnreadDot")) $("bottomUnreadDot").hidden = unread === 0;
+    if ($("statUnread")) $("statUnread").textContent = String(unread);
+    if ($("statTotal")) $("statTotal").textContent = String(active.length);
+    if ($("statReplied")) $("statReplied").textContent = String(replied);
   }
 
   function getFilteredMessages() {

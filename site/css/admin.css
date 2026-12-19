@@ -445,3 +445,50 @@ body.admin-app .inbox-login {
   max-width: 28rem;
   margin: 2.5rem auto;
 }
+
+/* App Stats Strip & Section Action Bars */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .65rem;
+  margin-bottom: 1rem;
+}
+
+.stat-tile {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: .75rem .9rem;
+  display: flex;
+  flex-direction: column;
+  gap: .1rem;
+}
+
+.stat-tile strong {
+  font-family: var(--display);
+  font-size: 1.45rem;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.stat-tile span {
+  font-size: .78rem;
+  color: var(--muted);
+}
+
+.section-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: 1rem;
+}
+
+.section-bar span {
+  color: var(--muted);
+  font-size: .92rem;
+}
+
+body.admin-app .card-head {
+  justify-content: space-between;
+}

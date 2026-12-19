@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="../css/styles.css?v=45">
-<link rel="stylesheet" href="../css/admin.css?v=45">
+<link rel="stylesheet" href="../css/styles.css?v=46">
+<link rel="stylesheet" href="../css/admin.css?v=46">
 </head>
 <body class="admin-app">
 <div class="wrap">
@@ -127,6 +127,11 @@
     <div id="inboxOut" role="status" aria-live="polite"></div>
 
     <div id="panel-inbox" class="admin-panel" role="tabpanel">
+      <div class="stats-row" id="inboxStats">
+        <div class="stat-tile"><strong id="statUnread">0</strong><span>Unread</span></div>
+        <div class="stat-tile"><strong id="statTotal">0</strong><span>Active</span></div>
+        <div class="stat-tile"><strong id="statReplied">0</strong><span>Replied</span></div>
+      </div>
       <div class="inbox-toolbar">
         <div class="search-wrap">
           <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -168,12 +173,17 @@
     </div>
 
     <div id="panel-projects" class="admin-panel" role="tabpanel" hidden>
-      <div class="card" style="margin-bottom:1rem">
+      <div class="section-bar">
+        <span>Your apps &amp; projects</span>
+        <button type="button" id="projNewToggle" class="btn-sm primary">+ New project</button>
+      </div>
+      <div id="projFormCard" class="card" style="margin-bottom:1rem" hidden>
         <div class="card-head">
           <div>
             <b id="projFormTitle">Add project</b>
             <span>Shown in “What I’ve built” on the home page.</span>
           </div>
+          <button type="button" id="projCancelBtn" class="btn-sm">Close</button>
         </div>
         <form id="projectForm" novalidate>
           <input type="hidden" id="projEditId">
@@ -209,7 +219,6 @@
           </div>
           <div class="bulk-actions">
             <button type="submit" id="projSaveBtn" class="btn-sm primary">Save project</button>
-            <button type="button" id="projCancelBtn" class="btn-sm" hidden>Cancel edit</button>
           </div>
           <div id="projOut" role="status" aria-live="polite"></div>
         </form>
@@ -218,12 +227,17 @@
     </div>
 
     <div id="panel-photos" class="admin-panel" role="tabpanel" hidden>
-      <div class="card" style="margin-bottom:1rem">
+      <div class="section-bar">
+        <span>Through my lens</span>
+        <button type="button" id="photoNewToggle" class="btn-sm primary">+ Upload photo</button>
+      </div>
+      <div id="photoFormCard" class="card" style="margin-bottom:1rem" hidden>
         <div class="card-head">
           <div>
             <b>Upload photo</b>
             <span>Shown in “Through my lens” on the home page when published.</span>
           </div>
+          <button type="button" id="photoCloseBtn" class="btn-sm">Close</button>
         </div>
         <form id="photoForm" novalidate>
           <div class="field">
@@ -245,12 +259,17 @@
     </div>
 
     <div id="panel-notes" class="admin-panel" role="tabpanel" hidden>
-      <div class="card" style="margin-bottom:1rem">
+      <div class="section-bar">
+        <span>Notes &amp; posts</span>
+        <button type="button" id="noteNewToggle" class="btn-sm primary">+ Write note</button>
+      </div>
+      <div id="noteFormCard" class="card" style="margin-bottom:1rem" hidden>
         <div class="card-head">
           <div>
             <b id="noteFormTitle">Write note</b>
             <span>Published notes appear on <a href="../notes/" target="_blank" rel="noopener">/notes/</a>.</span>
           </div>
+          <button type="button" id="noteCancelBtn" class="btn-sm">Close</button>
         </div>
         <form id="noteForm" novalidate>
           <input type="hidden" id="noteEditId">
@@ -271,7 +290,6 @@
           </div>
           <div class="bulk-actions">
             <button type="submit" id="noteSaveBtn" class="btn-sm primary">Save note</button>
-            <button type="button" id="noteCancelBtn" class="btn-sm" hidden>Cancel edit</button>
           </div>
           <div id="noteOut" role="status" aria-live="polite"></div>
         </form>
@@ -280,7 +298,15 @@
     </div>
 
     <div id="panel-polls" class="admin-panel" role="tabpanel" hidden>
-      <div class="card">
+      <div class="section-bar">
+        <span>/now polls</span>
+        <button type="button" id="pollNewToggle" class="btn-sm primary">+ New poll</button>
+      </div>
+      <div id="pollFormCard" class="card" hidden style="margin-bottom:1rem">
+        <div class="card-head">
+          <div><b>Create poll</b><span>Visitors can vote once per device on /now.</span></div>
+          <button type="button" id="pollCloseBtn" class="btn-sm">Close</button>
+        </div>
         <form id="pollForm" class="poll-editor" novalidate style="margin:0">
           <div class="field">
             <label for="pollQuestion">Question</label>
@@ -293,7 +319,7 @@
           <button type="submit" id="pollAddBtn" class="btn-sm primary">Add poll</button>
         </form>
       </div>
-      <div id="inboxPollsList" class="inbox-list" style="margin-top:1rem"></div>
+      <div id="inboxPollsList" class="inbox-list"></div>
     </div>
 
     <div id="panel-aaa" class="admin-panel" role="tabpanel" hidden>
@@ -542,8 +568,8 @@
   </div>
 </div>
 
-<script data-cfasync="false" src="../js/config.js?v=45" defer></script>
-<script data-cfasync="false" src="../js/studio.js?v=45" defer></script>
-<script data-cfasync="false" src="../js/inbox.js?v=45" defer></script>
+<script data-cfasync="false" src="../js/config.js?v=46" defer></script>
+<script data-cfasync="false" src="../js/studio.js?v=46" defer></script>
+<script data-cfasync="false" src="../js/inbox.js?v=46" defer></script>
 </body>
 </html>
