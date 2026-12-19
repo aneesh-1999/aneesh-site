@@ -221,24 +221,25 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Could not save message." }, 500);
   }
 
-  // Best-effort Web Push notification to owner's subscribed devices for Aneesh's /aaa messages.
+  // Best-effort Web Push notification to recipient's (or owner's) subscribed devices.
   const vapidPublic = Deno.env.get("VAPID_PUBLIC_KEY");
   const vapidPrivate = Deno.env.get("VAPID_PRIVATE_KEY");
-  if (!recipientId && vapidPublic && vapidPrivate) {
+  if (vapidPublic && vapidPrivate) {
     try {
       webpush.setVapidDetails(
         Deno.env.get("VAPID_SUBJECT") || "mailto:work.anishdallakoti@gmail.com",
         vapidPublic,
         vapidPrivate,
       );
-      const { data: subs } = await supabase
-        .from("push_subscriptions")
-        .select("id, endpoint, p256dh, auth");
+      const subQuery = supabase.from("push_subscriptions").select("id, endpoint, p256dh, auth");
+      const { data: subs } = recipientId
+        ? await subQuery.eq("user_id", recipientId)
+        : await subQuery.or("user_id.is.null,user_id.eq.8c147751-4657-43c5-abaa-df168df951f5");
       if (subs && subs.length > 0) {
         const pushPayload = JSON.stringify({
           title: `New ${category} message`,
           body: body.length > 120 ? body.slice(0, 117) + "…" : body,
-          url: "/admin/",
+          url: recipientId ? "/Askanything/" : "/admin/",
         });
         await Promise.all(
           subs.map(async (sub) => {

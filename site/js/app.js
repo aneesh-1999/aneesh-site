@@ -3,6 +3,8 @@
   var config = window.APP_CONFIG || {};
   var SUPABASE_URL = config.SUPABASE_URL || "";
   var SUPABASE_ANON_KEY = config.SUPABASE_ANON_KEY || "";
+  var VAPID_PUBLIC_KEY = config.VAPID_PUBLIC_KEY || "";
+  var pollTimer = null;
   var SESSION_KEY = "aaa_creator_session";
   var currentProfile = null;
   var currentUser = null;
@@ -368,6 +370,36 @@
       : "/Askanything/" + encodeURIComponent(currentProfile.handle);
     $("appPauseToggle").checked = !!currentProfile.is_paused;
     loadMessages(sess);
+    clearInterval(pollTimer);
+    pollTimer = setInterval(function () {
+      var s = getSession();
+      if (!s || !currentProfile) return;
+      fetch(SUPABASE_URL + "/rest/v1/messages?recipient_id=eq." + encodeURIComponent(currentProfile.id) + "&select=*&order=created_at.desc", {
+        headers: authHeaders(s.access_token)
+      })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (rows) {
+          if (!Array.isArray(rows)) return;
+          if (rows.length > messages.length && messages.length >= 0) {
+            var newest = rows[0];
+            var wasPresent = messages.some(function (m) { return m.id === newest.id; });
+            if (newest && !wasPresent) {
+              toast("New anonymous message!");
+              if (loadPrefs().notifMessages && "Notification" in window && Notification.permission === "granted") {
+                try {
+                  new Notification("New " + newest.category + " message", {
+                    body: newest.body.slice(0, 110),
+                    icon: "/icons/icon-192.png"
+                  });
+                } catch (e) {}
+              }
+            }
+          }
+          messages = rows;
+          renderMessages();
+        })
+        .catch(function () {});
+    }, 30000);
   }
 
   function showSkeletons() {
@@ -1024,6 +1056,7 @@
   function openSettings() {
     if (!currentProfile) return;
     showView("settings");
+    selectSettingsTab("sec-profile");
     settingsAvatar = safeAvatarUrl(currentProfile.avatar_url);
     settingsCat = "all";
     if ($("avatarCatTabs")) {
@@ -1359,15 +1392,63 @@
     });
   }
 
+  function urlBase64ToUint8Array(base64String) {
+    var padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+    var base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+    var rawData = atob(base64);
+    var outputArray = new Uint8Array(rawData.length);
+    for (var i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+    return outputArray;
+  }
+
+  function subscribeCreatorPush() {
+    var sess = getSession();
+    if (!sess || !currentUser || !VAPID_PUBLIC_KEY || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+      return Promise.resolve(false);
+    }
+    return navigator.serviceWorker.ready
+      .then(function (reg) {
+        return reg.pushManager.getSubscription().then(function (sub) {
+          if (sub) return sub;
+          return reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+          });
+        });
+      })
+      .then(function (sub) {
+        var json = sub.toJSON();
+        var keys = (json && json.keys) || {};
+        if (!json || !json.endpoint || !keys.p256dh || !keys.auth) return false;
+        return fetch(SUPABASE_URL + "/rest/v1/push_subscriptions?on_conflict=endpoint", {
+          method: "POST",
+          headers: Object.assign({ Prefer: "resolution=merge-duplicates,return=minimal" }, authHeaders(sess.access_token)),
+          body: JSON.stringify({
+            user_id: currentUser.id,
+            endpoint: json.endpoint,
+            p256dh: keys.p256dh,
+            auth: keys.auth
+          })
+        }).then(function (r) { return r.ok; });
+      })
+      .catch(function () { return false; });
+  }
+
   if ($("notifEnableBtn")) {
     $("notifEnableBtn").addEventListener("click", function () {
       if (!("Notification" in window)) {
         toast("Notifications not supported in this browser");
         return;
       }
-      Notification.requestPermission().then(function () {
+      Notification.requestPermission().then(function (perm) {
         syncSettingsControls();
-        toast("Permission: " + Notification.permission);
+        if (perm === "granted") {
+          subscribeCreatorPush().then(function (ok) {
+            toast(ok ? "Push notifications enabled!" : "Browser notifications enabled");
+          });
+        } else {
+          toast("Permission: " + perm);
+        }
       });
     });
   }
