@@ -7,6 +7,15 @@
 
   var turnstileToken = "";
   var turnstileWidgetId = null;
+  var recipientHandle = "";
+  if (location.pathname.indexOf("/u/") === 0) {
+    var seg = location.pathname.slice(3).replace(/\/+$/, "").toLowerCase();
+    if (seg && seg !== "index.html") recipientHandle = seg.replace(/^@/, "");
+    else {
+      var qp = new URLSearchParams(location.search).get("handle") || "";
+      recipientHandle = qp.trim().toLowerCase().replace(/^@/, "");
+    }
+  }
 
   var MODES = {
     ask: {
@@ -211,8 +220,8 @@
     setText("send", m.btn);
     if ($("cf")) $("cf").hidden = m.anon;
     setText("lockBadge", m.anon
-      ? "🔒 Anonymous. I never see your name or your IP."
-      : "💌 Direct message to Aneesh");
+      ? "🔒 Anonymous. " + (recipientHandle ? "@" + recipientHandle : "I") + " never see" + (recipientHandle ? "s" : "") + " your name or your IP."
+      : "💌 Direct message" + (recipientHandle ? " to @" + recipientHandle : " to Aneesh"));
     setText("note", m.anon
       ? "Anonymous. I never see your name or your IP. Keep it fun, keep it real."
       : "Your email is only used to reply to you.");
@@ -234,6 +243,38 @@
 
   function loadAaaSettings() {
     if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return;
+    if (recipientHandle) {
+      if ($("handleName")) $("handleName").textContent = "@" + recipientHandle;
+      fetch(SUPABASE_URL + "/rest/v1/profiles?handle=eq." + encodeURIComponent(recipientHandle) + "&select=handle,display_name,avatar_url,is_paused", {
+        cache: "no-store",
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY }
+      })
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (rows) {
+          var prof = Array.isArray(rows) && rows[0];
+          if (!prof) {
+            if ($("formView")) $("formView").hidden = true;
+            if ($("tabs")) $("tabs").hidden = true;
+            if ($("pausedTitle")) $("pausedTitle").textContent = "User not found";
+            if ($("pausedMsg")) $("pausedMsg").textContent = "No Ask Anything page exists for @" + recipientHandle + ".";
+            if ($("pausedView")) $("pausedView").hidden = false;
+            return;
+          }
+          document.title = "Ask " + prof.display_name + " Anything – @" + prof.handle;
+          if ($("handleName")) $("handleName").textContent = "@" + prof.handle;
+          if ($("avatarImg") && prof.avatar_url && /^https?:\/\//i.test(prof.avatar_url)) {
+            $("avatarImg").src = prof.avatar_url;
+          }
+          if (prof.is_paused) {
+            if ($("formView")) $("formView").hidden = true;
+            if ($("tabs")) $("tabs").hidden = true;
+            if ($("pausedMsg")) $("pausedMsg").textContent = "@" + prof.handle + " has paused receiving messages.";
+            if ($("pausedView")) $("pausedView").hidden = false;
+          }
+        })
+        .catch(function () {});
+      return;
+    }
     fetch(SUPABASE_URL + "/rest/v1/aaa_settings?id=eq.1&select=is_paused,pause_message,enabled_tabs", {
       cache: "no-store",
       headers: {
@@ -432,6 +473,7 @@
 
     var m = MODES[mode];
     var p = { category: mode, body: text };
+    if (recipientHandle) p.recipient_handle = recipientHandle;
     if (!m.anon) {
       p.name = $("name").value.trim();
       p.email = $("email").value.trim();

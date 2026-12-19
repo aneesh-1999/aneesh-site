@@ -233,7 +233,7 @@
     ctx.font = "600 28px " + FONTS.sans;
     ctx.textAlign = "center";
     ctx.textBaseline = "bottom";
-    ctx.fillText("@aneesh · anishdallakoti.com.np/aaa", W / 2, H - 56);
+    ctx.fillText(state.footerText || "@aneesh · anishdallakoti.com.np/aaa", W / 2, H - 56);
     ctx.textAlign = "left";
   }
 
@@ -368,10 +368,11 @@
   }
 
   window.ReplyPhotoStudio = {
-    open: function (msg, draftReply) {
+    open: function (msg, draftReply, footerText) {
       buildStyleButtons();
       bindControls();
       state.msg = msg;
+      state.footerText = footerText || "";
       state.replyText = (draftReply || msg.reply || "").trim();
       state.showReply = true;
       $("studioShowReply").checked = true;

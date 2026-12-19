@@ -172,18 +172,34 @@
   }
 
   function enterWithMfaCheck(session) {
-    return fetchFactors(session.access_token).then(function (factors) {
-      var verifiedTotp = factors.find(function (f) {
-        return f.factor_type === "totp" && f.status === "verified";
-      });
-      if (verifiedTotp && getJwtAal(session.access_token) !== "aal2") {
-        showMfaPrompt(verifiedTotp.id);
+    return fetch(SUPABASE_URL + "/auth/v1/user", {
+      headers: authHeaders(session.access_token)
+    })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (u) {
+        if (!u || !u.email || u.email.toLowerCase() !== "work.anishdallakoti@gmail.com") {
+          saveSession(null);
+          showLoginOnly();
+          showStatus($("loginOut"), "err", "Only the site owner can access /admin. Use /Askanything for your own Ask Anything inbox.");
+          return false;
+        }
+        var factors = Array.isArray(u.factors) ? u.factors : [];
+        var verifiedTotp = factors.find(function (f) {
+          return f.factor_type === "totp" && f.status === "verified";
+        });
+        if (verifiedTotp && getJwtAal(session.access_token) !== "aal2") {
+          showMfaPrompt(verifiedTotp.id);
+          return false;
+        }
+        showInboxView();
+        loadMessages();
+        return true;
+      })
+      .catch(function () {
+        saveSession(null);
+        showLoginOnly();
         return false;
-      }
-      showInboxView();
-      loadMessages();
-      return true;
-    });
+      });
   }
 
   var adminProjects = [];

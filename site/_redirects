@@ -4,3 +4,7 @@
 /contact /aaa#contact 301
 /inbox.html /admin/ 301
 /inbox /admin/ 301
+/askanything /Askanything/ 301
+/app /Askanything/ 301
+/app/ /Askanything/ 301
+/u/* /u/index.html 200

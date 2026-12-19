@@ -101,43 +101,67 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false },
   });
 
-  // Check AAA pause, per-tab toggle, and moderation settings before saving.
-  const { data: aaaCfg } = await supabase
-    .from("aaa_settings")
-    .select("is_paused, pause_message, enabled_tabs")
-    .eq("id", 1)
-    .maybeSingle();
+  const recipientHandle =
+    typeof payload.recipient_handle === "string"
+      ? payload.recipient_handle.trim().toLowerCase().replace(/^@/, "")
+      : "";
 
-  if (aaaCfg?.is_paused) {
-    return json(
-      { error: aaaCfg.pause_message || "Messages are paused right now. Please check back later." },
-      403,
-    );
-  }
-  if (aaaCfg?.enabled_tabs && aaaCfg.enabled_tabs[category] === false) {
-    return json({ error: "This message tab is currently turned off." }, 403);
-  }
-
-  const { data: modCfg } = await supabase
-    .from("aaa_moderation")
-    .select("blocked_words, auto_delete_days")
-    .eq("id", 1)
-    .maybeSingle();
-
-  if (Array.isArray(modCfg?.blocked_words) && modCfg.blocked_words.length > 0) {
-    const lowerText = `${body} ${payload.name || ""} ${payload.subject || ""}`.toLowerCase();
-    const hit = modCfg.blocked_words.some((w) => {
-      const clean = String(w || "").trim().toLowerCase();
-      return clean.length > 0 && lowerText.includes(clean);
-    });
-    if (hit) {
-      return json({ error: "Your message contains a blocked word." }, 400);
+  let recipientId: string | null = null;
+  if (recipientHandle) {
+    if (!/^[a-z0-9_]{3,24}$/.test(recipientHandle)) {
+      return json({ error: "Invalid recipient handle." }, 400);
     }
-  }
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("id, is_paused")
+      .eq("handle", recipientHandle)
+      .maybeSingle();
+    if (!profile) {
+      return json({ error: "User not found." }, 404);
+    }
+    if (profile.is_paused) {
+      return json({ error: "This user has paused receiving messages." }, 403);
+    }
+    recipientId = profile.id;
+  } else {
+    // Check Aneesh's AAA pause, per-tab toggle, and moderation settings before saving.
+    const { data: aaaCfg } = await supabase
+      .from("aaa_settings")
+      .select("is_paused, pause_message, enabled_tabs")
+      .eq("id", 1)
+      .maybeSingle();
 
-  if (typeof modCfg?.auto_delete_days === "number" && modCfg.auto_delete_days >= 1) {
-    const cutoff = new Date(Date.now() - modCfg.auto_delete_days * 86400_000).toISOString();
-    await supabase.from("messages").delete().lt("created_at", cutoff);
+    if (aaaCfg?.is_paused) {
+      return json(
+        { error: aaaCfg.pause_message || "Messages are paused right now. Please check back later." },
+        403,
+      );
+    }
+    if (aaaCfg?.enabled_tabs && aaaCfg.enabled_tabs[category] === false) {
+      return json({ error: "This message tab is currently turned off." }, 403);
+    }
+
+    const { data: modCfg } = await supabase
+      .from("aaa_moderation")
+      .select("blocked_words, auto_delete_days")
+      .eq("id", 1)
+      .maybeSingle();
+
+    if (Array.isArray(modCfg?.blocked_words) && modCfg.blocked_words.length > 0) {
+      const lowerText = `${body} ${payload.name || ""} ${payload.subject || ""}`.toLowerCase();
+      const hit = modCfg.blocked_words.some((w) => {
+        const clean = String(w || "").trim().toLowerCase();
+        return clean.length > 0 && lowerText.includes(clean);
+      });
+      if (hit) {
+        return json({ error: "Your message contains a blocked word." }, 400);
+      }
+    }
+
+    if (typeof modCfg?.auto_delete_days === "number" && modCfg.auto_delete_days >= 1) {
+      const cutoff = new Date(Date.now() - modCfg.auto_delete_days * 86400_000).toISOString();
+      await supabase.from("messages").delete().is("recipient_id", null).lt("created_at", cutoff);
+    }
   }
 
   const oneHourAgo = new Date(Date.now() - 3600_000).toISOString();
@@ -180,16 +204,17 @@ Deno.serve(async (req: Request) => {
     name,
     email,
     subject,
+    recipient_id: recipientId,
   });
 
   if (insertErr) {
     return json({ error: "Could not save message." }, 500);
   }
 
-  // Best-effort Web Push notification to owner's subscribed devices.
+  // Best-effort Web Push notification to owner's subscribed devices for Aneesh's /aaa messages.
   const vapidPublic = Deno.env.get("VAPID_PUBLIC_KEY");
   const vapidPrivate = Deno.env.get("VAPID_PRIVATE_KEY");
-  if (vapidPublic && vapidPrivate) {
+  if (!recipientId && vapidPublic && vapidPrivate) {
     try {
       webpush.setVapidDetails(
         Deno.env.get("VAPID_SUBJECT") || "mailto:work.anishdallakoti@gmail.com",

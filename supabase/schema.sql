@@ -185,6 +185,20 @@ end;
 $$;
 grant execute on function record_visit(text) to anon, authenticated;
 
+-- Multi-user NGL creator profiles.
+create table profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  handle text not null unique check (handle ~ '^[a-z0-9_]{3,24}$'),
+  display_name text not null check (char_length(display_name) between 1 and 60),
+  avatar_url text,
+  is_paused boolean not null default false,
+  created_at timestamptz not null default now()
+);
+alter table profiles enable row level security;
+create policy "anyone reads public profiles" on profiles for select to anon, authenticated using (true);
+create policy "user inserts own profile" on profiles for insert to authenticated with check (auth.uid() = id);
+create policy "user updates own profile" on profiles for update to authenticated using (auth.uid() = id);
+
 -- Public polls on /now (public read + vote_poll RPC, owner-only create/edit/delete).
 create table polls (
   id uuid primary key default gen_random_uuid(),
