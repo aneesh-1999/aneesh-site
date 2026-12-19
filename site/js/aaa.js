@@ -105,7 +105,7 @@
     var i = document.createElement("i");
     i.id = "bg-" + k;
     i.style.background = "linear-gradient(150deg," + m.bg.join(",") + ")";
-    $("bg").appendChild(i);
+    if ($("bg")) $("bg").appendChild(i);
 
     var b = document.createElement("button");
     b.className = "tab";
@@ -114,7 +114,7 @@
     b.dataset.k = k;
     b.textContent = m.e + " " + m.tab;
     b.onclick = function () { setMode(k); };
-    $("tabs").appendChild(b);
+    if ($("tabs")) $("tabs").appendChild(b);
   });
 
   function pick(arr, n) {
@@ -227,7 +227,10 @@
     try { history.replaceState(null, "", "#" + k); } catch (e) {}
   }
 
-  $("body").addEventListener("input", sync);
+  if ($("body")) $("body").addEventListener("input", sync);
+
+  var initHash = (location.hash || "").slice(1).toLowerCase();
+  setMode(MODES[initHash] ? initHash : "ask");
 
   function renderTurnstile() {
     var el = $("turnstile");
@@ -311,10 +314,12 @@
     }, reduce ? 0 : 750);
   }
 
-  $("again").onclick = function () {
-    $("f").reset();
-    setMode(mode);
-  };
+  if ($("again")) {
+    $("again").onclick = function () {
+      if ($("f")) $("f").reset();
+      setMode(mode);
+    };
+  }
 
   function show(t) {
     $("out").innerHTML = '<div class="msg"></div>';
@@ -415,8 +420,6 @@
       });
   });
 
-  var h = (location.hash || "").slice(1).toLowerCase();
-  setMode(MODES[h] ? h : "ask");
   window.addEventListener("hashchange", function () {
     var k = location.hash.slice(1).toLowerCase();
     if (MODES[k] && k !== mode) setMode(k);
