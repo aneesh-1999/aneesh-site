@@ -285,3 +285,163 @@ body.admin-app .inbox-toolbar {
     color: var(--accent);
   }
 }
+
+/* Interior App Design: Forms, Cards, Inbox, Lists */
+body.admin-app .card,
+body.admin-app .msg-card {
+  padding: 1.25rem;
+}
+
+body.admin-app .card-head {
+  padding-bottom: .9rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+body.admin-app .field label:not(.switch-row):not(.bulk-check) {
+  display: block;
+  font-size: .82rem;
+  font-weight: 500;
+  color: var(--muted);
+  margin-bottom: .35rem;
+}
+
+body.admin-app .card input:not([type="checkbox"]):not([type="range"]),
+body.admin-app .card textarea,
+body.admin-app .card select,
+body.admin-app .msg-card input:not([type="checkbox"]),
+body.admin-app .msg-card textarea,
+body.admin-app .inbox-toolbar input {
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: .68rem .9rem;
+  font: inherit;
+  font-size: 1rem;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+body.admin-app .card input:not([type="checkbox"]):not([type="range"]):focus,
+body.admin-app .card textarea:focus,
+body.admin-app .card select:focus,
+body.admin-app .msg-card input:not([type="checkbox"]):focus,
+body.admin-app .msg-card textarea:focus,
+body.admin-app .inbox-toolbar input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(167, 139, 250, .18);
+}
+
+body.admin-app input[type="file"] {
+  padding: .85rem;
+  border-style: dashed;
+  cursor: pointer;
+}
+
+body.admin-app .status-editor {
+  display: grid;
+  gap: .75rem;
+}
+
+body.admin-app .status-editor button {
+  justify-self: start;
+  margin-top: .25rem;
+}
+
+/* Segmented Category Tabs */
+body.admin-app #catTabs {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: .3rem;
+  gap: .25rem;
+  margin-bottom: 1rem;
+}
+
+body.admin-app #catTabs .tab {
+  min-height: 38px;
+  padding: .4rem .85rem;
+  border: 0;
+  border-radius: 10px;
+  font-size: .88rem;
+}
+
+/* Inbox Message Cards */
+body.admin-app .msg-card {
+  transition: border-color .15s, transform .15s;
+}
+
+body.admin-app .msg-card.unread {
+  border-left: 3px solid var(--accent);
+  background: linear-gradient(180deg, rgba(167, 139, 250, .06), transparent 55%), var(--surface);
+}
+
+body.admin-app .msg-head {
+  gap: .5rem;
+  margin-bottom: .75rem;
+}
+
+body.admin-app .msg-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+
+body.admin-app .msg-contact {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: .6rem .85rem;
+  margin-bottom: .75rem;
+  font-size: .9rem;
+}
+
+body.admin-app .msg-body {
+  font-size: 1.02rem;
+  line-height: 1.55;
+  margin: 0 0 .85rem;
+}
+
+body.admin-app .msg-reply-box {
+  padding-top: .75rem;
+  border-top: 1px solid var(--line);
+  margin-bottom: .75rem;
+}
+
+body.admin-app .btn-sm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  border-radius: 11px;
+  padding: .45rem .9rem;
+  font-size: .86rem;
+  font-weight: 500;
+}
+
+@media (max-width: 48rem) {
+  body.admin-app .btn-sm {
+    min-height: 44px;
+  }
+}
+
+/* iOS-style grouped switch rows */
+body.admin-app .switch-row + .switch-row {
+  border-top: 1px solid var(--line);
+}
+
+/* Photos grid in Admin */
+body.admin-app #adminPhotosList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+  gap: 1rem;
+}
+
+/* Login view centering */
+body.admin-app .inbox-login {
+  max-width: 28rem;
+  margin: 2.5rem auto;
+}
