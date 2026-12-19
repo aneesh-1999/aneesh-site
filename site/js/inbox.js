@@ -1830,9 +1830,16 @@
                   var svgEl = doc && doc.documentElement;
                   if (svgEl && svgEl.nodeName.toLowerCase() === "svg") {
                     svgEl.querySelectorAll("script").forEach(function (s) { s.remove(); });
-                    svgEl.setAttribute("width", "180");
-                    svgEl.setAttribute("height", "180");
+                    if (!svgEl.getAttribute("viewBox")) {
+                      var ow = parseFloat(svgEl.getAttribute("width")) || 200;
+                      var oh = parseFloat(svgEl.getAttribute("height")) || ow;
+                      svgEl.setAttribute("viewBox", "0 0 " + ow + " " + oh);
+                    }
+                    svgEl.setAttribute("width", "200");
+                    svgEl.setAttribute("height", "200");
                     svgEl.style.display = "block";
+                    svgEl.style.maxWidth = "100%";
+                    svgEl.style.height = "auto";
                     qrWrap.appendChild(document.importNode(svgEl, true));
                     renderedSvg = true;
                   }
@@ -1849,6 +1856,14 @@
               }
             }
             if ($("mfaSecretText")) $("mfaSecretText").textContent = d.totp.secret || "";
+            if ($("mfaUriLink")) {
+              if (d.totp.uri && /^otpauth:\/\//i.test(d.totp.uri)) {
+                $("mfaUriLink").href = d.totp.uri;
+                $("mfaUriLink").hidden = false;
+              } else {
+                $("mfaUriLink").hidden = true;
+              }
+            }
             if ($("mfaEnrollBox")) $("mfaEnrollBox").hidden = false;
           });
         })
@@ -1862,19 +1877,21 @@
     $("mfaConfirmForm").addEventListener("submit", function (e) {
       e.preventDefault();
       var session = getSession();
-      var code = $("mfaConfirmCode").value.trim();
-      if (!session || !enrollingFactorId || code.length !== 6) {
-        showStatus($("mfaSettingsOut"), "err", "Enter the 6-digit code.");
+      var code = $("mfaConfirmCode").value.replace(/\s+/g, "").trim();
+      if (!session || !enrollingFactorId || !/^\d{6}$/.test(code)) {
+        showStatus($("mfaSettingsOut"), "err", "Enter the 6-digit code from your authenticator app (not the secret key).");
         return;
       }
       $("mfaConfirmBtn").disabled = true;
+      showStatus($("mfaSettingsOut"), "", "");
       fetch(SUPABASE_URL + "/auth/v1/factors/" + encodeURIComponent(enrollingFactorId) + "/challenge", {
         method: "POST",
-        headers: authHeaders(session.access_token)
+        headers: authHeaders(session.access_token),
+        body: JSON.stringify({})
       })
         .then(function (r) {
           return r.json().catch(function () { return {}; }).then(function (d) {
-            if (!r.ok || !d.id) throw new Error(d.message || "Challenge failed.");
+            if (!r.ok || !d.id) throw new Error(d.msg || d.error_description || d.message || "Challenge failed.");
             return d.id;
           });
         })
@@ -1887,7 +1904,7 @@
         })
         .then(function (r) {
           return r.json().catch(function () { return {}; }).then(function (d) {
-            if (!r.ok || !d.access_token) throw new Error(d.message || "Invalid code.");
+            if (!r.ok || !d.access_token) throw new Error(d.msg || d.error_description || d.message || "Invalid 6-digit code.");
             saveSession(d);
             enrollingFactorId = "";
             if ($("mfaConfirmCode")) $("mfaConfirmCode").value = "";
