@@ -1824,7 +1824,7 @@
                 } catch (e) {}
               }
               var renderedSvg = false;
-              if (svgText.trim().indexOf("<svg") === 0 && window.DOMParser) {
+              if (svgText.indexOf("<svg") !== -1 && window.DOMParser) {
                 try {
                   var doc = new DOMParser().parseFromString(svgText.trim(), "image/svg+xml");
                   var svgEl = doc && doc.documentElement;
