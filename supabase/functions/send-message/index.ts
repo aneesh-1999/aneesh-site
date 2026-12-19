@@ -101,6 +101,45 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false },
   });
 
+  // Check AAA pause, per-tab toggle, and moderation settings before saving.
+  const { data: aaaCfg } = await supabase
+    .from("aaa_settings")
+    .select("is_paused, pause_message, enabled_tabs")
+    .eq("id", 1)
+    .maybeSingle();
+
+  if (aaaCfg?.is_paused) {
+    return json(
+      { error: aaaCfg.pause_message || "Messages are paused right now. Please check back later." },
+      403,
+    );
+  }
+  if (aaaCfg?.enabled_tabs && aaaCfg.enabled_tabs[category] === false) {
+    return json({ error: "This message tab is currently turned off." }, 403);
+  }
+
+  const { data: modCfg } = await supabase
+    .from("aaa_moderation")
+    .select("blocked_words, auto_delete_days")
+    .eq("id", 1)
+    .maybeSingle();
+
+  if (Array.isArray(modCfg?.blocked_words) && modCfg.blocked_words.length > 0) {
+    const lowerText = `${body} ${payload.name || ""} ${payload.subject || ""}`.toLowerCase();
+    const hit = modCfg.blocked_words.some((w) => {
+      const clean = String(w || "").trim().toLowerCase();
+      return clean.length > 0 && lowerText.includes(clean);
+    });
+    if (hit) {
+      return json({ error: "Your message contains a blocked word." }, 400);
+    }
+  }
+
+  if (typeof modCfg?.auto_delete_days === "number" && modCfg.auto_delete_days >= 1) {
+    const cutoff = new Date(Date.now() - modCfg.auto_delete_days * 86400_000).toISOString();
+    await supabase.from("messages").delete().lt("created_at", cutoff);
+  }
+
   const oneHourAgo = new Date(Date.now() - 3600_000).toISOString();
 
   // Prune expired rate-limit entries so hashes are never kept past the window.
@@ -164,7 +203,7 @@ Deno.serve(async (req: Request) => {
         const pushPayload = JSON.stringify({
           title: `New ${category} message`,
           body: body.length > 120 ? body.slice(0, 117) + "…" : body,
-          url: "/inbox.html",
+          url: "/admin/",
         });
         await Promise.all(
           subs.map(async (sub) => {

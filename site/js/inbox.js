@@ -87,7 +87,7 @@
   }
 
   function setAdminPanel(name) {
-    var panels = ["inbox", "now", "polls", "settings"];
+    var panels = ["inbox", "now", "polls", "aaa", "settings"];
     if (panels.indexOf(name) === -1) name = "inbox";
     panels.forEach(function (p) {
       var el = $("panel-" + p);
@@ -108,6 +108,7 @@
     initPushUi();
     loadNowStatus();
     loadPolls();
+    loadAaaControls();
     loadMfaSettings();
   }
 
@@ -134,6 +135,105 @@
       showInboxView();
       loadMessages();
       return true;
+    });
+  }
+
+  function loadAaaControls() {
+    var session = getSession();
+    if (!session || !session.access_token || !$("aaaControlForm")) return;
+    Promise.all([
+      fetch(SUPABASE_URL + "/rest/v1/aaa_settings?id=eq.1&select=is_paused,pause_message,enabled_tabs", {
+        headers: authHeaders(session.access_token)
+      }).then(function (r) { return r.ok ? r.json() : []; }),
+      fetch(SUPABASE_URL + "/rest/v1/aaa_moderation?id=eq.1&select=blocked_words,auto_delete_days", {
+        headers: authHeaders(session.access_token)
+      }).then(function (r) { return r.ok ? r.json() : []; })
+    ])
+      .then(function (res) {
+        var cfg = Array.isArray(res[0]) && res[0][0];
+        var mod = Array.isArray(res[1]) && res[1][0];
+        if (cfg) {
+          if ($("aaaPaused")) $("aaaPaused").checked = !!cfg.is_paused;
+          if ($("aaaPauseMsg") && cfg.pause_message) $("aaaPauseMsg").value = cfg.pause_message;
+          var t = cfg.enabled_tabs || {};
+          if ($("aaaTabAsk")) $("aaaTabAsk").checked = t.ask !== false;
+          if ($("aaaTabRoast")) $("aaaTabRoast").checked = t.roast !== false;
+          if ($("aaaTabFeedback")) $("aaaTabFeedback").checked = t.feedback !== false;
+          if ($("aaaTabContact")) $("aaaTabContact").checked = t.contact !== false;
+        }
+        if (mod) {
+          if ($("aaaBlockedWords")) {
+            $("aaaBlockedWords").value = Array.isArray(mod.blocked_words) ? mod.blocked_words.join(", ") : "";
+          }
+          if ($("aaaAutoDelete")) {
+            $("aaaAutoDelete").value = mod.auto_delete_days != null ? String(mod.auto_delete_days) : "";
+          }
+        }
+      })
+      .catch(function () {});
+  }
+
+  if ($("aaaControlForm")) {
+    $("aaaControlForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var session = getSession();
+      if (!session) return;
+      var btn = $("aaaSaveBtn");
+      btn.disabled = true;
+      showStatus($("aaaOut"), "", "");
+
+      var words = ($("aaaBlockedWords") ? $("aaaBlockedWords").value : "")
+        .split(/[\n,]+/)
+        .map(function (w) { return w.trim(); })
+        .filter(Boolean);
+      var daysRaw = $("aaaAutoDelete") ? $("aaaAutoDelete").value.trim() : "";
+      var daysVal = daysRaw ? parseInt(daysRaw, 10) : null;
+      if (daysRaw && (isNaN(daysVal) || daysVal < 1 || daysVal > 3650)) {
+        showStatus($("aaaOut"), "err", "Auto-delete days must be between 1 and 3650.");
+        btn.disabled = false;
+        return;
+      }
+
+      var settingsPayload = {
+        is_paused: !!($("aaaPaused") && $("aaaPaused").checked),
+        pause_message: ($("aaaPauseMsg") ? $("aaaPauseMsg").value.trim() : "") || "Taking a quick break — check back soon!",
+        enabled_tabs: {
+          ask: !($("aaaTabAsk") && !$("aaaTabAsk").checked),
+          roast: !($("aaaTabRoast") && !$("aaaTabRoast").checked),
+          feedback: !($("aaaTabFeedback") && !$("aaaTabFeedback").checked),
+          contact: !($("aaaTabContact") && !$("aaaTabContact").checked)
+        },
+        updated_at: new Date().toISOString()
+      };
+
+      var modPayload = {
+        blocked_words: words,
+        auto_delete_days: daysVal,
+        updated_at: new Date().toISOString()
+      };
+
+      Promise.all([
+        fetch(SUPABASE_URL + "/rest/v1/aaa_settings?id=eq.1", {
+          method: "PATCH",
+          headers: Object.assign({ Prefer: "return=minimal" }, authHeaders(session.access_token)),
+          body: JSON.stringify(settingsPayload)
+        }),
+        fetch(SUPABASE_URL + "/rest/v1/aaa_moderation?id=eq.1", {
+          method: "PATCH",
+          headers: Object.assign({ Prefer: "return=minimal" }, authHeaders(session.access_token)),
+          body: JSON.stringify(modPayload)
+        })
+      ])
+        .then(function (rs) {
+          if (!rs[0].ok || !rs[1].ok) throw new Error("Could not save AAA controls.");
+          showStatus($("aaaOut"), "ok", "AAA controls saved.");
+        })
+        .catch(function (err) {
+          showStatus($("aaaOut"), "err", err && err.message ? err.message : "Could not save AAA controls.");
+        })
+        .then(function () {
+          btn.disabled = false;
+        });
     });
   }
 

@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="../css/styles.css?v=32">
+<link rel="stylesheet" href="../css/styles.css?v=33">
 </head>
 <body>
 <div class="wrap">
@@ -73,6 +73,7 @@
       <button class="tab" role="tab" aria-selected="true" data-panel="inbox">Inbox</button>
       <button class="tab" role="tab" aria-selected="false" data-panel="now">Right now</button>
       <button class="tab" role="tab" aria-selected="false" data-panel="polls">Polls</button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="aaa">AAA controls</button>
       <button class="tab" role="tab" aria-selected="false" data-panel="settings">2FA &amp; Settings</button>
     </div>
 
@@ -130,6 +131,45 @@
         </form>
         <div id="inboxPollsList" class="inbox-list"></div>
       </section>
+    </div>
+
+    <div id="panel-aaa" class="admin-panel" role="tabpanel" hidden>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <b>Ask Aneesh Anything controls</b>
+            <span>Pause messages, toggle tabs, block words, or auto-delete old messages.</span>
+          </div>
+        </div>
+        <form id="aaaControlForm" novalidate>
+          <div class="field">
+            <label class="bulk-check"><input type="checkbox" id="aaaPaused"> Pause receiving messages</label>
+          </div>
+          <div class="field">
+            <label for="aaaPauseMsg">Message shown when paused</label>
+            <input id="aaaPauseMsg" maxlength="200" placeholder="Taking a quick break — check back soon!">
+          </div>
+          <div class="field">
+            <label>Enabled tabs</label>
+            <div class="bulk-actions">
+              <label class="bulk-check"><input type="checkbox" id="aaaTabAsk" checked> Ask me</label>
+              <label class="bulk-check"><input type="checkbox" id="aaaTabRoast" checked> Roast me</label>
+              <label class="bulk-check"><input type="checkbox" id="aaaTabFeedback" checked> Feedback</label>
+              <label class="bulk-check"><input type="checkbox" id="aaaTabContact" checked> Say hi</label>
+            </div>
+          </div>
+          <div class="field">
+            <label for="aaaBlockedWords">Blocked words (comma or new line separated)</label>
+            <textarea id="aaaBlockedWords" rows="3" placeholder="spamword1, spamword2"></textarea>
+          </div>
+          <div class="field">
+            <label for="aaaAutoDelete">Auto-delete messages older than N days (leave blank to keep)</label>
+            <input id="aaaAutoDelete" type="number" min="1" max="3650" placeholder="e.g. 90">
+          </div>
+          <button type="submit" id="aaaSaveBtn" class="btn-sm primary">Save AAA controls</button>
+          <div id="aaaOut" role="status" aria-live="polite"></div>
+        </form>
+      </div>
     </div>
 
     <div id="panel-settings" class="admin-panel" role="tabpanel" hidden>
@@ -238,8 +278,8 @@
   </div>
 </div>
 
-<script data-cfasync="false" src="../js/config.js?v=32" defer></script>
-<script data-cfasync="false" src="../js/studio.js?v=32" defer></script>
-<script data-cfasync="false" src="../js/inbox.js?v=32" defer></script>
+<script data-cfasync="false" src="../js/config.js?v=33" defer></script>
+<script data-cfasync="false" src="../js/studio.js?v=33" defer></script>
+<script data-cfasync="false" src="../js/inbox.js?v=33" defer></script>
 </body>
 </html>

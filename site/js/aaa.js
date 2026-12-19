@@ -232,6 +232,49 @@
   var initHash = (location.hash || "").slice(1).toLowerCase();
   setMode(MODES[initHash] ? initHash : "ask");
 
+  function loadAaaSettings() {
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return;
+    fetch(SUPABASE_URL + "/rest/v1/aaa_settings?id=eq.1&select=is_paused,pause_message,enabled_tabs", {
+      cache: "no-store",
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: "Bearer " + SUPABASE_ANON_KEY
+      }
+    })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        var cfg = Array.isArray(rows) && rows[0];
+        if (!cfg) return;
+        if (cfg.is_paused) {
+          if ($("formView")) $("formView").hidden = true;
+          if ($("done")) $("done").hidden = true;
+          if ($("tabs")) $("tabs").hidden = true;
+          if ($("pausedMsg") && cfg.pause_message) $("pausedMsg").textContent = cfg.pause_message;
+          if ($("pausedView")) $("pausedView").hidden = false;
+          return;
+        }
+        if (cfg.enabled_tabs && typeof cfg.enabled_tabs === "object") {
+          var firstEnabled = null;
+          KEYS.forEach(function (k) {
+            var on = cfg.enabled_tabs[k] !== false;
+            var btn = document.querySelector('.tab[data-k="' + k + '"]');
+            if (btn) btn.hidden = !on;
+            if (on && !firstEnabled) firstEnabled = k;
+          });
+          if (cfg.enabled_tabs[mode] === false && firstEnabled) {
+            setMode(firstEnabled);
+          } else if (!firstEnabled) {
+            if ($("formView")) $("formView").hidden = true;
+            if ($("tabs")) $("tabs").hidden = true;
+            if ($("pausedMsg")) $("pausedMsg").textContent = "Messages are paused right now.";
+            if ($("pausedView")) $("pausedView").hidden = false;
+          }
+        }
+      })
+      .catch(function () {});
+  }
+  loadAaaSettings();
+
   var turnstileLoading = false;
   function renderTurnstile() {
     var el = $("turnstile");

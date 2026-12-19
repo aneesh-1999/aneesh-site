@@ -30,9 +30,10 @@ Last updated: 2026-12-17
 - Task 4 (Goal C — `site_now`): Created and applied `supabase/migrations/20261219_site_now.sql` (`site_now` table + RLS: public read, owner-only write, seeded from `site_status`), updated `site/js/main.js`, `site/js/now.js`, `site/now/index.html`, `site/inbox.html`, and `site/js/inbox.js` (`?v=30`, `sw.js` `aaa-v30`). Verified `node --check` and live `site_now` rendering on `/` and `/now/`.
 - Task 5 (Goal D1 — `/admin` + MFA): Created `site/admin/index.html` (`noindex, nofollow`, `?v=31`, `sw.js` `aaa-v31`) with Admin tabs (`Inbox`, `Right now`, `Polls`, `2FA & Settings`), added Supabase Auth TOTP MFA challenge/verify & 2FA enrollment in `site/js/inbox.js`, and redirected `/inbox.html` -> `/admin/` (`site/_redirects` + `site/inbox.html`). Verified `node --check`, 0 overflow at 360/390/768/1280 px, and `/inbox.html` redirect.
 - Task 5b (Goal D2 — Inbox search, archive, bulk, CSV): Added `is_archived` to `messages` (`supabase/migrations/20261219_messages_archive.sql`, `supabase/schema.sql`), search bar, `Archived` tab, per-message Archive/Unarchive, bulk Select all / Mark read / Archive / Delete, and CSV export (`site/admin/index.html`, `site/js/inbox.js`, `site/css/styles.css`, `?v=32`, `sw.js` `aaa-v32`). Verified `node --check` and 0 overflow at 360/390/768/1280 px.
+- Task 5c (Goal D3 — AAA controls): Created `aaa_settings` (public read, owner write) and `aaa_moderation` (owner-only RLS) via `supabase/migrations/20261219_aaa_settings.sql`, updated & deployed `send-message` v18 to enforce pause/per-tab toggles/blocked words/auto-delete, added `#pausedView` & per-tab filtering to `/aaa`, and added the `AAA controls` tab to `/admin` (`?v=33`, `sw.js` `aaa-v33`). Verified `node --check`, 0 overflow at 360/390/768/1280 px, and live `aaa_settings` load on `/aaa/`.
 
 ## Next
-- Task 5c (Goal D3): AAA controls (pause/resume receiving messages, per-tab toggles, blocked words, auto-delete).
+- Task 5d (Goal D4): Projects editor (add, edit, reorder, hide apps; public `/` reads published ones).
 
 ## Next
 T10 Later: multi-user NGL-style version (see ARCHITECTURE.md, Future).
