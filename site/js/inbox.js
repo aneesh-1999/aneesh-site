@@ -156,6 +156,7 @@
     loadPolls();
     loadAaaControls();
     loadSiteSettingsAdmin();
+    loadTrafficStats();
     loadMfaSettings();
   }
 
@@ -1085,6 +1086,54 @@
           btn.disabled = false;
         });
     });
+  }
+
+  function loadTrafficStats() {
+    var session = getSession();
+    if (!session || !session.access_token) return;
+    fetch(SUPABASE_URL + "/rest/v1/page_views?select=day,path,views&order=day.desc", {
+      headers: authHeaders(session.access_token)
+    })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        if (!Array.isArray(rows)) return;
+        var todayStr = new Date().toISOString().slice(0, 10);
+        var weekAgo = new Date(Date.now() - 6 * 86400_000).toISOString().slice(0, 10);
+        var todaySum = 0;
+        var weekSum = 0;
+        var totalSum = 0;
+        var byPath = { "/": 0, "/aaa/": 0, "/now/": 0, "/notes/": 0 };
+
+        rows.forEach(function (row) {
+          var v = Number(row.views) || 0;
+          totalSum += v;
+          if (row.day === todayStr) todaySum += v;
+          if (row.day >= weekAgo) weekSum += v;
+          byPath[row.path] = (byPath[row.path] || 0) + v;
+        });
+
+        if ($("statViewsToday")) $("statViewsToday").textContent = String(todaySum);
+        if ($("trafficToday")) $("trafficToday").textContent = String(todaySum);
+        if ($("traffic7d")) $("traffic7d").textContent = String(weekSum);
+        if ($("trafficTotal")) $("trafficTotal").textContent = String(totalSum);
+
+        var list = $("trafficPages");
+        if (list) {
+          list.replaceChildren();
+          Object.keys(byPath).forEach(function (p) {
+            var rowEl = document.createElement("div");
+            rowEl.className = "switch-row";
+            var lbl = document.createElement("span");
+            lbl.textContent = p === "/" ? "Home (/)" : p;
+            var val = document.createElement("strong");
+            val.textContent = String(byPath[p]) + " views";
+            rowEl.appendChild(lbl);
+            rowEl.appendChild(val);
+            list.appendChild(rowEl);
+          });
+        }
+      })
+      .catch(function () {});
   }
 
   function loadMfaSettings() {

@@ -157,6 +157,34 @@ create policy "anyone reads site_settings" on site_settings for select to anon, 
 create policy "owner updates site_settings" on site_settings for update to authenticated using (auth.uid() = '8c147751-4657-43c5-abaa-df168df951f5');
 create policy "owner inserts site_settings" on site_settings for insert to authenticated with check (auth.uid() = '8c147751-4657-43c5-abaa-df168df951f5');
 
+-- Aggregate daily page views (no IP, cookie, or user agent).
+create table page_views (
+  day date not null default current_date,
+  path text not null check (path in ('/','/aaa/','/now/','/notes/')),
+  views int not null default 0,
+  primary key (day, path)
+);
+alter table page_views enable row level security;
+create policy "owner reads page_views" on page_views for select to authenticated using (auth.uid() = '8c147751-4657-43c5-abaa-df168df951f5');
+
+create or replace function record_visit(visit_path text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if visit_path not in ('/', '/aaa/', '/now/', '/notes/') then
+    return;
+  end if;
+  insert into page_views (day, path, views)
+  values (current_date, visit_path, 1)
+  on conflict (day, path)
+  do update set views = page_views.views + 1;
+end;
+$$;
+grant execute on function record_visit(text) to anon, authenticated;
+
 -- Public polls on /now (public read + vote_poll RPC, owner-only create/edit/delete).
 create table polls (
   id uuid primary key default gen_random_uuid(),

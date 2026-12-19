@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="../css/styles.css?v=46">
-<link rel="stylesheet" href="../css/admin.css?v=46">
+<link rel="stylesheet" href="../css/styles.css?v=49">
+<link rel="stylesheet" href="../css/admin.css?v=49">
 </head>
 <body class="admin-app">
 <div class="wrap">
@@ -131,6 +131,7 @@
         <div class="stat-tile"><strong id="statUnread">0</strong><span>Unread</span></div>
         <div class="stat-tile"><strong id="statTotal">0</strong><span>Active</span></div>
         <div class="stat-tile"><strong id="statReplied">0</strong><span>Replied</span></div>
+        <div class="stat-tile"><strong id="statViewsToday">0</strong><span>Views today</span></div>
       </div>
       <div class="inbox-toolbar">
         <div class="search-wrap">
@@ -363,6 +364,21 @@
       <div class="card" style="margin-bottom:1rem">
         <div class="card-head">
           <div>
+            <b>Visitor traffic</b>
+            <span>Privacy-safe daily counts (no IPs or cookies).</span>
+          </div>
+        </div>
+        <div class="stats-row" style="margin-bottom:.75rem">
+          <div class="stat-tile"><strong id="trafficToday">0</strong><span>Today</span></div>
+          <div class="stat-tile"><strong id="traffic7d">0</strong><span>Last 7 days</span></div>
+          <div class="stat-tile"><strong id="trafficTotal">0</strong><span>All time</span></div>
+        </div>
+        <div id="trafficPages" class="inbox-list"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:1rem">
+        <div class="card-head">
+          <div>
             <b>Site settings</b>
             <span>Edit hero copy, contact links, home section visibility, and analytics.</span>
           </div>
@@ -568,8 +584,8 @@
   </div>
 </div>
 
-<script data-cfasync="false" src="../js/config.js?v=46" defer></script>
-<script data-cfasync="false" src="../js/studio.js?v=46" defer></script>
-<script data-cfasync="false" src="../js/inbox.js?v=46" defer></script>
+<script data-cfasync="false" src="../js/config.js?v=49" defer></script>
+<script data-cfasync="false" src="../js/studio.js?v=49" defer></script>
+<script data-cfasync="false" src="../js/inbox.js?v=49" defer></script>
 </body>
 </html>

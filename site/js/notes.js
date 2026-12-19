@@ -178,4 +178,22 @@
       syncRoute();
     })
     .catch(function () { showList(); });
+
+  (function recordVisit() {
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return;
+    try {
+      if (sessionStorage.getItem("v_/notes/")) return;
+      sessionStorage.setItem("v_/notes/", "1");
+    } catch (e) {}
+    fetch(SUPABASE_URL + "/rest/v1/rpc/record_visit", {
+      method: "POST",
+      keepalive: true,
+      headers: {
+        "Content-Type": "application/json",
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: "Bearer " + SUPABASE_ANON_KEY
+      },
+      body: JSON.stringify({ visit_path: "/notes/" })
+    }).catch(function () {});
+  })();
 })();
