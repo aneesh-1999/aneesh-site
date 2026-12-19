@@ -229,36 +229,6 @@ h1 {
   margin: 0 0 2rem;
 }
 
-.clocks {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  gap: .75rem;
-  margin: 0 0 2.25rem;
-}
-
-.clock {
-  border: 1px solid var(--line);
-  background: var(--surface);
-  border-radius: 16px;
-  padding: .7rem 1.1rem;
-  min-width: 9.5rem;
-}
-
-.clock b {
-  display: block;
-  font-family: var(--display);
-  font-weight: 500;
-  font-size: 1.9rem;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
-.clock span {
-  color: var(--muted);
-  font-size: .9rem;
-}
-
 .btns {
   position: relative;
   display: flex;

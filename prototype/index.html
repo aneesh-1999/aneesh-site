@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Aneesh Dallakoti – Developer, designer & IT assistant</title>
-<meta name="claude:search" content="Personal website of Aneesh (Anish) Dallakoti, a self-taught developer and UI/UX designer from Chitwan, Nepal who now works as an IT assistant in Malta. Shows a live Malta and Nepal clock, his apps (Sur Music, Leftovers), his story, his interests, and an anonymous Ask Me Anything and roast form. Dark, minimal, purple accents.">
+<meta name="description" content="Personal website of Aneesh (Anish) Dallakoti, born in Chitwan, Nepal. Apps (Sur Music, Leftovers), story, interests, and Ask Me Anything.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,10 +35,6 @@ nav a:hover{color:var(--text)}
 @keyframes rise{from{opacity:0;transform:translateY(2rem)}to{opacity:1;transform:none}}
 h1{position:relative;font-family:var(--display);font-weight:700;font-size:clamp(3.1rem,12vw,8rem);line-height:.96;letter-spacing:-.04em;margin:0 0 1.75rem}
 .lead{position:relative;max-width:36rem;color:var(--muted);font-size:1.25rem;margin:0 0 2rem}
-.clocks{position:relative;display:flex;flex-wrap:wrap;gap:.75rem;margin:0 0 2.25rem}
-.clock{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:.7rem 1.1rem;min-width:9.5rem}
-.clock b{display:block;font-family:var(--display);font-weight:500;font-size:1.9rem;line-height:1.1;font-variant-numeric:tabular-nums}
-.clock span{color:var(--muted);font-size:.9rem}
 .btns{position:relative;display:flex;flex-wrap:wrap;gap:.75rem}
 .btn{display:inline-block;padding:.8rem 1.4rem;border-radius:999px;font-weight:500;text-decoration:none;border:1px solid var(--line)}
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -103,11 +99,7 @@ footer{padding:2rem 0 3rem;color:var(--muted);font-size:.9rem;border-top:1px sol
 <main id="top">
   <div class="hero">
     <h1>नमस्ते,<br>I’m Aneesh.</h1>
-    <p class="lead">Born in Chitwan, now working in Malta. By day I’m an IT assistant. The rest of the time I build apps, wander around with a camera and listen to old songs.</p>
-    <div class="clocks" aria-label="Local times">
-      <div class="clock"><b id="c-mt">--:--</b><span>Malta, where I am</span></div>
-      <div class="clock"><b id="c-np">--:--</b><span>Chitwan, where I’m from</span></div>
-    </div>
+    <p class="lead">Born in Chitwan, Nepal, and curious about everything. I build apps, take photos of everyday things, and keep a soft spot for old songs.</p>
     <div class="btns"><a class="btn primary" href="#ask">Ask me anything</a><a class="btn" href="#apps">See what I’ve built</a></div>
   </div>
 
@@ -132,7 +124,6 @@ footer{padding:2rem 0 3rem;color:var(--muted);font-size:.9rem;border-top:1px sol
       <li><time>1999</time><div><b>Born in Nepal</b><p>Where my curiosity and my open-minded, try-everything spirit began.</p></div></li>
       <li><time>Over the years</time><div><b>Our family furniture business</b><p>Accounting and sales, stock and delivery, and leading the workshop artisans. I saw every step, from raw wood to a finished room.</p></div></li>
       <li><time>2021–2025</time><div><b>Branch Manager, Lubrixis Engine Oil</b><p>Ran the Chitwan branch: customers, team, logistics and results.</p></div></li>
-      <li><time>May 11, 2026</time><div><b>Moved to Malta</b><p>Arrived as a temporary worker and settled into island life.</p></div></li>
       <li><time>Today</time><div><b>IT Assistant</b><p>Fixing systems, supporting hardware and software, and teaching myself full-stack development on the side.</p></div></li>
     </ul>
   </section>
@@ -192,20 +183,16 @@ footer{padding:2rem 0 3rem;color:var(--muted);font-size:.9rem;border-top:1px sol
     </div>
   </section>
 </main>
-<footer>© 2026 Aneesh Dallakoti. Made in Malta, from Nepal.</footer>
+<footer>© 2026 Aneesh Dallakoti.</footer>
 </div>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-function tick(){var d=new Date(),o={hour:"2-digit",minute:"2-digit",hour12:false};
-  $("c-mt").textContent=d.toLocaleTimeString("en-GB",Object.assign({timeZone:"Europe/Malta"},o));
-  $("c-np").textContent=d.toLocaleTimeString("en-GB",Object.assign({timeZone:"Asia/Kathmandu"},o))}
-try{tick();setInterval(tick,15000)}catch(e){}
 // Connect your Supabase project here when you deploy (table: messages).
 var SUPABASE_URL="",SUPABASE_ANON_KEY="";
 var MODES={
-  ask:{title:"Ask me anything",hint:"Questions and confessions, no name needed.",label:"Your question",ph:"Type your question here",btn:"Send anonymously",anon:true,chips:["What’s the best place you’ve seen in Malta?","What’s your dream app to build?","What do you miss most about Nepal?","Tell me a secret"]},
-  roast:{title:"Roast me",hint:"Brutally honest, in good fun.",label:"Your roast",ph:"Go ahead, roast me",btn:"Roast anonymously",anon:true,chips:["Jack of all trades, master of…","Your camera roll is just Malta walls"]},
+  ask:{title:"Ask me anything",hint:"Questions and confessions, no name needed.",label:"Your question",ph:"Type your question here",btn:"Send anonymously",anon:true,chips:["What’s the best place you’ve visited?","What’s your dream app to build?","What do you miss most about Nepal?","Tell me a secret"]},
+  roast:{title:"Roast me",hint:"Brutally honest, in good fun.",label:"Your roast",ph:"Go ahead, roast me",btn:"Roast anonymously",anon:true,chips:["Jack of all trades, master of…","Your camera roll is just random walls"]},
   feedback:{title:"Project feedback",hint:"Honest thoughts on my apps and ideas.",label:"Your feedback",ph:"Which app or idea, and what would make it better?",btn:"Send feedback",anon:true,chips:["I’d love a feature that…","The design could improve by…"]},
   contact:{title:"Contact me",hint:"A direct message. Add your email if you want a reply.",label:"Your message",ph:"Hi Aneesh, let’s talk about…",btn:"Send message",anon:false,chips:[]}
 };

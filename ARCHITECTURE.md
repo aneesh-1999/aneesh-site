@@ -20,7 +20,7 @@ site/            production files (Cloudflare Pages output directory)
   privacy.html   privacy notice
   css/styles.css design tokens and components
   js/config.js   SUPABASE_URL and SUPABASE_ANON_KEY (public values only)
-  js/main.js     clocks, tabs, form
+  js/main.js     live status, contact form
   js/inbox.js    auth, list, reply, share card
 supabase/
   schema.sql     table and Row Level Security policies

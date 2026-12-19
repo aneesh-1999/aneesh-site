@@ -1,6 +1,6 @@
 # CONTENT.md (copy source of truth)
 
-Hero: "नमस्ते, I’m Aneesh." / "Building apps, taking photos of everyday things, and keeping a soft spot for old songs."
+Hero: "नमस्ते, I’m Aneesh." / "Born in Chitwan, Nepal, and curious about everything. I build apps, take photos of everyday things, and keep a soft spot for old songs."
 
 Apps
 - Sur Music (iOS, macOS): native SwiftUI & Liquid Glass music player for iPhone and Mac featuring word-by-word karaoke lyrics, synced music videos, 10-band EQ, crossfade, and listening stats. Website: aneesh-1999.github.io/sur-music · Repos: github.com/aneesh-1999/sur-music and /sur-music-ios

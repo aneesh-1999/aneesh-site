@@ -4,7 +4,7 @@ Last updated: 2026-12-17
 
 ## Done
 - Content and story collected (CONTENT.md).
-- Design prototype approved: prototype/index.html (hero with Malta and Chitwan clocks, apps, story, off the clock, AAA form, contact).
+- Design prototype approved: prototype/index.html (hero, apps, story, off the clock, AAA form, contact).
 - Stack and hosting chosen (see AGENTS.md).
 - T1: Split prototype/index.html into site/index.html, site/css/styles.css, and site/js/main.js.
 - T2: Applied supabase/schema.sql to Supabase project `aneesh website aaa` (`zzfseumrnofpsdgdbxkw`, `eu-west-1`) with owner UID `8c147751-4657-43c5-abaa-df168df951f5` and verified anon INSERT works and anon SELECT returns 0 rows.
@@ -23,9 +23,10 @@ Last updated: 2026-12-17
 - T8 (Deploy): Deployed to Cloudflare Pages (`https://aneesh-site.pages.dev`) and connected custom domain `https://anishdallakoti.com.np` with HTTPS.
 
 - Task 1 (Goal E — Truly anonymous): Removed `sender_ip` and `sender_location` columns (migration `drop_sender_ip_location`), removed IP/location forwarding and display from `functions/api/send.js`, `send-message`, and `site/js/inbox.js`, aligned `site/aaa` and `site/privacy.html` copy, and verified zero committed secrets in git history.
+- Task 2 (Goal A — Remove location & clocks): Removed all remaining Malta and clock references across `site/`, `prototype/index.html`, `CONTEXT.md`, `CONTENT.md`, `ARCHITECTURE.md`, and `STATUS.md`, and updated hero copy to "Born in Chitwan, Nepal, and curious about everything...".
 
 ## In progress
-- Waiting for "go" on Task 2 (Goal A: remove remaining Malta references & update hero copy).
+- Task 3 (Goal B): Mobile-first audit and Lighthouse pass.
 
 ## Next
 T10 Later: multi-user NGL-style version (see ARCHITECTURE.md, Future).

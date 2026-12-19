@@ -1,7 +1,7 @@
 # CONTEXT.md
 
 ## Who
-Aneesh (Anish) Dallakoti. Self-taught developer and UI/UX designer, born 1999 in Nepal (Chitwan), now living and working in Malta as an IT Assistant (arrived May 11, 2026).
+Aneesh (Anish) Dallakoti. Self-taught developer and UI/UX designer, born 1999 in Chitwan, Nepal.
 Builds iOS, macOS, Android and web apps. GitHub: aneesh-1999. Goal: build apps that improve people's lives and keep them free.
 
 ## What this project is
@@ -10,7 +10,7 @@ A personal website with two jobs:
 2. Ask Aneesh Anything (AAA): an NGL-style form where visitors send anonymous questions, roasts, project feedback, or a direct message (Contact tab, with optional email).
 
 ## Audience
-Friends and followers (Instagram, Snapchat), people who may collaborate or hire, and people in the Nepali community in Malta.
+Friends and followers (Instagram, Snapchat), people who may collaborate or hire, and fellow builders.
 
 ## Tone
 Warm, personal, a little playful. Honest, not corporate.
