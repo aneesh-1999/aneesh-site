@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ask Aneesh Anything</title>
+<meta name="claude:search" content="Ask Aneesh Anything is a colorful, playful page where visitors anonymously send Aneesh Dallakoti a question, a roast, project feedback or a direct message. NGL-style with a different gradient for each tab, a live message bubble, floating emojis and confetti after sending.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --card:#ffffff;--ink:#1c1730;--soft:#6a6280;--field:#f4f1fb;--line:#e4def2;
+  --display:"Baloo 2","Trebuchet MS","Helvetica Neue",Arial,sans-serif;
+  --body:"Instrument Sans","Helvetica Neue",Arial,sans-serif;
+  --c1:#e11d74;--c2:#f06a00;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--card:#17112a;--ink:#f4f0ff;--soft:#b3a9cc;--field:#231a3b;--line:#34294f;color-scheme:dark}}
+:root[data-theme="dark"]{--card:#17112a;--ink:#f4f0ff;--soft:#b3a9cc;--field:#231a3b;--line:#34294f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:1.05rem/1.55 var(--body);color:#fff;overflow-x:hidden;position:relative;background:#7c3aed}
+.bg{position:fixed;inset:0;z-index:0}
+.bg i{position:absolute;inset:0;opacity:0;transition:opacity .7s}
+.bg i.on{opacity:1}
+.floaties{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.fl{position:absolute;bottom:-4rem;opacity:.45;animation:up linear infinite}
+@keyframes up{to{transform:translateY(-115vh) rotate(25deg)}}
+.wrap{position:relative;z-index:2;max-width:30rem;margin:0 auto;padding:1rem 1.1rem 4rem;text-align:center}
+.back{display:inline-block;color:#fff;text-decoration:none;font-size:.95rem;font-weight:500;margin:.4rem 0 1rem;text-shadow:0 1px 8px rgba(0,0,0,.3)}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:10px}
+.me{display:flex;flex-direction:column;align-items:center;gap:.35rem;text-shadow:0 1px 8px rgba(0,0,0,.28)}
+.av{width:4.4rem;height:4.4rem;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;font:800 2rem var(--display);box-shadow:0 0 0 4px rgba(255,255,255,.45),0 8px 24px rgba(0,0,0,.2);transform:rotate(-6deg)}
+.me b{font:800 1.6rem/1.1 var(--display)}
+.lock{font-size:.9rem;background:rgba(0,0,0,.22);padding:.25rem .8rem;border-radius:999px}
+.tabs{display:flex;gap:.45rem;overflow-x:auto;margin:1.3rem -1.1rem 1rem;padding:.2rem 1.1rem;scrollbar-width:none;justify-content:safe center}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.2);color:#fff;font:600 1rem var(--display);padding:.45rem 1rem;border-radius:999px;cursor:pointer;text-shadow:0 1px 4px rgba(0,0,0,.25);transition:transform .15s}
+.tab:hover{transform:translateY(-2px) rotate(-2deg)}
+.tab[aria-selected="true"]{background:#fff;color:var(--ink);border-color:#fff;text-shadow:none;transform:rotate(-2deg) scale(1.05)}
+.card{background:var(--card);color:var(--ink);border-radius:28px;padding:1.4rem 1.3rem 1.2rem;text-align:left;box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.card h1{font:800 1.9rem/1.05 var(--display);margin:0 0 .25rem}
+.sub{color:var(--soft);margin:0 0 1rem;font-size:.98rem}
+.bub-label{font-size:.82rem;color:var(--soft);margin:0 0 .3rem .4rem}
+.bub{position:relative;background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;padding:.85rem 1.1rem;border-radius:20px 20px 20px 6px;font:600 1.08rem/1.35 var(--display);min-height:3.2rem;transform:rotate(-1.2deg);margin-bottom:1rem;word-break:break-word;overflow-wrap:anywhere}
+.bub.empty{opacity:.65}
+.fly{animation:fly .8s cubic-bezier(.5,0,.9,.5) forwards}
+@keyframes fly{to{transform:translate(60px,-300px) rotate(14deg) scale(.5);opacity:0}}
+label{display:block;font-size:.88rem;color:var(--soft);margin:0 0 .3rem .3rem}
+input,textarea{width:100%;background:var(--field);color:var(--ink);border:2px solid transparent;border-radius:16px;padding:.8rem 1rem;font:inherit}
+input:focus,textarea:focus{border-color:var(--c1)}
+textarea{min-height:7.5rem;resize:vertical;font-size:1.12rem}
+.field{margin-bottom:.8rem}
+.count{text-align:right;font-size:.82rem;color:var(--soft);margin-top:.2rem}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem;margin:.2rem 0 1.1rem}
+.chip,.dice{border:2px dashed var(--line);background:transparent;color:var(--ink);font:inherit;font-size:.88rem;padding:.35rem .8rem;border-radius:999px;cursor:pointer;text-align:left}
+.chip:hover,.dice:hover{border-color:var(--c1)}
+.dice{border-style:solid;font-weight:500}
+.send{width:100%;border:0;border-radius:999px;padding:.95rem;background:linear-gradient(90deg,var(--c1),var(--c2));color:#fff;font:800 1.35rem var(--display);cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.18);transition:transform .08s,box-shadow .08s}
+.send:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.send:disabled{opacity:.6}
+.msg{margin:.9rem 0 0;padding:.75rem 1rem;border-radius:14px;font-size:.95rem;background:var(--field);border:2px solid var(--c1)}
+.demo{display:block;margin:.8rem auto 0;background:none;border:0;color:var(--soft);font:inherit;font-size:.88rem;text-decoration:underline;cursor:pointer}
+.note{color:var(--soft);font-size:.86rem;margin:.9rem 0 0;text-align:center}
+.done{text-align:center;padding:1.2rem .5rem}
+.done .big{font-size:3.5rem;line-height:1}
+.done h2{font:800 2rem var(--display);margin:.4rem 0}
+.done p{color:var(--soft);margin:0 0 1.2rem}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+[hidden]{display:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:50;pointer-events:none}
+.foot{margin-top:1.6rem;font-size:.92rem;text-shadow:0 1px 8px rgba(0,0,0,.3)}
+.foot a{color:#fff;font-weight:600}
+@media (prefers-reduced-motion:reduce){.fl{animation:none;bottom:auto}.tab,.send,.bg i{transition:none}.fly{animation:none;opacity:0}}
+</style>
+</head>
+<body>
+<div class="bg" id="bg" aria-hidden="true"></div>
+<div class="floaties" id="fl" aria-hidden="true"></div>
+<canvas id="cv" aria-hidden="true"></canvas>
+
+<div class="wrap">
+  <a class="back" href="https://anishdallakoti.com.np/">← Back to Aneesh’s site</a>
+  <div class="me">
+    <div class="av" aria-hidden="true">A</div>
+    <b>@aneesh</b>
+    <span class="lock">🔒 100% anonymous. I can’t see who you are.</span>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="What do you want to send?" id="tabs"></div>
+
+  <div class="card" role="tabpanel">
+    <div id="formView">
+      <h1 id="title"></h1>
+      <p class="sub" id="sub"></p>
+      <p class="bub-label" id="bl">👀 This is how I’ll see it</p>
+      <div class="bub empty" id="bub"></div>
+      <form id="f" novalidate>
+        <div class="hp"><label>Leave empty<input id="hp" tabindex="-1" autocomplete="off"></label></div>
+        <div id="cf" hidden>
+          <div class="field"><label for="name">Your name</label><input id="name" autocomplete="name"></div>
+          <div class="field"><label for="email">Your email (so I can reply)</label><input id="email" type="email" autocomplete="email"></div>
+          <div class="field"><label for="subject">Subject</label><input id="subject"></div>
+        </div>
+        <div class="field">
+          <label for="body" id="bl2">Your message</label>
+          <textarea id="body" maxlength="300"></textarea>
+          <div class="count"><span id="n">0</span>/300</div>
+        </div>
+        <div class="chips" id="chips" aria-label="Ideas"></div>
+        <button class="send" id="send" type="submit">Send</button>
+        <div id="out" role="status" aria-live="polite"></div>
+        <button class="demo" id="demo" type="button" hidden>Preview the send animation</button>
+        <p class="note" id="note"></p>
+      </form>
+    </div>
+    <div class="done" id="done" hidden>
+      <div class="big" id="doneEmoji">🎉</div>
+      <h2>Sent!</h2>
+      <p id="doneText">Your secret is safe with me.</p>
+      <button class="send" id="again" type="button">Send another</button>
+    </div>
+  </div>
+  <p class="foot">Want more? Find me on <a href="https://www.instagram.com/iam_aneesh.d/" target="_blank" rel="noopener">Instagram</a> or <a href="https://www.snapchat.com/add/aneesh_dc" target="_blank" rel="noopener">Snapchat</a> 💜</p>
+</div>
+
+<script>
+(function(){
+// Connect your Supabase project here when you deploy (table: messages).
+var SUPABASE_URL="",SUPABASE_ANON_KEY="";
+var $=function(i){return document.getElementById(i)};
+var MODES={
+ ask:{e:"💬",tab:"Ask me",title:"Ask me anything",sub:"Curious about something? Spill it. I read every single one.",label:"Your question",ph:"Type your question…",btn:"Send it 🚀",anon:true,
+  bg:["#ff3d81","#ff6a3d","#ff9a1f"],c:["#e11d74","#f06a00"],emo:["💬","✨","❓","🫣","💭","⭐"],lead:"👀 This is how I’ll see it",
+  chips:["What’s the best place you’ve seen in Malta?","What’s your dream app to build?","What do you miss most about Nepal?","Tell me a secret","Favorite old song?","What’s your best photo ever?","Momo or pizza?","What are you working on right now?"]},
+ roast:{e:"🔥",tab:"Roast me",title:"Roast me",sub:"Go on, be brutal. I can take it (probably).",label:"Your roast",ph:"Write something spicy…",btn:"Roast him 🔥",anon:true,
+  bg:["#ef2b2b","#ff5a1f","#ffa41f"],c:["#d4162b","#f06a00"],emo:["🔥","😈","💀","🌶️","😂","🤡"],lead:"🔥 Incoming roast",
+  chips:["Jack of all trades, master of…","Your camera roll is just Malta walls","Your apps are free because…","You said ‘just five minutes’ about…","Your code has more TODOs than…"]},
+ feedback:{e:"🚀",tab:"Feedback",title:"Project feedback",sub:"Tell me what to fix, add or never touch again.",label:"Your feedback",ph:"Which app or idea, and what would make it better?",btn:"Send feedback 💡",anon:true,
+  bg:["#2563eb","#0ea5e9","#14b8a6"],c:["#2563eb","#0d9488"],emo:["🚀","💡","🛠️","📱","⚡","🎯"],lead:"💡 Your idea",
+  chips:["I’d love a feature that…","The design could improve by…","Something that confused me was…","My favorite thing is…","Please make it work on…"]},
+ contact:{e:"💌",tab:"Say hi",title:"Say hi",sub:"A direct message. Add your email if you want a reply.",label:"Your message",ph:"Hi Aneesh, let’s talk about…",btn:"Send message 💌",anon:false,
+  bg:["#7c3aed","#6366f1","#ec4899"],c:["#7c3aed","#4338ca"],emo:["💌","👋","☕","💜","🌟","🤝"],lead:"💌 Your message",chips:[]}
+};
+var KEYS=["ask","roast","feedback","contact"],mode="ask";
+var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+KEYS.forEach(function(k){
+  var m=MODES[k],i=document.createElement("i");i.id="bg-"+k;i.style.background="linear-gradient(150deg,"+m.bg.join(",")+")";$("bg").appendChild(i);
+  var b=document.createElement("button");b.className="tab";b.type="button";b.setAttribute("role","tab");b.dataset.k=k;b.textContent=m.e+" "+m.tab;b.onclick=function(){setMode(k)};$("tabs").appendChild(b);
+});
+
+function pick(arr,n){var a=arr.slice(),o=[];while(o.length<n&&a.length){o.push(a.splice(Math.floor(Math.random()*a.length),1)[0])}return o}
+function chips(){
+  var m=MODES[mode],c=$("chips");c.innerHTML="";
+  pick(m.chips,4).forEach(function(t){var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=t;b.onclick=function(){$("body").value=t;sync();$("body").focus()};c.appendChild(b)});
+  if(m.chips.length){var d=document.createElement("button");d.type="button";d.className="dice";d.textContent="🎲 Shuffle";d.onclick=chips;c.appendChild(d)}
+}
+function floaties(){
+  var m=MODES[mode],f=$("fl");f.innerHTML="";
+  for(var i=0;i<12;i++){var s=document.createElement("span");s.className="fl";s.textContent=m.emo[i%m.emo.length];
+    s.style.left=(Math.random()*95)+"%";s.style.fontSize=(1.3+Math.random()*2)+"rem";
+    s.style.animationDuration=(14+Math.random()*14)+"s";s.style.animationDelay=(-Math.random()*20)+"s";
+    if(reduce)s.style.top=(Math.random()*90)+"%";f.appendChild(s)}
+}
+function sync(){
+  var v=$("body").value;$("n").textContent=v.length;
+  var b=$("bub");b.textContent=v.trim()?v:"Your message will show up here…";b.classList.toggle("empty",!v.trim());
+}
+function setMode(k){
+  mode=k;var m=MODES[k];
+  document.documentElement.style.setProperty("--c1",m.c[0]);document.documentElement.style.setProperty("--c2",m.c[1]);
+  KEYS.forEach(function(x){$("bg-"+x).classList.toggle("on",x===k)});
+  document.querySelectorAll(".tab").forEach(function(t){t.setAttribute("aria-selected",t.dataset.k===k?"true":"false")});
+  $("title").textContent=m.title;$("sub").textContent=m.sub;$("bl").textContent=m.lead;$("bl2").textContent=m.label;
+  $("body").placeholder=m.ph;$("send").textContent=m.btn;$("cf").hidden=m.anon;
+  $("note").textContent=m.anon?"I can’t see who sends a message. Keep it fun, keep it real.":"Your details are only used to reply to you.";
+  $("demo").hidden=!!SUPABASE_URL;$("out").innerHTML="";
+  $("done").hidden=true;$("formView").hidden=false;$("bub").classList.remove("fly");
+  chips();floaties();sync();
+  try{history.replaceState(null,"","#"+k)}catch(e){}
+}
+$("body").addEventListener("input",sync);
+
+function boom(){
+  if(reduce)return;
+  var cv=$("cv"),x=cv.getContext("2d");cv.width=innerWidth;cv.height=innerHeight;
+  var cols=MODES[mode].bg.concat(["#ffffff","#ffe066"]),P=[];
+  for(var i=0;i<140;i++)P.push({x:innerWidth/2,y:innerHeight*.55,vx:(Math.random()-.5)*16,vy:-Math.random()*16-4,s:5+Math.random()*7,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[i%cols.length],l:0});
+  (function f(){
+    x.clearRect(0,0,cv.width,cv.height);var alive=false;
+    P.forEach(function(p){p.l++;p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;if(p.y<cv.height+20&&p.l<140){alive=true;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.globalAlpha=Math.max(0,1-p.l/140);x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6);x.restore()}});
+    if(alive)requestAnimationFrame(f);else x.clearRect(0,0,cv.width,cv.height);
+  })();
+}
+function success(anon){
+  try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
+  $("bub").classList.add("fly");boom();
+  setTimeout(function(){
+    $("formView").hidden=true;$("done").hidden=false;
+    $("doneEmoji").textContent=MODES[mode].e;
+    $("doneText").textContent=anon?"Your secret is safe with me. Your identity stays hidden.":"Thanks! I’ll get back to you soon.";
+    $("send").disabled=false;
+  },reduce?0:750);
+}
+$("again").onclick=function(){$("f").reset();setMode(mode)};
+$("demo").onclick=function(){if(!$("body").value.trim()){$("body").value="Your best advice for new apps?";sync()}success(MODES[mode].anon)};
+
+function show(t){$("out").innerHTML='<div class="msg"></div>';$("out").firstChild.textContent=t}
+function rateOk(){try{var n=Date.now(),l=JSON.parse(localStorage.getItem("aaa_sent")||"[]").filter(function(t){return n-t<3600000});if(l.length>=5)return false;l.push(n);localStorage.setItem("aaa_sent",JSON.stringify(l))}catch(e){}return true}
+$("f").addEventListener("submit",function(e){
+  e.preventDefault();
+  var text=$("body").value.trim();if(!text){show("Write something first 🙂");return}
+  if($("hp").value)return;
+  var m=MODES[mode],p={category:mode,body:text};
+  if(!m.anon){p.name=$("name").value.trim();p.email=$("email").value.trim();p.subject=$("subject").value.trim();
+    if(p.email&&!/^\S+@\S+\.\S+$/.test(p.email)){show("That email doesn’t look right.");return}}
+  if(!SUPABASE_URL){show("This preview isn’t connected to an inbox yet, so nothing was sent.");return}
+  if(!rateOk()){show("You’ve sent a few already. Please try again in an hour.");return}
+  $("send").disabled=true;
+  fetch(SUPABASE_URL+"/rest/v1/messages",{method:"POST",headers:{"Content-Type":"application/json",apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+SUPABASE_ANON_KEY,Prefer:"return=minimal"},body:JSON.stringify(p)})
+  .then(function(r){if(!r.ok)throw 0;success(m.anon)})
+  .catch(function(){show("Something went wrong. Please try again.");$("send").disabled=false});
+});
+
+var h=(location.hash||"").slice(1);
+setMode(MODES[h]?h:"ask");
+window.addEventListener("hashchange",function(){var k=location.hash.slice(1);if(MODES[k]&&k!==mode)setMode(k)});
+})();
+</script>
+</body>
+</html>

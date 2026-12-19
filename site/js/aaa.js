@@ -232,6 +232,7 @@
   var initHash = (location.hash || "").slice(1).toLowerCase();
   setMode(MODES[initHash] ? initHash : "ask");
 
+  var turnstileLoading = false;
   function renderTurnstile() {
     var el = $("turnstile");
     if (!el || !TURNSTILE_SITE_KEY || !window.turnstile || turnstileWidgetId !== null) return;
@@ -243,15 +244,23 @@
       "error-callback": function () { turnstileToken = ""; }
     });
   }
+  function loadTurnstile() {
+    if (!TURNSTILE_SITE_KEY || window.turnstile) { renderTurnstile(); return; }
+    if (turnstileLoading) return;
+    turnstileLoading = true;
+    var s = document.createElement("script");
+    s.setAttribute("data-cfasync", "false");
+    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad";
+    s.async = true;
+    s.defer = true;
+    document.head.appendChild(s);
+  }
   window.onTurnstileLoad = renderTurnstile;
-  window.addEventListener("load", renderTurnstile);
-  renderTurnstile();
-  var tsTries = 0;
-  var tsTimer = setInterval(function () {
-    tsTries++;
-    renderTurnstile();
-    if (turnstileWidgetId !== null || tsTries >= 40) clearInterval(tsTimer);
-  }, 250);
+  var fEl = $("f");
+  if (fEl) {
+    fEl.addEventListener("focusin", loadTurnstile, { once: true });
+    fEl.addEventListener("pointerdown", loadTurnstile, { once: true });
+  }
 
   function boom() {
     if (reduce) return;

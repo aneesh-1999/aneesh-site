@@ -51,6 +51,7 @@
 html {
   scroll-padding-top: env(safe-area-inset-top, 0px);
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 *, *::before, *::after {
@@ -79,31 +80,41 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .wrap {
   max-width: 64rem;
   margin: 0 auto;
-  padding: 0 1.5rem;
+  padding: 0 max(1.25rem, env(safe-area-inset-right, 0px)) 0 max(1.25rem, env(safe-area-inset-left, 0px));
 }
 
 header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1.5rem 0;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  padding: 1.25rem 0;
 }
 
 .logo {
   font-family: var(--display);
   font-weight: 700;
   text-decoration: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
 }
 
 nav {
   display: flex;
-  gap: 1.5rem;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
 }
 
 nav a {
   color: var(--muted);
   text-decoration: none;
   font-size: .95rem;
+  min-height: 44px;
+  padding: 0 .35rem;
+  display: inline-flex;
+  align-items: center;
 }
 
 nav a:hover {
@@ -237,8 +248,11 @@ h1 {
 }
 
 .btn {
-  display: inline-block;
-  padding: .8rem 1.4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: .75rem 1.4rem;
   border-radius: 999px;
   font-weight: 500;
   text-decoration: none;
@@ -423,10 +437,13 @@ h3 {
 .links a {
   color: var(--accent);
   text-decoration: none;
-  padding: .42rem .9rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .5rem 1rem;
   border-radius: 999px;
   border: 1px solid var(--line);
-  font-size: .9rem;
+  font-size: .95rem;
   transition: border-color .15s ease, color .15s ease;
 }
 
@@ -459,6 +476,7 @@ h3 {
 .story-toggle {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: .55rem;
   list-style: none;
   padding: .55rem 1.15rem;
@@ -581,6 +599,7 @@ blockquote {
 
 .tab {
   flex: none;
+  min-height: 44px;
   padding: .55rem 1.1rem;
   border-radius: 999px;
   border: 1px solid var(--line);
@@ -652,6 +671,7 @@ input, textarea {
   border-radius: 14px;
   padding: .85rem 1rem;
   font: inherit;
+  font-size: 1rem;
 }
 
 textarea {
@@ -867,9 +887,9 @@ footer {
 
 .status-editor input {
   flex: 1 1 14rem;
-  padding: .55rem .85rem;
+  padding: .65rem .85rem;
   border-radius: 12px;
-  font-size: .95rem;
+  font-size: 1rem;
 }
 
 /* Polls on /now & /inbox */
@@ -1066,7 +1086,7 @@ footer {
 
 .reply-input {
   min-height: 4.5rem;
-  font-size: .95rem;
+  font-size: 1rem;
   padding: .65rem .85rem;
 }
 
@@ -1084,13 +1104,17 @@ footer {
 }
 
 .btn-sm {
-  padding: .4rem .9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: .5rem 1rem;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: .88rem;
+  font-size: .92rem;
   cursor: pointer;
 }
 
@@ -1199,9 +1223,9 @@ footer {
   color: var(--text);
   border: 1px solid var(--line);
   border-radius: 12px;
-  padding: .55rem .75rem;
+  padding: .6rem .75rem;
   font: inherit;
-  font-size: .92rem;
+  font-size: 1rem;
 }
 
 .studio-check {

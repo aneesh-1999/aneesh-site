@@ -24,9 +24,10 @@ Last updated: 2026-12-17
 
 - Task 1 (Goal E — Truly anonymous): Removed `sender_ip` and `sender_location` columns (migration `drop_sender_ip_location`), removed IP/location forwarding and display from `functions/api/send.js`, `send-message`, and `site/js/inbox.js`, aligned `site/aaa` and `site/privacy.html` copy, and verified zero committed secrets in git history.
 - Task 2 (Goal A — Remove location & clocks): Removed all remaining Malta and clock references across `site/`, `prototype/index.html`, `CONTEXT.md`, `CONTENT.md`, `ARCHITECTURE.md`, and `STATUS.md`, and updated hero copy to "Born in Chitwan, Nepal, and curious about everything...".
+- Task 3 (Goal B — Mobile-first audit & Lighthouse): Fixed horizontal overflow (`html, body { overflow-x: hidden }`), enforced `44px` minimum tap targets and `16px` input font sizes, added safe-area padding, resized `site/icons/sur-music.png` (865 KB -> 11 KB), added explicit image dimensions, made Google Fonts non-blocking, and deferred Turnstile + service worker registration. Verified 0 horizontal overflow at 360/390/768/1280 px on `/`, `/aaa/`, `/now/`, and `/privacy.html`. Mobile Lighthouse on `/`: Performance `49` -> `98`, Accessibility `100`, SEO `100`; on `/aaa/`: Performance `95`, Accessibility `100`, SEO `100`.
 
-## In progress
-- Task 3 (Goal B): Mobile-first audit and Lighthouse pass.
+## Next
+- Task 4 (Goal C): Extend `site_status` into `site_now` (`building`, `learning`, `listening`, `updated_at`) and show the "Right now" card on `/` with fallback.
 
 ## Next
 T10 Later: multi-user NGL-style version (see ARCHITECTURE.md, Future).

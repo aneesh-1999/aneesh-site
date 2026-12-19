@@ -8,6 +8,21 @@
   var turnstileToken = "";
   var turnstileWidgetId = null;
 
+  var turnstileLoading = false;
+  function loadTurnstileScript() {
+    if (window.turnstile || turnstileLoading) {
+      renderTurnstile();
+      return;
+    }
+    turnstileLoading = true;
+    var s = document.createElement("script");
+    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad";
+    s.async = true;
+    s.defer = true;
+    s.setAttribute("data-cfasync", "false");
+    document.head.appendChild(s);
+  }
+
   function renderTurnstile() {
     var el = $("turnstile");
     if (!el || !TURNSTILE_SITE_KEY || !window.turnstile || turnstileWidgetId !== null) return;
@@ -20,14 +35,21 @@
     });
   }
   window.onTurnstileLoad = renderTurnstile;
-  window.addEventListener("load", renderTurnstile);
-  renderTurnstile();
-  var tsTries = 0;
-  var tsTimer = setInterval(function () {
-    tsTries++;
-    renderTurnstile();
-    if (turnstileWidgetId !== null || tsTries >= 40) clearInterval(tsTimer);
-  }, 250);
+
+  var formEl = $("f");
+  if (formEl) {
+    formEl.addEventListener("focusin", loadTurnstileScript, { once: true });
+    formEl.addEventListener("pointerdown", loadTurnstileScript, { once: true });
+    if ("IntersectionObserver" in window) {
+      var obs = new IntersectionObserver(function (entries) {
+        if (entries.some(function (e) { return e.isIntersecting; })) {
+          loadTurnstileScript();
+          obs.disconnect();
+        }
+      }, { rootMargin: "200px" });
+      obs.observe(formEl);
+    }
+  }
 
   $("body").addEventListener("input", function () {
     $("n").textContent = $("body").value.length;
@@ -121,7 +143,11 @@
   });
 
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").catch(function () {});
+    window.addEventListener("load", function () {
+      setTimeout(function () {
+        navigator.serviceWorker.register("sw.js").catch(function () {});
+      }, 1500);
+    });
   }
 
   function loadNowStatus() {
