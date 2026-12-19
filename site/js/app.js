@@ -370,6 +370,9 @@
       : "/Askanything/" + encodeURIComponent(currentProfile.handle);
     $("appPauseToggle").checked = !!currentProfile.is_paused;
     loadMessages(sess);
+    if ("Notification" in window && Notification.permission === "granted") {
+      subscribeCreatorPush();
+    }
     clearInterval(pollTimer);
     pollTimer = setInterval(function () {
       var s = getSession();
@@ -820,6 +823,21 @@
   });
 
   $("appLogoutBtn").addEventListener("click", function () {
+    clearInterval(pollTimer);
+    var sess = getSession();
+    if (sess && "serviceWorker" in navigator) {
+      navigator.serviceWorker.ready
+        .then(function (reg) { return reg.pushManager && reg.pushManager.getSubscription(); })
+        .then(function (sub) {
+          if (!sub || !sub.endpoint) return;
+          return fetch(SUPABASE_URL + "/rest/v1/rpc/unclaim_push_subscription", {
+            method: "POST",
+            headers: authHeaders(sess.access_token),
+            body: JSON.stringify({ p_endpoint: sub.endpoint })
+          });
+        })
+        .catch(function () {});
+    }
     saveSession(null);
     currentProfile = null;
     currentUser = null;
@@ -1420,14 +1438,13 @@
         var json = sub.toJSON();
         var keys = (json && json.keys) || {};
         if (!json || !json.endpoint || !keys.p256dh || !keys.auth) return false;
-        return fetch(SUPABASE_URL + "/rest/v1/push_subscriptions?on_conflict=endpoint", {
+        return fetch(SUPABASE_URL + "/rest/v1/rpc/claim_push_subscription", {
           method: "POST",
-          headers: Object.assign({ Prefer: "resolution=merge-duplicates,return=minimal" }, authHeaders(sess.access_token)),
+          headers: authHeaders(sess.access_token),
           body: JSON.stringify({
-            user_id: currentUser.id,
-            endpoint: json.endpoint,
-            p256dh: keys.p256dh,
-            auth: keys.auth
+            p_endpoint: json.endpoint,
+            p_p256dh: keys.p256dh,
+            p_auth: keys.auth
           })
         }).then(function (r) { return r.ok; });
       })

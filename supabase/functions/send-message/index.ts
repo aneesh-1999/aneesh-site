@@ -234,10 +234,10 @@ Deno.serve(async (req: Request) => {
       const subQuery = supabase.from("push_subscriptions").select("id, endpoint, p256dh, auth");
       const { data: subs } = recipientId
         ? await subQuery.eq("user_id", recipientId)
-        : await subQuery.or("user_id.is.null,user_id.eq.8c147751-4657-43c5-abaa-df168df951f5");
+        : await subQuery.eq("user_id", "8c147751-4657-43c5-abaa-df168df951f5");
       if (subs && subs.length > 0) {
         const pushPayload = JSON.stringify({
-          title: `New ${category} message`,
+          title: recipientHandle ? `New ${category} for @${recipientHandle}` : `New ${category} message`,
           body: body.length > 120 ? body.slice(0, 117) + "…" : body,
           url: recipientId ? "/Askanything/" : "/admin/",
         });
