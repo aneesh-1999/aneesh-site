@@ -211,10 +211,10 @@
     setText("send", m.btn);
     if ($("cf")) $("cf").hidden = m.anon;
     setText("lockBadge", m.anon
-      ? "🔒 100% anonymous. I can’t see who you are."
+      ? "🔒 Anonymous. I never see your name or your IP."
       : "💌 Direct message to Aneesh");
     setText("note", m.anon
-      ? "Your name isn’t shown. Keep it fun, keep it real."
+      ? "Anonymous. I never see your name or your IP. Keep it fun, keep it real."
       : "Your email is only used to reply to you.");
     if ($("out")) $("out").innerHTML = "";
     if ($("done")) $("done").hidden = true;

@@ -22,8 +22,10 @@ Last updated: 2026-12-17
 
 - T8 (Deploy): Deployed to Cloudflare Pages (`https://aneesh-site.pages.dev`) and connected custom domain `https://anishdallakoti.com.np` with HTTPS.
 
+- Task 1 (Goal E — Truly anonymous): Removed `sender_ip` and `sender_location` columns (migration `drop_sender_ip_location`), removed IP/location forwarding and display from `functions/api/send.js`, `send-message`, and `site/js/inbox.js`, aligned `site/aaa` and `site/privacy.html` copy, and verified zero committed secrets in git history.
+
 ## In progress
-- Nothing.
+- Waiting for "go" on Task 2 (Goal A: remove remaining Malta references & update hero copy).
 
 ## Next
 T10 Later: multi-user NGL-style version (see ARCHITECTURE.md, Future).

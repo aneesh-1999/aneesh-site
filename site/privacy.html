@@ -29,10 +29,11 @@
   </section>
 
   <section class="sec">
-    <h2>Ask me, Roast &amp; Feedback tabs</h2>
+    <h2>Anonymous tabs</h2>
     <div>
-      <p><strong>Ask me anything</strong>, <strong>Roast me</strong>, and <strong>Project feedback</strong> do not ask for your name or email.</p>
-      <p>To prevent spam and abuse, each submission stores the message text, category, timestamp, sender IP address, and approximate location (city and country from Cloudflare). Only the site owner can view these in the private inbox.</p>
+      <p><strong>Ask me anything</strong>, <strong>Roast me</strong>, and <strong>Project feedback</strong> are truly anonymous.</p>
+      <p>Only the message text, category, and timestamp are saved. No name, email address, IP address, location, user agent, or device fingerprint is stored.</p>
+      <p>To prevent spam, a short-lived salted hash is used in memory to enforce a limit of 5 messages per hour and is automatically deleted after 1 hour.</p>
     </div>
   </section>
 
@@ -48,6 +49,7 @@
     <h2>Bot protection &amp; hosting</h2>
     <div>
       <p>The site is hosted on Cloudflare Pages, and forms are protected by Cloudflare Turnstile to block automated spam. Messages are stored in Supabase (EU region) with Row Level Security enabled so only the site owner can read them.</p>
+      <p>Cloudflare, Supabase, and Turnstile process requests (including IP addresses) on my behalf in their own operational logs, and I do not store or see them.</p>
     </div>
   </section>
 

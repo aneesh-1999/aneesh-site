@@ -4,8 +4,6 @@ create table messages (
   body text not null check (char_length(body) between 1 and 1000),
   name text, email text, subject text,
   reply text,
-  sender_ip text,
-  sender_location text,
   is_read boolean not null default false,
   created_at timestamptz not null default now()
 );

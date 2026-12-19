@@ -4,7 +4,7 @@ import webpush from "npm:web-push@3.6.7";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-sender-ip, x-sender-location",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-rate-ip",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
@@ -90,19 +90,10 @@ Deno.serve(async (req: Request) => {
   }
 
   const clientIp =
-    req.headers.get("x-sender-ip") ||
+    req.headers.get("x-rate-ip") ||
     req.headers.get("cf-connecting-ip") ||
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     "unknown";
-  const rawLocation = req.headers.get("x-sender-location")?.trim() || "";
-  let senderLocation: string | null = null;
-  if (rawLocation) {
-    try {
-      senderLocation = decodeURIComponent(rawLocation);
-    } catch {
-      senderLocation = rawLocation;
-    }
-  }
   const salt = Deno.env.get("RATE_LIMIT_SALT") || serviceRoleKey.slice(0, 16);
   const ipHash = await sha256Hex(`${clientIp}:${salt}`);
 
@@ -150,8 +141,6 @@ Deno.serve(async (req: Request) => {
     name,
     email,
     subject,
-    sender_ip: clientIp === "unknown" ? null : clientIp,
-    sender_location: senderLocation,
   });
 
   if (insertErr) {
