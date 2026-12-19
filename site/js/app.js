@@ -74,11 +74,101 @@
     });
   }
 
-  // Live handle preview
-  if ($("onboardHandle") && $("onboardPreview")) {
+  // Live handle preview + unique availability check
+  var RESERVED_HANDLES = {
+    aaa: 1, admin: 1, api: 1, app: 1, u: 1, login: 1, signup: 1,
+    privacy: 1, terms: 1, support: 1, help: 1, inbox: 1, settings: 1,
+    notes: 1, askanything: 1
+  };
+  var handleCheckTimer = null;
+  var handleCheckSeq = 0;
+  var handleAvailable = false;
+
+  function setHandleFeedback(state, text, suggestion) {
+    var st = $("handleStatus");
+    var sug = $("handleSuggest");
+    if (st) {
+      st.className = "handle-status" + (state ? " " + state : "");
+      st.textContent = text || "";
+    }
+    if (sug) {
+      if (suggestion) {
+        sug.textContent = "Try @" + suggestion;
+        sug.dataset.val = suggestion;
+        sug.hidden = false;
+      } else {
+        sug.hidden = true;
+        sug.dataset.val = "";
+      }
+    }
+    if ($("onboardBtn")) $("onboardBtn").disabled = state !== "ok";
+  }
+
+  function checkHandleAvailability(raw) {
+    var clean = String(raw || "").trim().toLowerCase().replace(/^@/, "").replace(/[^a-z0-9_]+/g, "");
+    if ($("onboardPreview")) {
+      $("onboardPreview").textContent = "anishdallakoti.com.np/Askanything/" + (clean || "yourname");
+    }
+    handleAvailable = false;
+    if (!clean) {
+      setHandleFeedback("", "", "");
+      if ($("onboardBtn")) $("onboardBtn").disabled = false;
+      return Promise.resolve(false);
+    }
+    if (!/^[a-z0-9_]{3,24}$/.test(clean)) {
+      setHandleFeedback("err", "Use 3–24 lowercase letters, numbers, or underscores.", "");
+      return Promise.resolve(false);
+    }
+    if (RESERVED_HANDLES[clean]) {
+      setHandleFeedback("err", "@" + clean + " is reserved. Pick another username.", clean.slice(0, 19) + "_" + Math.floor(10 + Math.random() * 89));
+      return Promise.resolve(false);
+    }
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+      handleAvailable = true;
+      setHandleFeedback("ok", "✓ @" + clean + " looks good.", "");
+      return Promise.resolve(true);
+    }
+    var seq = ++handleCheckSeq;
+    setHandleFeedback("", "Checking @" + clean + "…", "");
+    return fetch(SUPABASE_URL + "/rest/v1/profiles?handle=eq." + encodeURIComponent(clean) + "&select=id&limit=1", {
+      headers: authHeaders()
+    })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        if (seq !== handleCheckSeq) return false;
+        var taken = Array.isArray(rows) && rows.length > 0;
+        if (taken) {
+          handleAvailable = false;
+          var alt = clean.slice(0, 19) + "_" + Math.floor(10 + Math.random() * 89);
+          setHandleFeedback("err", "✕ @" + clean + " is already taken. Choose a different username.", alt);
+          return false;
+        }
+        handleAvailable = true;
+        setHandleFeedback("ok", "✓ @" + clean + " is available!", "");
+        return true;
+      })
+      .catch(function () {
+        if (seq !== handleCheckSeq) return false;
+        handleAvailable = true;
+        if ($("onboardBtn")) $("onboardBtn").disabled = false;
+        return true;
+      });
+  }
+
+  if ($("onboardHandle")) {
     $("onboardHandle").addEventListener("input", function () {
-      var clean = $("onboardHandle").value.trim().toLowerCase().replace(/[^a-z0-9_]+/g, "") || "yourname";
-      $("onboardPreview").textContent = "anishdallakoti.com.np/Askanything/" + clean;
+      clearTimeout(handleCheckTimer);
+      var val = $("onboardHandle").value;
+      handleCheckTimer = setTimeout(function () { checkHandleAvailability(val); }, 260);
+    });
+  }
+
+  if ($("handleSuggest")) {
+    $("handleSuggest").addEventListener("click", function () {
+      var val = $("handleSuggest").dataset.val;
+      if (!val || !$("onboardHandle")) return;
+      $("onboardHandle").value = val;
+      checkHandleAvailability(val);
     });
   }
 
@@ -134,7 +224,7 @@
           if ($("onboardName") && guessName) $("onboardName").value = guessName;
           if ($("onboardHandle") && guessHandle.length >= 3) {
             $("onboardHandle").value = guessHandle;
-            $("onboardPreview").textContent = "anishdallakoti.com.np/Askanything/" + guessHandle;
+            checkHandleAvailability(guessHandle);
           }
           showView("onboard");
           return;
@@ -331,8 +421,61 @@
 
   // Navigation buttons
   $("heroGetLinkBtn").addEventListener("click", function () { showView("auth"); });
+  if ($("heroGetLinkBtn2")) $("heroGetLinkBtn2").addEventListener("click", function () { showView("auth"); });
   $("appNavSignIn").addEventListener("click", function () { showView("auth"); });
   $("authBackBtn").addEventListener("click", function () { showView("landing"); });
+
+  // Interactive landing mode preview
+  var NGL_MODES = {
+    ask: {
+      pill: "💬 Ask me anything",
+      prompt: "“Honestly, your playlists are undefeated. Drop the link already.”",
+      reply: "Working on a fresh one tonight — sending the link soon! 🎧",
+      title: "Ask me anything",
+      sub: "Curious about something? Spill it. Totally anonymous, zero login needed."
+    },
+    roast: {
+      pill: "🔥 Roast me",
+      prompt: "“Your sleep schedule is just a suggestion at this point 💀”",
+      reply: "Guilty as charged. Coffee is doing all the heavy lifting today ☕",
+      title: "Roast me (keep it fun)",
+      sub: "Give me your best honest roast. Don’t hold back — I can take it."
+    },
+    feedback: {
+      pill: "🚀 Feedback",
+      prompt: "“Love the new dark mode, makes reading at night way easier!”",
+      reply: "Thank you! More clean polish coming this week 🚀",
+      title: "Drop some feedback",
+      sub: "What should I build, fix, or improve next? Honest thoughts welcome."
+    },
+    contact: {
+      pill: "💌 Say hi",
+      prompt: "“Hey! Saw your story and wanted to collab on a weekend project.”",
+      reply: "Always down to build cool stuff — just sent you an email back!",
+      title: "Say hi",
+      sub: "A direct message. Add your email if you want a reply."
+    }
+  };
+  if ($("nglModeSwitch")) {
+    $("nglModeSwitch").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-mode]");
+      if (!btn) return;
+      var k = btn.dataset.mode;
+      var cfg = NGL_MODES[k];
+      if (!cfg) return;
+      $("nglModeSwitch").querySelectorAll("[data-mode]").forEach(function (b) {
+        var active = b === btn;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      if ($("nglModeBanner")) $("nglModeBanner").dataset.mode = k;
+      if ($("nglBannerTitle")) $("nglBannerTitle").textContent = cfg.title;
+      if ($("nglBannerSub")) $("nglBannerSub").textContent = cfg.sub;
+      if ($("mockModePill")) $("mockModePill").textContent = cfg.pill;
+      if ($("mockPromptText")) $("mockPromptText").textContent = cfg.prompt;
+      if ($("mockReplyText")) $("mockReplyText").textContent = cfg.reply;
+    });
+  }
 
   $("googleLoginBtn").addEventListener("click", function () {
     if (!SUPABASE_URL) {
@@ -395,33 +538,50 @@
       showAlert($("onboardOut"), "err", "Handle must be 3–24 lowercase letters, numbers, or underscores.");
       return;
     }
+    if (RESERVED_HANDLES[handle]) {
+      showAlert($("onboardOut"), "err", "@" + handle + " is reserved. Pick a different username.");
+      return;
+    }
     if (!name) {
       showAlert($("onboardOut"), "err", "Enter a display name.");
       return;
     }
     $("onboardBtn").disabled = true;
+    showAlert($("onboardOut"), "", "");
     var meta = currentUser.user_metadata || {};
-    fetch(SUPABASE_URL + "/rest/v1/profiles", {
-      method: "POST",
-      headers: Object.assign({ Prefer: "return=representation" }, authHeaders(sess.access_token)),
-      body: JSON.stringify({
-        id: currentUser.id,
-        handle: handle,
-        display_name: name,
-        avatar_url: meta.avatar_url || meta.picture || null
+    checkHandleAvailability(handle).then(function (ok) {
+      if (!ok) {
+        showAlert($("onboardOut"), "err", "That username (@" + handle + ") is already taken. Pick a different one.");
+        return;
+      }
+      return fetch(SUPABASE_URL + "/rest/v1/profiles", {
+        method: "POST",
+        headers: Object.assign({ Prefer: "return=representation" }, authHeaders(sess.access_token)),
+        body: JSON.stringify({
+          id: currentUser.id,
+          handle: handle,
+          display_name: name,
+          avatar_url: meta.avatar_url || meta.picture || null
+        })
       })
-    })
-      .then(function (r) {
-        return r.json().catch(function () { return {}; }).then(function (d) {
-          if (!r.ok) throw new Error(d.message || "Handle may already be taken.");
-          currentProfile = Array.isArray(d) ? d[0] : d;
-          enterInbox(sess);
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (d) {
+            if (!r.ok) {
+              var msg = (d && (d.message || d.error_description || d.details)) || "";
+              if (r.status === 409 || /duplicate|unique|23505/i.test(msg)) {
+                throw new Error("That username (@" + handle + ") is already taken. Pick a different one.");
+              }
+              throw new Error(msg || "Could not create profile.");
+            }
+            currentProfile = Array.isArray(d) ? d[0] : d;
+            enterInbox(sess);
+          });
         });
-      })
+    })
       .catch(function (err) {
         showAlert($("onboardOut"), "err", err && err.message ? err.message : "Could not create profile.");
       })
-      .then(function () { $("onboardBtn").disabled = false; });
+      .then(function () { $("onboardBtn").disabled = !handleAvailable; });
   });
 
   $("appCopyBtn").addEventListener("click", function () {

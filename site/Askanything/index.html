@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="../css/askapp.css?v=53">
+<link rel="stylesheet" href="../css/askapp.css?v=54">
 </head>
 <body class="ask-app">
 <div class="wrap">
@@ -43,58 +43,128 @@
   <main>
     <!-- Landing Page -->
     <div id="appLandingView">
-      <section class="hero-grid">
-        <div>
-          <span class="eyebrow">YOUR SPACE. YOUR RULES.</span>
-          <h1>Curious what people really think about you? <span class="hero-highlight">Let them tell you anonymously.</span></h1>
-          <p class="hero-desc">Create your personal link, share it with friends and discover the messages they have been waiting to send.</p>
-          <div class="hero-ctas">
-            <button type="button" id="heroGetLinkBtn" class="btn primary">Get Your Link</button>
-            <a class="btn" href="#howItWorks">See How It Works</a>
+      <section class="ngl-hero" aria-label="Ask Anythings overview">
+        <div class="ngl-floaters" aria-hidden="true">
+          <span class="fl fl-1">💬</span>
+          <span class="fl fl-2">🔥</span>
+          <span class="fl fl-3">👀</span>
+          <span class="fl fl-4">💌</span>
+          <span class="fl fl-5">✨</span>
+        </div>
+        <div class="ngl-hero-grid">
+          <div class="ngl-hero-copy">
+            <span class="ngl-badge">✨ YOUR SPACE. YOUR RULES.</span>
+            <h1>real friends.<br>anonymous Q&amp;A.</h1>
+            <p class="ngl-hero-desc">Curious what people really think about you? Claim your unique link, drop it on your story, and get honest anonymous messages in seconds.</p>
+            <div class="ngl-hero-ctas">
+              <button type="button" id="heroGetLinkBtn" class="btn ngl-cta-white">Get Your Link →</button>
+              <a class="btn ngl-cta-glass" href="#howItWorks">See How It Works</a>
+            </div>
+            <div class="ngl-trust-row">
+              <span>🔒 100% anonymous senders</span>
+              <span>⚡ Free forever</span>
+              <span>📱 Install as app</span>
+            </div>
+          </div>
+
+          <div class="ngl-stage" aria-label="Example anonymous conversation">
+            <div class="ngl-card-stack">
+              <div class="ngl-q-card">
+                <div class="ngl-q-top">
+                  <span class="ngl-q-pill" id="mockModePill">💬 Ask me anything</span>
+                  <span class="ngl-q-anon">Anonymous</span>
+                </div>
+                <p class="ngl-q-text" id="mockPromptText">“Honestly, your playlists are undefeated. Drop the link already.”</p>
+              </div>
+              <div class="ngl-reply-card">
+                <div class="ngl-reply-head">
+                  <span class="ngl-dot-live" aria-hidden="true"></span>
+                  <span>Your Story Reply</span>
+                </div>
+                <p id="mockReplyText">Working on a fresh one tonight — sending the link soon! 🎧</p>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="mockup" aria-label="Example anonymous conversation">
-          <div class="mock-msg">
-            <small>Anonymous · Ask Anythings</small>
-            <p>“Honestly, your playlists are undefeated. Drop the link already.”</p>
-          </div>
-          <div class="mock-reply">
-            <small>Your story reply</small>
-            <p>Working on a fresh one tonight — sending the link soon!</p>
+      </section>
+
+      <section class="ngl-modes-sec" aria-label="Message modes">
+        <div class="sec-head-center">
+          <span class="eyebrow">4 VIBES IN ONE LINK</span>
+          <h2>One link. Every kind of honest.</h2>
+          <p class="sec-sub">Pick a vibe to preview what friends see when they open your page.</p>
+        </div>
+        <div class="ngl-mode-pills" id="nglModeSwitch" role="tablist" aria-label="Preview message modes">
+          <button type="button" class="mode-pill is-active" data-mode="ask" role="tab" aria-selected="true">💬 Ask me</button>
+          <button type="button" class="mode-pill" data-mode="roast" role="tab" aria-selected="false">🔥 Roast me</button>
+          <button type="button" class="mode-pill" data-mode="feedback" role="tab" aria-selected="false">🚀 Feedback</button>
+          <button type="button" class="mode-pill" data-mode="contact" role="tab" aria-selected="false">💌 Say hi</button>
+        </div>
+        <div class="ngl-preview-banner" id="nglModeBanner" data-mode="ask">
+          <div class="ngl-preview-inner">
+            <span class="ngl-preview-url">anishdallakoti.com.np/Askanything/<strong>you</strong></span>
+            <h3 id="nglBannerTitle">Ask me anything</h3>
+            <p id="nglBannerSub">Curious about something? Spill it. Totally anonymous, zero login needed.</p>
           </div>
         </div>
       </section>
 
       <section class="sec-block" id="howItWorks">
-        <h2>Simple by design.</h2>
-        <p class="sec-sub">No clutter, no follower counts, no noise. Just honest messages and clean story replies.</p>
+        <div class="sec-head-center">
+          <span class="eyebrow">HOW IT WORKS</span>
+          <h2>From link to Story in 30 seconds.</h2>
+          <p class="sec-sub">No clutter, no follower counts, no noise. Just real messages and shareable Story replies.</p>
+        </div>
         <div class="features-3">
-          <article class="feat-card">
+          <article class="feat-card feat-pink">
             <div class="feat-num">1</div>
-            <h3>Share your personal link.</h3>
-            <p>Claim your `@handle` in seconds and drop your link on Instagram Stories, Snapchat, or your bio.</p>
+            <h3>Claim your unique @username</h3>
+            <p>Sign in with Google or email and lock in a one-of-a-kind handle like <strong>@yourname</strong>.</p>
           </article>
-          <article class="feat-card">
+          <article class="feat-card feat-violet">
             <div class="feat-num">2</div>
-            <h3>Receive anonymous messages.</h3>
-            <p>Friends send questions, confessions, or feedback without signing in. Zero pressure.</p>
+            <h3>Share your personal link</h3>
+            <p>Drop your link on Instagram Stories, Snapchat, or your bio. Friends send messages with zero sign-up.</p>
           </article>
-          <article class="feat-card">
+          <article class="feat-card feat-orange">
             <div class="feat-num">3</div>
-            <h3>Reply and share your favourite messages.</h3>
-            <p>Turn any message and your reply into a crisp story card and share it directly.</p>
+            <h3>Reply as a Story card</h3>
+            <p>Turn any message + your answer into a bold 1080×1920 gradient card and share it straight to your Story.</p>
           </article>
         </div>
       </section>
 
       <section class="sec-block">
-        <div class="privacy-card">
+        <div class="story-showcase">
+          <div class="story-copy">
+            <span class="eyebrow">STORY STUDIO</span>
+            <h2>Built to look good on your Story.</h2>
+            <p class="sec-sub">12+ vibrant themes — Sunset, Neon Night, Bubblegum, Retro Grid, Polaroid — rendered crisp at 1080×1920 for Instagram &amp; Snapchat.</p>
+          </div>
+          <div class="story-swatches" aria-hidden="true">
+            <span class="swatch sw-1">Sunset</span>
+            <span class="swatch sw-2">Bubblegum</span>
+            <span class="swatch sw-3">Neon Night</span>
+            <span class="swatch sw-4">Ocean</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec-block">
+        <div class="privacy-card ngl-privacy">
           <div>
-            <h2 style="margin-bottom:.35rem">Built for privacy.</h2>
+            <span class="eyebrow">PRIVACY FIRST</span>
+            <h2 style="margin-bottom:.35rem">Anonymous means anonymous.</h2>
             <p class="sec-sub" style="margin:0">Senders never log in and we never store sender names, IPs, or device fingerprints with anonymous messages.</p>
           </div>
           <a class="btn" href="../privacy.html">Read privacy notice</a>
         </div>
+      </section>
+
+      <section class="ngl-bottom-cta">
+        <h2>Ready to hear what they really think?</h2>
+        <p>Takes 10 seconds to claim your unique username.</p>
+        <button type="button" id="heroGetLinkBtn2" class="btn ngl-cta-white">Create Your Link Free →</button>
       </section>
     </div>
 
@@ -131,8 +201,10 @@
       <div class="share-link-box" id="onboardPreview">anishdallakoti.com.np/Askanything/<strong>yourname</strong></div>
       <form id="onboardForm" novalidate>
         <div class="field">
-          <label for="onboardHandle">Username (a-z, 0-9, _)</label>
-          <input id="onboardHandle" maxlength="24" placeholder="yourname" required>
+          <label for="onboardHandle">Unique username (a-z, 0-9, _)</label>
+          <input id="onboardHandle" maxlength="24" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname" required>
+          <div id="handleStatus" class="handle-status" role="status" aria-live="polite"></div>
+          <button type="button" id="handleSuggest" class="handle-suggest" hidden></button>
         </div>
         <div class="field">
           <label for="onboardName">Display name</label>
@@ -255,8 +327,8 @@
   </div>
 </div>
 
-<script data-cfasync="false" src="../js/config.js?v=53" defer></script>
-<script data-cfasync="false" src="../js/studio.js?v=53" defer></script>
-<script data-cfasync="false" src="../js/app.js?v=53" defer></script>
+<script data-cfasync="false" src="../js/config.js?v=54" defer></script>
+<script data-cfasync="false" src="../js/studio.js?v=54" defer></script>
+<script data-cfasync="false" src="../js/app.js?v=54" defer></script>
 </body>
 </html>
