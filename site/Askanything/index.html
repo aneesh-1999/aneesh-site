@@ -2,14 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Ask Anything – Creator App</title>
-<meta name="description" content="Create your own anonymous Ask Anything link with Google and share it with friends.">
-<meta name="robots" content="noindex">
+<title>Ask Anythings – Anonymous messages, simplified</title>
+<meta name="description" content="Create your personal link, share it with friends and discover the anonymous messages they have been waiting to send.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0c0a12">
+<meta name="theme-color" content="#7c3aed">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Ask Anything">
+<meta name="apple-mobile-web-app-title" content="Ask Anythings">
 <script data-cfasync="false">try{var sv=localStorage.getItem("theme");if(sv)document.documentElement.setAttribute("data-theme",sv);}catch(e){}</script>
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -18,95 +17,176 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="../css/styles.css?v=51">
-<link rel="stylesheet" href="../css/admin.css?v=51">
+<link rel="stylesheet" href="../css/askapp.css?v=53">
 </head>
-<body class="admin-app">
+<body class="ask-app">
 <div class="wrap">
-<header class="app-header">
-  <a class="app-brand" href="../index.html">
-    <span class="app-brand-text">
-      <strong>Ask Anything</strong>
-      <span>anishdallakoti.com.np</span>
-    </span>
-  </a>
-  <div class="app-top-actions">
-    <button type="button" id="appInstallBtn" class="icon-btn" hidden>Install app</button>
-    <button type="button" id="appLogoutBtn" class="icon-btn" hidden>Sign out</button>
-  </div>
-</header>
-
-<main class="inbox-main">
-  <section id="appLoginView" class="inbox-login">
-    <div class="card" style="text-align:center">
-      <h1 style="font-size:clamp(2rem,7vw,3rem);margin:0 0 .5rem">Get your own<br>anonymous link.</h1>
-      <p class="lead" style="margin:0 auto 1.5rem">Sign in with Google to get your shareable link, read anonymous messages, and reply as stories.</p>
-      <button type="button" id="googleLoginBtn" class="send">Continue with Google</button>
-      <div id="appLoginOut" role="status" aria-live="polite"></div>
-    </div>
-  </section>
-
-  <section id="appOnboardView" class="inbox-login" hidden>
-    <div class="card">
-      <div class="card-head">
-        <div>
-          <b>Pick your handle</b>
-          <span>This becomes your link: anishdallakoti.com.np/u/yourname</span>
-        </div>
+  <header class="app-nav">
+    <a class="brand" href="/Askanything/">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </span>
+      <span>Ask Anythings</span>
+    </a>
+    <div class="nav-actions">
+      <div id="appUserChip" class="user-chip" hidden>
+        <img id="appUserAvatar" src="../icons/icon-192.png" alt="" width="28" height="28">
+        <span id="appUserHandle">@user</span>
       </div>
+      <button type="button" id="appThemeBtn" class="btn sm icon-only" aria-label="Switch theme">◐</button>
+      <button type="button" id="appInstallBtn" class="btn sm" hidden>Install</button>
+      <button type="button" id="appNavSignIn" class="btn sm primary">Sign in</button>
+      <button type="button" id="appLogoutBtn" class="btn sm" hidden>Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Landing Page -->
+    <div id="appLandingView">
+      <section class="hero-grid">
+        <div>
+          <span class="eyebrow">YOUR SPACE. YOUR RULES.</span>
+          <h1>Curious what people really think about you? <span class="hero-highlight">Let them tell you anonymously.</span></h1>
+          <p class="hero-desc">Create your personal link, share it with friends and discover the messages they have been waiting to send.</p>
+          <div class="hero-ctas">
+            <button type="button" id="heroGetLinkBtn" class="btn primary">Get Your Link</button>
+            <a class="btn" href="#howItWorks">See How It Works</a>
+          </div>
+        </div>
+        <div class="mockup" aria-label="Example anonymous conversation">
+          <div class="mock-msg">
+            <small>Anonymous · Ask Anythings</small>
+            <p>“Honestly, your playlists are undefeated. Drop the link already.”</p>
+          </div>
+          <div class="mock-reply">
+            <small>Your story reply</small>
+            <p>Working on a fresh one tonight — sending the link soon!</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec-block" id="howItWorks">
+        <h2>Simple by design.</h2>
+        <p class="sec-sub">No clutter, no follower counts, no noise. Just honest messages and clean story replies.</p>
+        <div class="features-3">
+          <article class="feat-card">
+            <div class="feat-num">1</div>
+            <h3>Share your personal link.</h3>
+            <p>Claim your `@handle` in seconds and drop your link on Instagram Stories, Snapchat, or your bio.</p>
+          </article>
+          <article class="feat-card">
+            <div class="feat-num">2</div>
+            <h3>Receive anonymous messages.</h3>
+            <p>Friends send questions, confessions, or feedback without signing in. Zero pressure.</p>
+          </article>
+          <article class="feat-card">
+            <div class="feat-num">3</div>
+            <h3>Reply and share your favourite messages.</h3>
+            <p>Turn any message and your reply into a crisp story card and share it directly.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="sec-block">
+        <div class="privacy-card">
+          <div>
+            <h2 style="margin-bottom:.35rem">Built for privacy.</h2>
+            <p class="sec-sub" style="margin:0">Senders never log in and we never store sender names, IPs, or device fingerprints with anonymous messages.</p>
+          </div>
+          <a class="btn" href="../privacy.html">Read privacy notice</a>
+        </div>
+      </section>
+    </div>
+
+    <!-- Auth View -->
+    <section id="appAuthView" class="auth-box" hidden>
+      <h2>Sign in to Ask Anythings</h2>
+      <p class="auth-sub">Use Google or your email to access your personal link and inbox.</p>
+      <button type="button" id="googleLoginBtn" class="btn primary" style="width:100%">Continue with Google</button>
+
+      <div class="auth-sep">or with email</div>
+
+      <form id="emailAuthForm" novalidate>
+        <div class="field">
+          <label for="authEmail">Email</label>
+          <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+        <div class="field">
+          <label for="authPassword">Password</label>
+          <input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="••••••••" required>
+        </div>
+        <div style="display:flex;gap:.5rem">
+          <button type="submit" id="emailSignInBtn" class="btn primary" style="flex:1">Sign in</button>
+          <button type="button" id="emailSignUpBtn" class="btn" style="flex:1">Create account</button>
+        </div>
+      </form>
+      <div id="appLoginOut" role="status" aria-live="polite"></div>
+      <p style="text-align:center;margin:1rem 0 0"><button type="button" id="authBackBtn" class="btn ghost sm">← Back to overview</button></p>
+    </section>
+
+    <!-- Handle Onboarding -->
+    <section id="appOnboardView" class="auth-box" hidden>
+      <h2>Claim your link</h2>
+      <p class="auth-sub">Pick a handle so friends can send you anonymous messages.</p>
+      <div class="share-link-box" id="onboardPreview">anishdallakoti.com.np/Askanything/<strong>yourname</strong></div>
       <form id="onboardForm" novalidate>
         <div class="field">
-          <label for="onboardHandle">Handle (lowercase letters, numbers, _)</label>
-          <input id="onboardHandle" maxlength="24" placeholder="anish_d" required>
+          <label for="onboardHandle">Username (a-z, 0-9, _)</label>
+          <input id="onboardHandle" maxlength="24" placeholder="yourname" required>
         </div>
         <div class="field">
           <label for="onboardName">Display name</label>
           <input id="onboardName" maxlength="60" placeholder="Your name" required>
         </div>
-        <button type="submit" id="onboardBtn" class="send">Create my link</button>
+        <button type="submit" id="onboardBtn" class="btn primary" style="width:100%">Create my link</button>
         <div id="onboardOut" role="status" aria-live="polite"></div>
       </form>
-    </div>
-  </section>
+    </section>
 
-  <section id="appInboxView" hidden>
-    <div class="card" style="margin-bottom:1rem;background:linear-gradient(135deg,rgba(225,29,116,.16),rgba(124,58,237,.16)),var(--surface)">
-      <div class="card-head" style="border-bottom:0;margin-bottom:.5rem;padding-bottom:0">
-        <div>
-          <b id="appHandleTitle">@handle</b>
-          <span id="appShareUrl" style="word-break:break-all">https://anishdallakoti.com.np/u/handle</span>
+    <!-- Creator Dashboard -->
+    <section id="appInboxView" class="dash-wrap" hidden>
+      <div class="dash-welcome">
+        <h1>Your inbox, your little mystery.</h1>
+        <p>Signed in as <strong id="appHandleTitle">@handle</strong></p>
+      </div>
+
+      <div class="dash-share">
+        <div style="font-size:.86rem;color:var(--soft);font-weight:500">Your personal share link</div>
+        <div class="share-link-box" id="appShareUrl">https://anishdallakoti.com.np/Askanything/handle</div>
+        <div style="display:flex;flex-wrap:wrap;gap:.5rem">
+          <button type="button" id="appCopyBtn" class="btn primary sm">Copy link</button>
+          <button type="button" id="appShareBtn" class="btn sm">Share</button>
+          <a id="appOpenPublic" class="btn sm" href="#" target="_blank" rel="noopener">Open page ↗</a>
+          <button type="button" id="appRefreshBtn" class="btn sm">Refresh</button>
         </div>
+        <label class="switch-row">
+          <span>Pause receiving messages</span>
+          <input type="checkbox" id="appPauseToggle">
+        </label>
       </div>
-      <div class="bulk-actions">
-        <button type="button" id="appCopyBtn" class="btn-sm primary">Copy link</button>
-        <button type="button" id="appShareBtn" class="btn-sm">Share</button>
-        <a id="appOpenPublic" class="btn-sm" href="#" target="_blank" rel="noopener">Open page ↗</a>
-        <button type="button" id="appRefreshBtn" class="btn-sm">Refresh</button>
+
+      <div class="stats-2">
+        <div class="stat-card"><strong id="appStatTotal">0</strong><span>Total messages</span></div>
+        <div class="stat-card"><strong id="appStatUnread">0</strong><span>Unread messages</span></div>
       </div>
-      <div style="margin-top:.75rem">
-        <label class="switch-row"><span>Pause receiving messages</span><input type="checkbox" id="appPauseToggle"></label>
-      </div>
-      <div id="appOut" role="status" aria-live="polite"></div>
-    </div>
 
-    <div class="stats-row">
-      <div class="stat-tile"><strong id="appStatUnread">0</strong><span>Unread</span></div>
-      <div class="stat-tile"><strong id="appStatTotal">0</strong><span>Total</span></div>
-      <div class="stat-tile"><strong id="appStatReplied">0</strong><span>Replied</span></div>
-    </div>
+      <div id="appMsgList" class="inbox-list"></div>
+    </section>
+  </main>
 
-    <div id="appMsgList" class="inbox-list"></div>
-  </section>
-</main>
-
-<footer>© 2026 Ask Anything · <a href="../privacy.html">Privacy</a></footer>
+  <footer class="app-foot">
+    <span>© 2026 Ask Anythings · anishdallakoti.com.np</span>
+    <span><a href="../index.html">Aneesh’s site</a> · <a href="../privacy.html">Privacy</a></span>
+  </footer>
 </div>
+
+<div id="appToast" class="toast" role="status" aria-live="polite" hidden></div>
 
 <div id="studioModal" class="studio-modal" role="dialog" aria-modal="true" aria-labelledby="studioTitle" hidden>
   <div class="studio-dialog">
     <div class="studio-top">
-      <h3 id="studioTitle">Reply photo studio</h3>
-      <button type="button" id="studioClose" class="btn-sm">Close</button>
+      <h3 id="studioTitle" style="font:700 1.3rem var(--display);margin:0">Reply as Story</h3>
+      <button type="button" id="studioClose" class="btn sm">Close</button>
     </div>
     <div class="studio-body">
       <div class="studio-preview">
@@ -114,7 +194,7 @@
       </div>
       <div class="studio-controls">
         <div class="field">
-          <label>Style</label>
+          <label>Theme</label>
           <div id="studioStyles" class="style-grid"></div>
         </div>
         <div class="studio-row">
@@ -160,23 +240,23 @@
               <option value="dark">Dark text</option>
             </select>
           </div>
-          <div class="field studio-check">
-            <label><input type="checkbox" id="studioShowReply" checked> Show reply</label>
+          <div class="field" style="display:flex;align-items:flex-end">
+            <label class="switch-row" style="width:100%;margin:0;border:0;padding:0"><span>Show reply</span><input type="checkbox" id="studioShowReply" checked></label>
           </div>
         </div>
         <div class="studio-actions">
-          <button type="button" id="studioDownload" class="btn-sm primary">Download PNG</button>
-          <button type="button" id="studioShare" class="btn-sm">Share</button>
-          <button type="button" id="studioCopy" class="btn-sm">Copy image</button>
+          <button type="button" id="studioDownload" class="btn primary sm">Download PNG</button>
+          <button type="button" id="studioShare" class="btn sm">Share</button>
+          <button type="button" id="studioCopy" class="btn sm">Copy image</button>
         </div>
-        <p id="studioStatus" class="studio-status" role="status" aria-live="polite"></p>
+        <p id="studioStatus" class="msg-alert" hidden role="status" aria-live="polite"></p>
       </div>
     </div>
   </div>
 </div>
 
-<script data-cfasync="false" src="../js/config.js?v=51" defer></script>
-<script data-cfasync="false" src="../js/studio.js?v=51" defer></script>
-<script data-cfasync="false" src="../js/app.js?v=51" defer></script>
+<script data-cfasync="false" src="../js/config.js?v=53" defer></script>
+<script data-cfasync="false" src="../js/studio.js?v=53" defer></script>
+<script data-cfasync="false" src="../js/app.js?v=53" defer></script>
 </body>
 </html>

@@ -8,3 +8,4 @@
 /app /Askanything/ 301
 /app/ /Askanything/ 301
 /u/* /u/index.html 200
+/Askanything/* /u/index.html 200

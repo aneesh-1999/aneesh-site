@@ -7,7 +7,24 @@
   var currentProfile = null;
   var currentUser = null;
   var messages = [];
+  var toastTimer = null;
+  var initQuery = new URLSearchParams(location.search);
+  var queryHandle = (initQuery.get("u") || initQuery.get("handle") || "").trim().toLowerCase().replace(/^@/, "");
+  if (queryHandle) {
+    location.replace("/u/?handle=" + encodeURIComponent(queryHandle));
+    return;
+  }
+
   var deferredInstall = null;
+
+  function toast(text) {
+    var el = $("appToast");
+    if (!el) return;
+    el.textContent = text;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.hidden = true; }, 2600);
+  }
 
   function getSession() {
     try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch (e) { return null; }
@@ -25,20 +42,44 @@
       Authorization: "Bearer " + (token || SUPABASE_ANON_KEY)
     };
   }
-  function showStatus(el, kind, text) {
+  function showAlert(el, kind, text) {
     if (!el) return;
     el.replaceChildren();
     if (!text) return;
     var box = document.createElement("div");
-    box.className = "msg " + kind;
+    box.className = "msg-alert" + (kind === "err" ? " err" : "");
     box.textContent = text;
     el.appendChild(box);
   }
+
   function showView(which) {
-    $("appLoginView").hidden = which !== "login";
+    $("appLandingView").hidden = which !== "landing";
+    $("appAuthView").hidden = which !== "auth";
     $("appOnboardView").hidden = which !== "onboard";
     $("appInboxView").hidden = which !== "inbox";
-    $("appLogoutBtn").hidden = which === "login";
+    $("appNavSignIn").hidden = which !== "landing";
+    $("appLogoutBtn").hidden = which !== "inbox" && which !== "onboard";
+    $("appUserChip").hidden = which !== "inbox";
+  }
+
+  // Theme toggle
+  if ($("appThemeBtn")) {
+    $("appThemeBtn").addEventListener("click", function () {
+      var root = document.documentElement;
+      var cur = root.getAttribute("data-theme") ||
+        (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      var next = cur === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("theme", next); } catch (e) {}
+    });
+  }
+
+  // Live handle preview
+  if ($("onboardHandle") && $("onboardPreview")) {
+    $("onboardHandle").addEventListener("input", function () {
+      var clean = $("onboardHandle").value.trim().toLowerCase().replace(/[^a-z0-9_]+/g, "") || "yourname";
+      $("onboardPreview").textContent = "anishdallakoti.com.np/Askanything/" + clean;
+    });
   }
 
   function parseHashSession() {
@@ -91,29 +132,51 @@
           var guessName = meta.full_name || meta.name || (currentUser.email || "").split("@")[0] || "";
           var guessHandle = guessName.toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 24);
           if ($("onboardName") && guessName) $("onboardName").value = guessName;
-          if ($("onboardHandle") && guessHandle.length >= 3) $("onboardHandle").value = guessHandle;
+          if ($("onboardHandle") && guessHandle.length >= 3) {
+            $("onboardHandle").value = guessHandle;
+            $("onboardPreview").textContent = "anishdallakoti.com.np/Askanything/" + guessHandle;
+          }
           showView("onboard");
           return;
         }
         currentProfile = prof;
         enterInbox(sess);
       })
-      .catch(function () { showView("login"); });
+      .catch(function () { showView("landing"); });
   }
 
   function enterInbox(sess) {
     showView("inbox");
-    var shareUrl = location.origin + "/u/" + currentProfile.handle;
+    var shareUrl = location.origin + "/Askanything/" + currentProfile.handle;
     $("appHandleTitle").textContent = "@" + currentProfile.handle;
+    $("appUserHandle").textContent = "@" + currentProfile.handle;
+    if (currentProfile.avatar_url && /^https?:\/\//i.test(currentProfile.avatar_url)) {
+      $("appUserAvatar").src = currentProfile.avatar_url;
+    }
     $("appShareUrl").textContent = shareUrl;
-    $("appOpenPublic").href = "/u/" + encodeURIComponent(currentProfile.handle);
+    var isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+    $("appOpenPublic").href = isLocal
+      ? "/u/?handle=" + encodeURIComponent(currentProfile.handle)
+      : "/Askanything/" + encodeURIComponent(currentProfile.handle);
     $("appPauseToggle").checked = !!currentProfile.is_paused;
     loadMessages(sess);
+  }
+
+  function showSkeletons() {
+    var list = $("appMsgList");
+    if (!list) return;
+    list.replaceChildren();
+    for (var i = 0; i < 3; i++) {
+      var sk = document.createElement("div");
+      sk.className = "skeleton";
+      list.appendChild(sk);
+    }
   }
 
   function loadMessages(sess) {
     var s = sess || getSession();
     if (!s || !currentProfile) return;
+    showSkeletons();
     fetch(SUPABASE_URL + "/rest/v1/messages?recipient_id=eq." + encodeURIComponent(currentProfile.id) + "&select=*&order=created_at.desc", {
       headers: authHeaders(s.access_token)
     })
@@ -122,22 +185,31 @@
         messages = Array.isArray(rows) ? rows : [];
         renderMessages();
       })
-      .catch(function () {});
+      .catch(function () { renderMessages(); });
   }
 
   function renderMessages() {
     var list = $("appMsgList");
     list.replaceChildren();
     var unread = messages.filter(function (m) { return !m.is_read; }).length;
-    var replied = messages.filter(function (m) { return Boolean(m.reply && m.reply.trim()); }).length;
-    $("appStatUnread").textContent = String(unread);
     $("appStatTotal").textContent = String(messages.length);
-    $("appStatReplied").textContent = String(replied);
+    $("appStatUnread").textContent = String(unread);
 
     if (!messages.length) {
-      var empty = document.createElement("p");
-      empty.className = "note";
-      empty.textContent = "No messages yet. Share your link to start receiving anonymous questions!";
+      var empty = document.createElement("div");
+      empty.className = "empty-card";
+      var h3 = document.createElement("h3");
+      h3.textContent = "Your inbox is waiting";
+      var p = document.createElement("p");
+      p.textContent = "Copy your personal link above and share it on Instagram or Snapchat to get your first anonymous message.";
+      var copyCta = document.createElement("button");
+      copyCta.type = "button";
+      copyCta.className = "btn primary sm";
+      copyCta.textContent = "Copy your link";
+      copyCta.onclick = function () { $("appCopyBtn").click(); };
+      empty.appendChild(h3);
+      empty.appendChild(p);
+      empty.appendChild(copyCta);
       list.appendChild(empty);
       return;
     }
@@ -148,10 +220,15 @@
 
       var head = document.createElement("div");
       head.className = "msg-head";
-      var tag = document.createElement("span");
-      tag.className = "tag";
-      tag.textContent = m.category;
-      head.appendChild(tag);
+      var badge = document.createElement("span");
+      badge.className = "anon-badge";
+      if (!m.is_read) {
+        var dot = document.createElement("span");
+        dot.className = "unread-dot";
+        badge.appendChild(dot);
+      }
+      badge.appendChild(document.createTextNode("Anonymous · " + m.category));
+      head.appendChild(badge);
       var time = document.createElement("time");
       try { time.textContent = new Date(m.created_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }); } catch (e) {}
       head.appendChild(time);
@@ -162,23 +239,19 @@
       body.textContent = m.body;
       card.appendChild(body);
 
-      var replyBox = document.createElement("div");
-      replyBox.className = "msg-reply-box";
       var replyInput = document.createElement("textarea");
-      replyInput.className = "reply-input";
       replyInput.rows = 2;
       replyInput.placeholder = "Write a reply…";
       replyInput.value = m.reply || "";
-      replyBox.appendChild(replyInput);
-      card.appendChild(replyBox);
+      card.appendChild(replyInput);
 
       var actions = document.createElement("div");
       actions.className = "msg-actions";
 
       var saveBtn = document.createElement("button");
       saveBtn.type = "button";
-      saveBtn.className = "btn-sm primary";
-      saveBtn.textContent = "Save reply";
+      saveBtn.className = "btn sm";
+      saveBtn.textContent = m.reply ? "Update reply" : "Save reply";
       saveBtn.onclick = function () {
         var s = getSession();
         if (!s) return;
@@ -187,23 +260,49 @@
           headers: Object.assign({ Prefer: "return=minimal" }, authHeaders(s.access_token)),
           body: JSON.stringify({ reply: replyInput.value.trim() || null, is_read: true })
         }).then(function (r) {
-          if (r.ok) { m.reply = replyInput.value.trim(); m.is_read = true; renderMessages(); }
+          if (r.ok) {
+            m.reply = replyInput.value.trim();
+            m.is_read = true;
+            renderMessages();
+            toast("Reply saved");
+          }
         });
       };
 
       var photoBtn = document.createElement("button");
       photoBtn.type = "button";
-      photoBtn.className = "btn-sm";
-      photoBtn.textContent = "Reply as photo";
+      photoBtn.className = "btn primary sm";
+      photoBtn.textContent = "Reply as Story";
       photoBtn.onclick = function () {
         if (window.ReplyPhotoStudio && currentProfile) {
-          window.ReplyPhotoStudio.open(m, replyInput.value, "@" + currentProfile.handle + " · anishdallakoti.com.np/u/" + currentProfile.handle);
+          window.ReplyPhotoStudio.open(
+            m,
+            replyInput.value,
+            "@" + currentProfile.handle + " · anishdallakoti.com.np/Askanything/" + currentProfile.handle
+          );
         }
+      };
+
+      var readBtn = document.createElement("button");
+      readBtn.type = "button";
+      readBtn.className = "btn sm";
+      readBtn.textContent = m.is_read ? "Mark unread" : "Mark read";
+      readBtn.onclick = function () {
+        var s = getSession();
+        if (!s) return;
+        var nextRead = !m.is_read;
+        fetch(SUPABASE_URL + "/rest/v1/messages?id=eq." + encodeURIComponent(m.id), {
+          method: "PATCH",
+          headers: Object.assign({ Prefer: "return=minimal" }, authHeaders(s.access_token)),
+          body: JSON.stringify({ is_read: nextRead })
+        }).then(function (r) {
+          if (r.ok) { m.is_read = nextRead; renderMessages(); }
+        });
       };
 
       var delBtn = document.createElement("button");
       delBtn.type = "button";
-      delBtn.className = "btn-sm danger";
+      delBtn.className = "btn danger sm";
       delBtn.textContent = "Delete";
       delBtn.onclick = function () {
         if (!window.confirm("Delete this message?")) return;
@@ -213,26 +312,78 @@
           method: "DELETE",
           headers: authHeaders(s.access_token)
         }).then(function (r) {
-          if (r.ok) { messages = messages.filter(function (x) { return x.id !== m.id; }); renderMessages(); }
+          if (r.ok) {
+            messages = messages.filter(function (x) { return x.id !== m.id; });
+            renderMessages();
+            toast("Message deleted");
+          }
         });
       };
 
-      actions.appendChild(saveBtn);
       actions.appendChild(photoBtn);
+      actions.appendChild(saveBtn);
+      actions.appendChild(readBtn);
       actions.appendChild(delBtn);
       card.appendChild(actions);
       list.appendChild(card);
     });
   }
 
+  // Navigation buttons
+  $("heroGetLinkBtn").addEventListener("click", function () { showView("auth"); });
+  $("appNavSignIn").addEventListener("click", function () { showView("auth"); });
+  $("authBackBtn").addEventListener("click", function () { showView("landing"); });
+
   $("googleLoginBtn").addEventListener("click", function () {
     if (!SUPABASE_URL) {
-      showStatus($("appLoginOut"), "err", "Supabase config missing.");
+      showAlert($("appLoginOut"), "err", "Supabase config missing.");
       return;
     }
     var redirectTo = location.origin + "/Askanything/";
     location.href = SUPABASE_URL + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(redirectTo);
   });
+
+  function emailAuth(isSignUp) {
+    var email = $("authEmail").value.trim();
+    var password = $("authPassword").value;
+    if (!email || password.length < 6) {
+      showAlert($("appLoginOut"), "err", "Enter a valid email and a password (6+ characters).");
+      return;
+    }
+    showAlert($("appLoginOut"), "", "");
+    var endpoint = isSignUp
+      ? SUPABASE_URL + "/auth/v1/signup"
+      : SUPABASE_URL + "/auth/v1/token?grant_type=password";
+    fetch(endpoint, {
+      method: "POST",
+      headers: authHeaders(),
+      body: JSON.stringify({ email: email, password: password })
+    })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (!r.ok) throw new Error(d.error_description || d.msg || "Authentication failed.");
+          return d;
+        });
+      })
+      .then(function (d) {
+        if (d.access_token) {
+          saveSession(d);
+          return ensureSession().then(function (sess) {
+            if (sess && currentUser) loadProfileAndEnter(sess);
+          });
+        }
+        showAlert($("appLoginOut"), "ok", "Check your email to confirm your account, then sign in.");
+      })
+      .catch(function (err) {
+        showAlert($("appLoginOut"), "err", err && err.message ? err.message : "Could not sign in.");
+      });
+  }
+
+  $("emailAuthForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    emailAuth(false);
+  });
+  $("emailSignUpBtn").addEventListener("click", function () { emailAuth(true); });
 
   $("onboardForm").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -241,11 +392,11 @@
     var handle = $("onboardHandle").value.trim().toLowerCase().replace(/^@/, "");
     var name = $("onboardName").value.trim();
     if (!/^[a-z0-9_]{3,24}$/.test(handle)) {
-      showStatus($("onboardOut"), "err", "Handle must be 3–24 lowercase letters, numbers, or underscores.");
+      showAlert($("onboardOut"), "err", "Handle must be 3–24 lowercase letters, numbers, or underscores.");
       return;
     }
     if (!name) {
-      showStatus($("onboardOut"), "err", "Enter a display name.");
+      showAlert($("onboardOut"), "err", "Enter a display name.");
       return;
     }
     $("onboardBtn").disabled = true;
@@ -268,24 +419,22 @@
         });
       })
       .catch(function (err) {
-        showStatus($("onboardOut"), "err", err && err.message ? err.message : "Could not create profile.");
+        showAlert($("onboardOut"), "err", err && err.message ? err.message : "Could not create profile.");
       })
       .then(function () { $("onboardBtn").disabled = false; });
   });
 
   $("appCopyBtn").addEventListener("click", function () {
     if (!currentProfile) return;
-    var url = location.origin + "/u/" + currentProfile.handle;
+    var url = location.origin + "/Askanything/" + currentProfile.handle;
     if (navigator.clipboard) {
-      navigator.clipboard.writeText(url).then(function () {
-        showStatus($("appOut"), "ok", "Link copied!");
-      }).catch(function () {});
+      navigator.clipboard.writeText(url).then(function () { toast("Link copied!"); }).catch(function () {});
     }
   });
 
   $("appShareBtn").addEventListener("click", function () {
     if (!currentProfile) return;
-    var url = location.origin + "/u/" + currentProfile.handle;
+    var url = location.origin + "/Askanything/" + currentProfile.handle;
     if (navigator.share) {
       navigator.share({ title: "Ask @" + currentProfile.handle + " anything", url: url }).catch(function () {});
     } else {
@@ -293,7 +442,10 @@
     }
   });
 
-  $("appRefreshBtn").addEventListener("click", function () { loadMessages(); });
+  $("appRefreshBtn").addEventListener("click", function () {
+    loadMessages();
+    toast("Refreshed");
+  });
 
   $("appPauseToggle").addEventListener("change", function () {
     var sess = getSession();
@@ -306,7 +458,7 @@
     }).then(function (r) {
       if (r.ok) {
         currentProfile.is_paused = nextPaused;
-        showStatus($("appOut"), "ok", nextPaused ? "Messages paused." : "Messages resumed.");
+        toast(nextPaused ? "Messages paused" : "Messages resumed");
       }
     });
   });
@@ -315,7 +467,8 @@
     saveSession(null);
     currentProfile = null;
     currentUser = null;
-    showView("login");
+    showView("landing");
+    toast("Signed out");
   });
 
   window.addEventListener("beforeinstallprompt", function (e) {
@@ -338,6 +491,6 @@
 
   ensureSession().then(function (sess) {
     if (sess && currentUser) loadProfileAndEnter(sess);
-    else showView("login");
+    else showView("landing");
   });
 })();

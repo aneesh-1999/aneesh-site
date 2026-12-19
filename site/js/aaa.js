@@ -15,6 +15,11 @@
       var qp = new URLSearchParams(location.search).get("handle") || "";
       recipientHandle = qp.trim().toLowerCase().replace(/^@/, "");
     }
+  } else if (location.pathname.toLowerCase().indexOf("/askanything/") === 0) {
+    var seg2 = location.pathname.slice("/askanything/".length).replace(/\/+$/, "").toLowerCase();
+    if (seg2 && seg2 !== "index.html" && seg2 !== "manifest.webmanifest") {
+      recipientHandle = seg2.replace(/^@/, "");
+    }
   }
 
   var MODES = {
@@ -208,8 +213,13 @@
       t.setAttribute("aria-selected", t.dataset.k === k ? "true" : "false");
     });
 
-    setText("title", m.title);
-    setText("sub", m.sub);
+    if (recipientHandle && k === "ask") {
+      setText("title", "Send an anonymous message to @" + recipientHandle);
+      setText("sub", "Say what’s on your mind. No names, no pressure.");
+    } else {
+      setText("title", m.title);
+      setText("sub", m.sub);
+    }
     setText("bl", m.lead);
     setText("bl2", m.label);
     if ($("body")) {
@@ -243,6 +253,14 @@
 
   function loadAaaSettings() {
     if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return;
+    if (location.pathname.indexOf("/u/") === 0 && !recipientHandle) {
+      if ($("formView")) $("formView").hidden = true;
+      if ($("tabs")) $("tabs").hidden = true;
+      if ($("pausedTitle")) $("pausedTitle").textContent = "Ask Anythings";
+      if ($("pausedMsg")) $("pausedMsg").textContent = "Open a creator’s link (like /Askanything/username) or create your own link below.";
+      if ($("pausedView")) $("pausedView").hidden = false;
+      return;
+    }
     if (recipientHandle) {
       if ($("handleName")) $("handleName").textContent = "@" + recipientHandle;
       fetch(SUPABASE_URL + "/rest/v1/profiles?handle=eq." + encodeURIComponent(recipientHandle) + "&select=handle,display_name,avatar_url,is_paused", {
