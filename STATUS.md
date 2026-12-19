@@ -35,9 +35,10 @@ Last updated: 2026-12-17
 - Task 5e (Goal D5 — Photos gallery): Created `photos` table + public `photos` Storage bucket (`supabase/migrations/20261219_photos.sql`, `supabase/schema.sql`), added the "Through my lens" gallery (`#photos`) to `/` (`site/index.html`, `site/css/styles.css`, `site/js/main.js`) hidden until at least one published photo exists, and added the `Photos` upload/caption/reorder/hide/delete tab to `/admin/` (`site/admin/index.html`, `site/js/inbox.js`, `?v=35`, `sw.js` `aaa-v35`). Verified `node --check`, 0 overflow at 360/390/768/1280 px, and `#photos` stays hidden when empty.
 - Task 5f (Goal D6 — Notes): Created `notes` table (`supabase/migrations/20261219_notes.sql`, `supabase/schema.sql`) with draft/published RLS, built public `/notes/` (`site/notes/index.html`, `site/js/notes.js`) with a `textContent`-only markdown renderer, and added the `Notes` editor tab in `/admin/` (`site/admin/index.html`, `site/js/inbox.js`, `?v=36`, `sw.js` `aaa-v36`). Verified `node --check` and 0 overflow at 360/390/768/1280 px.
 - Task 5g (Goal D7 — Settings): Created `site_settings` table (`supabase/migrations/20261219_site_settings.sql`, `supabase/schema.sql`), wired `hero_line`, `contact_links`, and `visible_sections` into `/` (`site/index.html`, `site/js/main.js`), and added the Site settings + Cloudflare Web Analytics link editor in `/admin/` (`site/admin/index.html`, `site/js/inbox.js`, `?v=37`, `sw.js` `aaa-v37`). Verified `node --check` and 0 overflow at 360/390/768/1280 px.
+- Task 6 (Goal F — SEO, 404, offline): Added `site/sitemap.xml`, `site/robots.txt` (`Disallow: /admin/`, `/inbox.html`), canonical URLs across `/`, `/aaa/`, `/now/`, `/notes/`, and `/privacy.html`, `site/404.html`, and `site/offline.html` + navigation offline fallback in `site/sw.js` (`aaa-v38`). Verified `node --check`, 0 overflow at 360/390/768/1280 px, and all canonical tags.
 
 ## Next
-- Task 6 (Goal F): `sitemap.xml`, `robots.txt` (`Disallow: /admin/`, `/inbox.html`), canonical URLs, `404.html`, and offline fallback page in `sw.js`.
+- Ready to commit & push Task 6 (Goal F). All roadmap tasks (Tasks 1–6) complete.
 
 ## Next
 T10 Later: multi-user NGL-style version (see ARCHITECTURE.md, Future).

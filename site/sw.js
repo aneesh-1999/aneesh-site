@@ -1,7 +1,8 @@
-var CACHE_NAME = "aaa-v37";
+var CACHE_NAME = "aaa-v38";
 var SHELL_ASSETS = [
   "./",
   "./index.html",
+  "./offline.html",
   "./admin/",
   "./css/styles.css",
   "./js/config.js",
@@ -51,7 +52,11 @@ self.addEventListener("fetch", function (event) {
           return res;
         })
         .catch(function () {
-          return caches.match(req);
+          return caches.match(req).then(function (cached) {
+            if (cached) return cached;
+            if (req.mode === "navigate") return caches.match("./offline.html");
+            return undefined;
+          });
         })
     );
     return;

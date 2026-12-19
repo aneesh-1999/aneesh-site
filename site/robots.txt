@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /inbox.html
+
+Sitemap: https://anishdallakoti.com.np/sitemap.xml
