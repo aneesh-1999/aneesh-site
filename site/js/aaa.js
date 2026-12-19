@@ -240,8 +240,15 @@
       "error-callback": function () { turnstileToken = ""; }
     });
   }
+  window.onTurnstileLoad = renderTurnstile;
   window.addEventListener("load", renderTurnstile);
   renderTurnstile();
+  var tsTries = 0;
+  var tsTimer = setInterval(function () {
+    tsTries++;
+    renderTurnstile();
+    if (turnstileWidgetId !== null || tsTries >= 40) clearInterval(tsTimer);
+  }, 250);
 
   function boom() {
     if (reduce) return;

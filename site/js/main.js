@@ -19,8 +19,15 @@
       "error-callback": function () { turnstileToken = ""; }
     });
   }
+  window.onTurnstileLoad = renderTurnstile;
   window.addEventListener("load", renderTurnstile);
   renderTurnstile();
+  var tsTries = 0;
+  var tsTimer = setInterval(function () {
+    tsTries++;
+    renderTurnstile();
+    if (turnstileWidgetId !== null || tsTries >= 40) clearInterval(tsTimer);
+  }, 250);
 
   $("body").addEventListener("input", function () {
     $("n").textContent = $("body").value.length;
