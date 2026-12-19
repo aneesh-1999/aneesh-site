@@ -41,10 +41,17 @@
     els.forEach(function (el) { el.classList.add("in"); });
   }
 
+  function formatNowUpdated(iso) {
+    try {
+      return "Updated " + new Date(iso).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    } catch (e) {
+      return "";
+    }
+  }
+
   function loadNowStatus() {
-    var el = $("nowText");
-    if (!el || !SUPABASE_URL || !SUPABASE_ANON_KEY) return;
-    fetch(SUPABASE_URL + "/rest/v1/site_status?id=eq.1&select=status_text", {
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return;
+    fetch(SUPABASE_URL + "/rest/v1/site_now?id=eq.1&select=building,learning,listening,updated_at", {
       cache: "no-store",
       headers: {
         apikey: SUPABASE_ANON_KEY,
@@ -53,8 +60,16 @@
     })
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (rows) {
-        if (Array.isArray(rows) && rows[0] && rows[0].status_text) {
-          el.textContent = rows[0].status_text;
+        var row = Array.isArray(rows) && rows[0];
+        if (!row) return;
+        ["building", "learning", "listening"].forEach(function (key) {
+          var el = document.querySelector('[data-now="' + key + '"]');
+          if (el && row[key]) el.textContent = row[key];
+        });
+        var upd = document.querySelector('[data-now="updated"]');
+        if (upd && row.updated_at) {
+          var txt = formatNowUpdated(row.updated_at);
+          if (txt) upd.textContent = txt;
         }
       })
       .catch(function () {});

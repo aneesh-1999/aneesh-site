@@ -17,7 +17,7 @@
 
   function loadNowStatus() {
     if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return;
-    fetch(SUPABASE_URL + "/rest/v1/site_status?id=eq.1&select=status_text,updated_at", {
+    fetch(SUPABASE_URL + "/rest/v1/site_now?id=eq.1&select=building,learning,listening,updated_at", {
       cache: "no-store",
       headers: {
         apikey: SUPABASE_ANON_KEY,
@@ -27,12 +27,16 @@
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (rows) {
         if (Array.isArray(rows) && rows[0]) {
-          if (rows[0].status_text && $("nowText")) {
-            $("nowText").textContent = rows[0].status_text;
+          if (rows[0].building && $("nowText")) {
+            $("nowText").textContent = rows[0].building;
           }
           if (rows[0].updated_at && $("nowUpdated")) {
             $("nowUpdated").textContent = formatUpdated(rows[0].updated_at);
           }
+          ["building", "learning", "listening"].forEach(function (k) {
+            var el = document.querySelector('[data-now="' + k + '"]');
+            if (el && rows[0][k]) el.textContent = rows[0][k];
+          });
         }
       })
       .catch(function () {});

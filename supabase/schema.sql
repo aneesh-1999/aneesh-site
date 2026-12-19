@@ -50,6 +50,20 @@ alter table site_status enable row level security;
 create policy "anyone reads status" on site_status for select to anon, authenticated using (true);
 create policy "owner updates status" on site_status for update to authenticated using (auth.uid() = '8c147751-4657-43c5-abaa-df168df951f5');
 
+-- Structured "Right now" card on / and /now (public read, owner-only write).
+create table site_now (
+  id int primary key default 1 check (id = 1),
+  building text not null check (char_length(building) between 1 and 140),
+  learning text not null check (char_length(learning) between 1 and 140),
+  listening text not null check (char_length(listening) between 1 and 140),
+  updated_at timestamptz not null default now()
+);
+alter table site_now enable row level security;
+
+create policy "anyone reads site_now" on site_now for select to anon, authenticated using (true);
+create policy "owner updates site_now" on site_now for update to authenticated using (auth.uid() = '8c147751-4657-43c5-abaa-df168df951f5');
+create policy "owner inserts site_now" on site_now for insert to authenticated with check (auth.uid() = '8c147751-4657-43c5-abaa-df168df951f5');
+
 -- Public polls on /now (public read + vote_poll RPC, owner-only create/edit/delete).
 create table polls (
   id uuid primary key default gen_random_uuid(),

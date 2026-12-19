@@ -36,7 +36,8 @@
   }
 
   function showStatus(el, kind, text) {
-    el.innerHTML = "";
+    if (!el) return;
+    el.replaceChildren();
     if (!text) return;
     var box = document.createElement("div");
     box.className = "msg " + kind;
@@ -44,33 +45,137 @@
     el.appendChild(box);
   }
 
+  var pendingMfaFactorId = "";
+  var enrollingFactorId = "";
+
+  function getJwtAal(token) {
+    try {
+      var parts = (token || "").split(".");
+      if (parts.length < 2) return "aal1";
+      var b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+      var payload = JSON.parse(atob(b64));
+      return payload.aal || "aal1";
+    } catch (e) {
+      return "aal1";
+    }
+  }
+
   function showLoginOnly() {
     $("loginView").hidden = false;
     $("inboxView").hidden = true;
     $("logoutBtn").hidden = true;
+    if ($("loginForm")) $("loginForm").hidden = false;
+    if ($("mfaForm")) $("mfaForm").hidden = true;
+    pendingMfaFactorId = "";
     messages = [];
-    $("list").innerHTML = "";
+    if ($("list")) $("list").replaceChildren();
+  }
+
+  function showMfaPrompt(factorId) {
+    pendingMfaFactorId = factorId;
+    $("loginView").hidden = false;
+    $("inboxView").hidden = true;
+    $("logoutBtn").hidden = true;
+    if ($("loginForm")) $("loginForm").hidden = true;
+    if ($("mfaForm")) $("mfaForm").hidden = false;
+    if ($("mfaCode")) {
+      $("mfaCode").value = "";
+      $("mfaCode").focus();
+    }
+  }
+
+  function setAdminPanel(name) {
+    var panels = ["inbox", "now", "polls", "settings"];
+    if (panels.indexOf(name) === -1) name = "inbox";
+    panels.forEach(function (p) {
+      var el = $("panel-" + p);
+      if (el) el.hidden = p !== name;
+    });
+    document.querySelectorAll("#adminTabs .tab").forEach(function (btn) {
+      btn.setAttribute("aria-selected", btn.dataset.panel === name ? "true" : "false");
+    });
+    try { history.replaceState(null, "", "#" + name); } catch (e) {}
   }
 
   function showInboxView() {
     $("loginView").hidden = true;
     $("inboxView").hidden = false;
     $("logoutBtn").hidden = false;
+    var initPanel = (location.hash || "").slice(1).toLowerCase();
+    setAdminPanel(initPanel || "inbox");
     initPushUi();
     loadNowStatus();
     loadPolls();
+    loadMfaSettings();
+  }
+
+  function fetchFactors(token) {
+    return fetch(SUPABASE_URL + "/auth/v1/user", {
+      headers: authHeaders(token)
+    })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (u) {
+        return Array.isArray(u && u.factors) ? u.factors : [];
+      })
+      .catch(function () { return []; });
+  }
+
+  function enterWithMfaCheck(session) {
+    return fetchFactors(session.access_token).then(function (factors) {
+      var verifiedTotp = factors.find(function (f) {
+        return f.factor_type === "totp" && f.status === "verified";
+      });
+      if (verifiedTotp && getJwtAal(session.access_token) !== "aal2") {
+        showMfaPrompt(verifiedTotp.id);
+        return false;
+      }
+      showInboxView();
+      loadMessages();
+      return true;
+    });
+  }
+
+  function loadMfaSettings() {
+    var session = getSession();
+    var statusEl = $("mfaStatusText");
+    var startBtn = $("mfaStartEnrollBtn");
+    var disableBtn = $("mfaDisableBtn");
+    var enrollBox = $("mfaEnrollBox");
+    if (!statusEl || !session || !session.access_token) return;
+    fetchFactors(session.access_token).then(function (factors) {
+      var verified = factors.find(function (f) {
+        return f.factor_type === "totp" && f.status === "verified";
+      });
+      if (enrollBox) enrollBox.hidden = true;
+      if (verified) {
+        statusEl.textContent = "Enabled (authenticator app active).";
+        if (startBtn) startBtn.hidden = true;
+        if (disableBtn) {
+          disableBtn.hidden = false;
+          disableBtn.dataset.factorId = verified.id;
+        }
+      } else {
+        statusEl.textContent = "Not enabled yet. Recommended for owner security.";
+        if (startBtn) startBtn.hidden = false;
+        if (disableBtn) disableBtn.hidden = true;
+      }
+    });
   }
 
   function loadNowStatus() {
-    var input = $("statusInput");
-    if (!input || !SUPABASE_URL || !SUPABASE_ANON_KEY) return;
-    fetch(SUPABASE_URL + "/rest/v1/site_status?id=eq.1&select=status_text", {
+    var b = $("statusInput");
+    var l = $("learningInput");
+    var s = $("listeningInput");
+    if (!b || !SUPABASE_URL || !SUPABASE_ANON_KEY) return;
+    fetch(SUPABASE_URL + "/rest/v1/site_now?id=eq.1&select=building,learning,listening", {
       headers: authHeaders()
     })
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (rows) {
-        if (Array.isArray(rows) && rows[0] && rows[0].status_text) {
-          input.value = rows[0].status_text;
+        if (Array.isArray(rows) && rows[0]) {
+          if (rows[0].building) b.value = rows[0].building;
+          if (l && rows[0].learning) l.value = rows[0].learning;
+          if (s && rows[0].listening) s.value = rows[0].listening;
         }
       })
       .catch(function () {});
@@ -558,8 +663,7 @@
       .then(function (session) {
         saveSession(session);
         $("loginForm").reset();
-        showInboxView();
-        loadMessages();
+        return enterWithMfaCheck(session);
       })
       .catch(function (err) {
         showStatus($("loginOut"), "err", err && err.message ? err.message : "Sign in failed.");
@@ -567,6 +671,164 @@
       .then(function () {
         $("loginBtn").disabled = false;
       });
+  });
+
+  if ($("mfaForm")) {
+    $("mfaForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var session = getSession();
+      var code = $("mfaCode").value.trim();
+      if (!session || !pendingMfaFactorId || code.length !== 6) {
+        showStatus($("mfaOut"), "err", "Enter the 6-digit code from your authenticator app.");
+        return;
+      }
+      $("mfaBtn").disabled = true;
+      showStatus($("mfaOut"), "", "");
+      fetch(SUPABASE_URL + "/auth/v1/factors/" + encodeURIComponent(pendingMfaFactorId) + "/challenge", {
+        method: "POST",
+        headers: authHeaders(session.access_token)
+      })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (d) {
+            if (!r.ok || !d.id) throw new Error(d.message || "Could not start 2FA challenge.");
+            return d.id;
+          });
+        })
+        .then(function (challengeId) {
+          return fetch(SUPABASE_URL + "/auth/v1/factors/" + encodeURIComponent(pendingMfaFactorId) + "/verify", {
+            method: "POST",
+            headers: authHeaders(session.access_token),
+            body: JSON.stringify({ challenge_id: challengeId, code: code })
+          });
+        })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (d) {
+            if (!r.ok || !d.access_token) throw new Error(d.message || "Invalid 2FA code.");
+            saveSession(d);
+            showInboxView();
+            loadMessages();
+          });
+        })
+        .catch(function (err) {
+          showStatus($("mfaOut"), "err", err && err.message ? err.message : "2FA verification failed.");
+        })
+        .then(function () {
+          $("mfaBtn").disabled = false;
+        });
+    });
+  }
+
+  if ($("mfaCancelBtn")) {
+    $("mfaCancelBtn").addEventListener("click", function () {
+      saveSession(null);
+      showLoginOnly();
+    });
+  }
+
+  if ($("mfaStartEnrollBtn")) {
+    $("mfaStartEnrollBtn").addEventListener("click", function () {
+      var session = getSession();
+      if (!session) return;
+      showStatus($("mfaSettingsOut"), "", "");
+      fetch(SUPABASE_URL + "/auth/v1/factors", {
+        method: "POST",
+        headers: authHeaders(session.access_token),
+        body: JSON.stringify({ factor_type: "totp", friendly_name: "Aneesh Admin " + Date.now() })
+      })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (d) {
+            if (!r.ok || !d.id || !d.totp) throw new Error(d.message || "Could not start 2FA setup.");
+            enrollingFactorId = d.id;
+            var qrWrap = $("mfaQrWrap");
+            if (qrWrap) {
+              qrWrap.replaceChildren();
+              var img = document.createElement("img");
+              img.alt = "Authenticator QR code";
+              img.width = 180;
+              img.height = 180;
+              img.src = d.totp.qr_code || "";
+              qrWrap.appendChild(img);
+            }
+            if ($("mfaSecretText")) $("mfaSecretText").textContent = d.totp.secret || "";
+            if ($("mfaEnrollBox")) $("mfaEnrollBox").hidden = false;
+          });
+        })
+        .catch(function (err) {
+          showStatus($("mfaSettingsOut"), "err", err && err.message ? err.message : "Could not start 2FA setup.");
+        });
+    });
+  }
+
+  if ($("mfaConfirmForm")) {
+    $("mfaConfirmForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var session = getSession();
+      var code = $("mfaConfirmCode").value.trim();
+      if (!session || !enrollingFactorId || code.length !== 6) {
+        showStatus($("mfaSettingsOut"), "err", "Enter the 6-digit code.");
+        return;
+      }
+      $("mfaConfirmBtn").disabled = true;
+      fetch(SUPABASE_URL + "/auth/v1/factors/" + encodeURIComponent(enrollingFactorId) + "/challenge", {
+        method: "POST",
+        headers: authHeaders(session.access_token)
+      })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (d) {
+            if (!r.ok || !d.id) throw new Error(d.message || "Challenge failed.");
+            return d.id;
+          });
+        })
+        .then(function (challengeId) {
+          return fetch(SUPABASE_URL + "/auth/v1/factors/" + encodeURIComponent(enrollingFactorId) + "/verify", {
+            method: "POST",
+            headers: authHeaders(session.access_token),
+            body: JSON.stringify({ challenge_id: challengeId, code: code })
+          });
+        })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (d) {
+            if (!r.ok || !d.access_token) throw new Error(d.message || "Invalid code.");
+            saveSession(d);
+            enrollingFactorId = "";
+            if ($("mfaConfirmCode")) $("mfaConfirmCode").value = "";
+            showStatus($("mfaSettingsOut"), "ok", "2FA is now enabled.");
+            loadMfaSettings();
+          });
+        })
+        .catch(function (err) {
+          showStatus($("mfaSettingsOut"), "err", err && err.message ? err.message : "Could not enable 2FA.");
+        })
+        .then(function () {
+          $("mfaConfirmBtn").disabled = false;
+        });
+    });
+  }
+
+  if ($("mfaDisableBtn")) {
+    $("mfaDisableBtn").addEventListener("click", function () {
+      var session = getSession();
+      var fid = $("mfaDisableBtn").dataset.factorId;
+      if (!session || !fid) return;
+      fetch(SUPABASE_URL + "/auth/v1/factors/" + encodeURIComponent(fid), {
+        method: "DELETE",
+        headers: authHeaders(session.access_token)
+      })
+        .then(function (r) {
+          if (!r.ok) throw new Error("Could not remove 2FA.");
+          showStatus($("mfaSettingsOut"), "ok", "2FA removed.");
+          loadMfaSettings();
+        })
+        .catch(function (err) {
+          showStatus($("mfaSettingsOut"), "err", err && err.message ? err.message : "Could not remove 2FA.");
+        });
+    });
+  }
+
+  document.querySelectorAll("#adminTabs .tab").forEach(function (t) {
+    t.addEventListener("click", function () {
+      setAdminPanel(t.dataset.panel);
+    });
   });
 
   $("logoutBtn").addEventListener("click", function () {
@@ -681,7 +943,8 @@
   }
 
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").catch(function () {});
+    var swPath = location.pathname.indexOf("/admin") !== -1 ? "../sw.js" : "sw.js";
+    navigator.serviceWorker.register(swPath).catch(function () {});
   }
 
   window.addEventListener("beforeinstallprompt", function (e) {
@@ -870,24 +1133,31 @@
       e.preventDefault();
       var session = getSession();
       if (!session) return;
-      var text = $("statusInput").value.trim();
-      if (!text) {
-        showStatus($("inboxOut"), "err", "Write what you’re currently doing first.");
+      var building = $("statusInput").value.trim();
+      var learning = $("learningInput") ? $("learningInput").value.trim() : "";
+      var listening = $("listeningInput") ? $("listeningInput").value.trim() : "";
+      if (!building || !learning || !listening) {
+        showStatus($("inboxOut"), "err", "Fill in Building, Learning, and Listening to.");
         return;
       }
       var btn = $("statusSaveBtn");
       btn.disabled = true;
-      fetch(SUPABASE_URL + "/rest/v1/site_status?id=eq.1", {
+      fetch(SUPABASE_URL + "/rest/v1/site_now?id=eq.1", {
         method: "PATCH",
         headers: Object.assign({ Prefer: "return=minimal" }, authHeaders(session.access_token)),
-        body: JSON.stringify({ status_text: text, updated_at: new Date().toISOString() })
+        body: JSON.stringify({
+          building: building,
+          learning: learning,
+          listening: listening,
+          updated_at: new Date().toISOString()
+        })
       })
         .then(function (r) {
-          if (!r.ok) throw new Error("Could not update status.");
-          showStatus($("inboxOut"), "ok", "Live status updated.");
+          if (!r.ok) throw new Error("Could not update Right now.");
+          showStatus($("inboxOut"), "ok", "Right now card updated.");
         })
         .catch(function (err) {
-          showStatus($("inboxOut"), "err", err && err.message ? err.message : "Could not update status.");
+          showStatus($("inboxOut"), "err", err && err.message ? err.message : "Could not update Right now.");
         })
         .then(function () {
           btn.disabled = false;
@@ -897,8 +1167,7 @@
 
   ensureValidSession().then(function (session) {
     if (session) {
-      showInboxView();
-      loadMessages();
+      enterWithMfaCheck(session);
     } else {
       saveSession(null);
       showLoginOnly();

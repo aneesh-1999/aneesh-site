@@ -2,3 +2,5 @@
 /project-feedback /aaa#feedback 301
 /contact-form /aaa#contact 301
 /contact /aaa#contact 301
+/inbox.html /admin/ 301
+/inbox /admin/ 301

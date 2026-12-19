@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin – Aneesh Dallakoti</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0a12">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="../css/styles.css?v=31">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="logo" href="../index.html">Aneesh Dallakoti</a>
+  <nav aria-label="Admin">
+    <a href="../index.html">Site</a>
+    <button type="button" id="logoutBtn" class="nav-btn" hidden>Sign out</button>
+  </nav>
+</header>
+
+<main class="inbox-main">
+  <section id="loginView" class="inbox-login">
+    <div class="card">
+      <div class="card-head">
+        <div class="avatar"><img src="https://avatars.githubusercontent.com/u/105485477?v=4" alt="Aneesh Dallakoti" width="42" height="42" decoding="async"></div>
+        <div><b>Owner admin</b><span>Sign in to manage your site and inbox.</span></div>
+      </div>
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="loginEmail">Email</label>
+          <input id="loginEmail" type="email" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="send" id="loginBtn" type="submit">Sign in</button>
+        <div id="loginOut" role="status" aria-live="polite"></div>
+      </form>
+      <form id="mfaForm" novalidate hidden>
+        <div class="field">
+          <label for="mfaCode">Authenticator 6-digit code</label>
+          <input id="mfaCode" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6" placeholder="123456" required>
+        </div>
+        <button class="send" id="mfaBtn" type="submit">Verify 2FA</button>
+        <button type="button" id="mfaCancelBtn" class="btn-sm" style="margin-top:.75rem">Use another account</button>
+        <div id="mfaOut" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+  </section>
+
+  <section id="inboxView" hidden>
+    <div class="inbox-head">
+      <div class="inbox-title">
+        <h2>Admin</h2>
+        <span id="unreadBadge" class="badge" hidden>0 unread</span>
+      </div>
+      <div class="inbox-actions">
+        <button type="button" id="installBtn" class="btn-sm" hidden>Install app</button>
+        <button type="button" id="notifyBtn" class="btn-sm" hidden>Enable notifications</button>
+        <button type="button" id="refreshBtn" class="btn">Refresh</button>
+      </div>
+    </div>
+
+    <div class="tabs admin-tabs" id="adminTabs" role="tablist" aria-label="Admin sections">
+      <button class="tab" role="tab" aria-selected="true" data-panel="inbox">Inbox</button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="now">Right now</button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="polls">Polls</button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="settings">2FA &amp; Settings</button>
+    </div>
+
+    <div id="inboxOut" role="status" aria-live="polite"></div>
+
+    <div id="panel-inbox" class="admin-panel" role="tabpanel">
+      <div class="tabs" id="catTabs" role="tablist" aria-label="Filter by category">
+        <button class="tab" role="tab" aria-selected="true" data-cat="all">All</button>
+        <button class="tab" role="tab" aria-selected="false" data-cat="ask">Ask me anything</button>
+        <button class="tab" role="tab" aria-selected="false" data-cat="roast">Roast me</button>
+        <button class="tab" role="tab" aria-selected="false" data-cat="feedback">Project feedback</button>
+        <button class="tab" role="tab" aria-selected="false" data-cat="contact">Contact me</button>
+      </div>
+      <div id="list" class="inbox-list"></div>
+    </div>
+
+    <div id="panel-now" class="admin-panel" role="tabpanel" hidden>
+      <form id="statusForm" class="status-editor" novalidate>
+        <label for="statusInput">Building</label>
+        <input id="statusInput" maxlength="140" placeholder="Leftovers for iOS, and this website.">
+        <label for="learningInput">Learning</label>
+        <input id="learningInput" maxlength="140" placeholder="Full-stack development.">
+        <label for="listeningInput">Listening to</label>
+        <input id="listeningInput" maxlength="140" placeholder="Old classic songs.">
+        <button type="submit" id="statusSaveBtn" class="btn-sm primary">Update Right now</button>
+      </form>
+    </div>
+
+    <div id="panel-polls" class="admin-panel" role="tabpanel" hidden>
+      <section class="inbox-polls" style="border-top:0;padding-top:0;margin-top:0">
+        <h3>Now page polls</h3>
+        <form id="pollForm" class="poll-editor" novalidate>
+          <div class="field">
+            <label for="pollQuestion">Question</label>
+            <input id="pollQuestion" maxlength="200" placeholder="Should I build a music app for Android?">
+          </div>
+          <div class="field">
+            <label for="pollOptions">Options (comma separated)</label>
+            <input id="pollOptions" placeholder="Yes, build it!, Maybe later">
+          </div>
+          <button type="submit" id="pollAddBtn" class="btn-sm primary">Add poll</button>
+        </form>
+        <div id="inboxPollsList" class="inbox-list"></div>
+      </section>
+    </div>
+
+    <div id="panel-settings" class="admin-panel" role="tabpanel" hidden>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <b>Two-factor authentication (TOTP)</b>
+            <span id="mfaStatusText">Checking 2FA status…</span>
+          </div>
+        </div>
+        <div id="mfaEnrollActions">
+          <button type="button" id="mfaStartEnrollBtn" class="btn-sm primary" hidden>Set up authenticator app</button>
+          <button type="button" id="mfaDisableBtn" class="btn-sm danger" hidden>Remove 2FA</button>
+        </div>
+        <div id="mfaEnrollBox" hidden style="margin-top:1rem">
+          <p class="note" style="text-align:left;margin-bottom:.75rem">Scan this QR code in Google Authenticator, 1Password, or Apple Passwords, or enter the secret manually:</p>
+          <div id="mfaQrWrap" class="mfa-qr"></div>
+          <p class="note" style="text-align:left;word-break:break-all">Secret: <code id="mfaSecretText"></code></p>
+          <form id="mfaConfirmForm" novalidate style="margin-top:.75rem">
+            <div class="field">
+              <label for="mfaConfirmCode">Enter 6-digit code to confirm</label>
+              <input id="mfaConfirmCode" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="123456">
+            </div>
+            <button type="submit" id="mfaConfirmBtn" class="btn-sm primary">Enable 2FA</button>
+          </form>
+        </div>
+        <div id="mfaSettingsOut" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>© 2026 Aneesh Dallakoti.</footer>
+</div>
+
+<div id="studioModal" class="studio-modal" role="dialog" aria-modal="true" aria-labelledby="studioTitle" hidden>
+  <div class="studio-dialog">
+    <div class="studio-top">
+      <h3 id="studioTitle">Reply photo studio</h3>
+      <button type="button" id="studioClose" class="btn-sm">Close</button>
+    </div>
+    <div class="studio-body">
+      <div class="studio-preview">
+        <canvas id="studioCanvas"></canvas>
+      </div>
+      <div class="studio-controls">
+        <div class="field">
+          <label>Style</label>
+          <div id="studioStyles" class="style-grid"></div>
+        </div>
+        <div class="studio-row">
+          <div class="field">
+            <label for="studioFormat">Format</label>
+            <select id="studioFormat">
+              <option value="story">Story (1080×1920)</option>
+              <option value="square">Square (1080×1080)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="studioFont">Font</label>
+            <select id="studioFont">
+              <option value="display">Bricolage</option>
+              <option value="sans">Instrument Sans</option>
+              <option value="mono">Monospace</option>
+            </select>
+          </div>
+        </div>
+        <div class="studio-row">
+          <div class="field">
+            <label for="studioSize">Text size</label>
+            <input id="studioSize" type="range" min="30" max="62" value="46">
+          </div>
+          <div class="field">
+            <label for="studioSticker">Sticker</label>
+            <select id="studioSticker">
+              <option value="">None</option>
+              <option value="🔥">🔥</option>
+              <option value="✨">✨</option>
+              <option value="💀">💀</option>
+              <option value="❤️">❤️</option>
+              <option value="😂">😂</option>
+              <option value="👀">👀</option>
+            </select>
+          </div>
+        </div>
+        <div class="studio-row">
+          <div class="field">
+            <label for="studioTextTone">Reply text</label>
+            <select id="studioTextTone">
+              <option value="light">Light text</option>
+              <option value="dark">Dark text</option>
+            </select>
+          </div>
+          <div class="field studio-check">
+            <label><input type="checkbox" id="studioShowReply" checked> Show reply</label>
+          </div>
+        </div>
+        <div class="studio-actions">
+          <button type="button" id="studioDownload" class="btn-sm primary">Download PNG</button>
+          <button type="button" id="studioShare" class="btn-sm">Share</button>
+          <button type="button" id="studioCopy" class="btn-sm">Copy image</button>
+        </div>
+        <p id="studioStatus" class="studio-status" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script data-cfasync="false" src="../js/config.js?v=31" defer></script>
+<script data-cfasync="false" src="../js/studio.js?v=31" defer></script>
+<script data-cfasync="false" src="../js/inbox.js?v=31" defer></script>
+</body>
+</html>

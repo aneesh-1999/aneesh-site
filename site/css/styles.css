@@ -1319,6 +1319,18 @@ body {
   }
 }
 
+.admin-tabs {
+  margin-bottom: 1.25rem;
+}
+
+.mfa-qr {
+  display: inline-block;
+  padding: .6rem;
+  background: #ffffff;
+  border-radius: 14px;
+  margin-bottom: .5rem;
+}
+
 /* Inbox */
 [hidden] {
   display: none !important;
