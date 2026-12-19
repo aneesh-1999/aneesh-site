@@ -52,14 +52,117 @@
     el.appendChild(box);
   }
 
+  var DEFAULT_AVATAR = "/icons/avatars/default.svg";
+  var AVATARS = [
+    { id: "default", cat: "fun", label: "Spark (Default)", url: "/icons/avatars/default.svg" },
+    { id: "cat", cat: "animals", label: "Cat", url: "/icons/avatars/cat.svg" },
+    { id: "fox", cat: "animals", label: "Fox", url: "/icons/avatars/fox.svg" },
+    { id: "panda", cat: "animals", label: "Panda", url: "/icons/avatars/panda.svg" },
+    { id: "bunny", cat: "animals", label: "Bunny", url: "/icons/avatars/bunny.svg" },
+    { id: "frog", cat: "animals", label: "Frog", url: "/icons/avatars/frog.svg" },
+    { id: "human-cool", cat: "humans", label: "Cool Shades", url: "/icons/avatars/human-cool.svg" },
+    { id: "human-girl", cat: "humans", label: "Classic Girl", url: "/icons/avatars/human-girl.svg" },
+    { id: "human-dev", cat: "humans", label: "Headphones", url: "/icons/avatars/human-dev.svg" },
+    { id: "anime-hero", cat: "anime", label: "Anime Hero", url: "/icons/avatars/anime-hero.svg" },
+    { id: "anime-neko", cat: "anime", label: "Anime Neko", url: "/icons/avatars/anime-neko.svg" },
+    { id: "anime-cyber", cat: "anime", label: "Cyber Visor", url: "/icons/avatars/anime-cyber.svg" },
+    { id: "robot", cat: "fun", label: "Bot", url: "/icons/avatars/robot.svg" }
+  ];
+  var onboardAvatar = DEFAULT_AVATAR;
+  var settingsAvatar = DEFAULT_AVATAR;
+  var settingsCat = "all";
+
+  function safeAvatarUrl(url) {
+    if (url && /^(\/icons\/avatars\/[a-z0-9-]+\.svg|https?:\/\/)/i.test(url)) return url;
+    return DEFAULT_AVATAR;
+  }
+
+  function renderAvatarGrid(gridEl, cat, selectedUrl, onPick) {
+    if (!gridEl) return;
+    gridEl.replaceChildren();
+    AVATARS.filter(function (a) { return !cat || cat === "all" || a.cat === cat; }).forEach(function (a) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "avatar-opt" + (selectedUrl === a.url ? " is-selected" : "");
+      btn.setAttribute("role", "radio");
+      btn.setAttribute("aria-checked", selectedUrl === a.url ? "true" : "false");
+      btn.setAttribute("aria-label", a.label);
+      btn.title = a.label;
+      var img = document.createElement("img");
+      img.src = a.url;
+      img.alt = a.label;
+      img.width = 48;
+      img.height = 48;
+      btn.appendChild(img);
+      btn.onclick = function () { onPick(a.url); };
+      gridEl.appendChild(btn);
+    });
+  }
+
+  var PREFS_KEY = "aaa_prefs";
+  var ACCENTS = {
+    violet: ["#7c3aed", "#a855f7", "rgba(124, 58, 237, .18)"],
+    pink: ["#ec1187", "#ff5c39", "rgba(236, 17, 135, .18)"],
+    blue: ["#2563eb", "#0ea5e9", "rgba(37, 99, 235, .18)"],
+    teal: ["#0d9488", "#14b8a6", "rgba(13, 148, 136, .18)"],
+    orange: ["#f97316", "#fb923c", "rgba(249, 115, 22, .18)"]
+  };
+  var inboxFilter = "all";
+
+  function loadPrefs() {
+    try {
+      return Object.assign({
+        themeMode: localStorage.getItem("theme") || "system",
+        accent: "violet",
+        storyStyle: "sunset",
+        fontSize: "default",
+        reducedMotion: false,
+        autoRead: true,
+        confirmDelete: true,
+        notifMessages: true,
+        notifSecurity: true
+      }, JSON.parse(localStorage.getItem(PREFS_KEY) || "{}"));
+    } catch (e) {
+      return { themeMode: "system", accent: "violet", storyStyle: "sunset", fontSize: "default", reducedMotion: false, autoRead: true, confirmDelete: true, notifMessages: true, notifSecurity: true };
+    }
+  }
+
+  function savePrefs(patch) {
+    var next = Object.assign(loadPrefs(), patch || {});
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify(next)); } catch (e) {}
+    applyPrefs(next);
+    return next;
+  }
+
+  function applyPrefs(p) {
+    var root = document.documentElement;
+    if (p.themeMode === "light" || p.themeMode === "dark") {
+      root.setAttribute("data-theme", p.themeMode);
+      try { localStorage.setItem("theme", p.themeMode); } catch (e) {}
+    } else {
+      root.removeAttribute("data-theme");
+      try { localStorage.removeItem("theme"); } catch (e) {}
+    }
+    var ac = ACCENTS[p.accent] || ACCENTS.violet;
+    root.style.setProperty("--accent", ac[0]);
+    root.style.setProperty("--accent-2", ac[1]);
+    root.style.setProperty("--glow", ac[2]);
+    root.style.fontSize = p.fontSize === "small" ? "15px" : (p.fontSize === "large" ? "17.5px" : "16px");
+    if (p.reducedMotion) root.setAttribute("data-reduce-motion", "true");
+    else root.removeAttribute("data-reduce-motion");
+  }
+  applyPrefs(loadPrefs());
+
   function showView(which) {
     $("appLandingView").hidden = which !== "landing";
     $("appAuthView").hidden = which !== "auth";
     $("appOnboardView").hidden = which !== "onboard";
     $("appInboxView").hidden = which !== "inbox";
+    if ($("appSettingsView")) $("appSettingsView").hidden = which !== "settings";
     $("appNavSignIn").hidden = which !== "landing";
-    $("appLogoutBtn").hidden = which !== "inbox" && which !== "onboard";
-    $("appUserChip").hidden = which !== "inbox";
+    $("appLogoutBtn").hidden = which !== "inbox" && which !== "onboard" && which !== "settings";
+    $("appUserChip").hidden = which !== "inbox" && which !== "settings";
+    if ($("appSettingsBtn")) $("appSettingsBtn").hidden = which !== "inbox" && which !== "settings";
   }
 
   // Theme toggle
@@ -226,6 +329,12 @@
             $("onboardHandle").value = guessHandle;
             checkHandleAvailability(guessHandle);
           }
+          onboardAvatar = safeAvatarUrl(meta.avatar_url || meta.picture || DEFAULT_AVATAR);
+          function pickOnboardAvatar(url) {
+            onboardAvatar = url;
+            renderAvatarGrid($("onboardAvatarGrid"), "all", onboardAvatar, pickOnboardAvatar);
+          }
+          renderAvatarGrid($("onboardAvatarGrid"), "all", onboardAvatar, pickOnboardAvatar);
           showView("onboard");
           return;
         }
@@ -238,11 +347,12 @@
   function enterInbox(sess) {
     showView("inbox");
     var shareUrl = location.origin + "/Askanything/" + currentProfile.handle;
+    var av = safeAvatarUrl(currentProfile.avatar_url);
     $("appHandleTitle").textContent = "@" + currentProfile.handle;
     $("appUserHandle").textContent = "@" + currentProfile.handle;
-    if (currentProfile.avatar_url && /^https?:\/\//i.test(currentProfile.avatar_url)) {
-      $("appUserAvatar").src = currentProfile.avatar_url;
-    }
+    if ($("dashDisplayName")) $("dashDisplayName").textContent = currentProfile.display_name || currentProfile.handle;
+    $("appUserAvatar").src = av;
+    if ($("dashAvatarImg")) $("dashAvatarImg").src = av;
     $("appShareUrl").textContent = shareUrl;
     var isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1";
     $("appOpenPublic").href = isLocal
@@ -281,30 +391,40 @@
   function renderMessages() {
     var list = $("appMsgList");
     list.replaceChildren();
-    var unread = messages.filter(function (m) { return !m.is_read; }).length;
-    $("appStatTotal").textContent = String(messages.length);
+    var unread = messages.filter(function (m) { return !m.is_read && !m.is_archived; }).length;
+    $("appStatTotal").textContent = String(messages.filter(function (m) { return !m.is_archived; }).length);
     $("appStatUnread").textContent = String(unread);
 
-    if (!messages.length) {
+    var filtered = messages.filter(function (m) {
+      if (inboxFilter === "unread") return !m.is_read && !m.is_archived;
+      if (inboxFilter === "archived") return !!m.is_archived;
+      return !m.is_archived;
+    });
+
+    if (!filtered.length) {
       var empty = document.createElement("div");
       empty.className = "empty-card";
       var h3 = document.createElement("h3");
-      h3.textContent = "Your inbox is waiting";
+      h3.textContent = inboxFilter === "all" ? "Your inbox is waiting" : "Nothing in " + inboxFilter;
       var p = document.createElement("p");
-      p.textContent = "Copy your personal link above and share it on Instagram or Snapchat to get your first anonymous message.";
-      var copyCta = document.createElement("button");
-      copyCta.type = "button";
-      copyCta.className = "btn primary sm";
-      copyCta.textContent = "Copy your link";
-      copyCta.onclick = function () { $("appCopyBtn").click(); };
+      p.textContent = inboxFilter === "all"
+        ? "Copy your personal link above and share it on Instagram or Snapchat to get your first anonymous message."
+        : "No messages match this filter right now.";
       empty.appendChild(h3);
       empty.appendChild(p);
-      empty.appendChild(copyCta);
+      if (inboxFilter === "all") {
+        var copyCta = document.createElement("button");
+        copyCta.type = "button";
+        copyCta.className = "btn primary sm";
+        copyCta.textContent = "Copy your link";
+        copyCta.onclick = function () { $("appCopyBtn").click(); };
+        empty.appendChild(copyCta);
+      }
       list.appendChild(empty);
       return;
     }
 
-    messages.forEach(function (m) {
+    filtered.forEach(function (m) {
       var card = document.createElement("article");
       card.className = "msg-card" + (m.is_read ? "" : " unread");
 
@@ -364,6 +484,16 @@
       photoBtn.className = "btn primary sm";
       photoBtn.textContent = "Reply as Story";
       photoBtn.onclick = function () {
+        if (loadPrefs().autoRead && !m.is_read) {
+          var s = getSession();
+          if (s) {
+            fetch(SUPABASE_URL + "/rest/v1/messages?id=eq." + encodeURIComponent(m.id), {
+              method: "PATCH",
+              headers: Object.assign({ Prefer: "return=minimal" }, authHeaders(s.access_token)),
+              body: JSON.stringify({ is_read: true })
+            }).then(function (r) { if (r.ok) { m.is_read = true; renderMessages(); } });
+          }
+        }
         if (window.ReplyPhotoStudio && currentProfile) {
           window.ReplyPhotoStudio.open(
             m,
@@ -390,12 +520,33 @@
         });
       };
 
+      var archBtn = document.createElement("button");
+      archBtn.type = "button";
+      archBtn.className = "btn sm";
+      archBtn.textContent = m.is_archived ? "Unarchive" : "Archive";
+      archBtn.onclick = function () {
+        var s = getSession();
+        if (!s) return;
+        var nextArch = !m.is_archived;
+        fetch(SUPABASE_URL + "/rest/v1/messages?id=eq." + encodeURIComponent(m.id), {
+          method: "PATCH",
+          headers: Object.assign({ Prefer: "return=minimal" }, authHeaders(s.access_token)),
+          body: JSON.stringify({ is_archived: nextArch })
+        }).then(function (r) {
+          if (r.ok) {
+            m.is_archived = nextArch;
+            renderMessages();
+            toast(nextArch ? "Archived" : "Moved to inbox");
+          }
+        });
+      };
+
       var delBtn = document.createElement("button");
       delBtn.type = "button";
       delBtn.className = "btn danger sm";
       delBtn.textContent = "Delete";
       delBtn.onclick = function () {
-        if (!window.confirm("Delete this message?")) return;
+        if (loadPrefs().confirmDelete && !window.confirm("Delete this message?")) return;
         var s = getSession();
         if (!s) return;
         fetch(SUPABASE_URL + "/rest/v1/messages?id=eq." + encodeURIComponent(m.id), {
@@ -413,6 +564,7 @@
       actions.appendChild(photoBtn);
       actions.appendChild(saveBtn);
       actions.appendChild(readBtn);
+      actions.appendChild(archBtn);
       actions.appendChild(delBtn);
       card.appendChild(actions);
       list.appendChild(card);
@@ -561,7 +713,7 @@
           id: currentUser.id,
           handle: handle,
           display_name: name,
-          avatar_url: meta.avatar_url || meta.picture || null
+          avatar_url: onboardAvatar || DEFAULT_AVATAR
         })
       })
         .then(function (r) {
@@ -646,6 +798,488 @@
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
       setTimeout(function () { navigator.serviceWorker.register("../sw.js").catch(function () {}); }, 1500);
+    });
+  }
+
+  // Full Grouped Settings & Profile Management
+  var settingsHandleTimer = null;
+  var settingsHandleSeq = 0;
+  var settingsHandleOk = true;
+
+  if ($("inboxFilterBar")) {
+    $("inboxFilterBar").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-filter]");
+      if (!btn) return;
+      inboxFilter = btn.dataset.filter || "all";
+      $("inboxFilterBar").querySelectorAll("[data-filter]").forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      renderMessages();
+    });
+  }
+
+  function markAllMessagesRead() {
+    var s = getSession();
+    if (!s || !currentProfile) return;
+    fetch(SUPABASE_URL + "/rest/v1/messages?recipient_id=eq." + encodeURIComponent(currentProfile.id) + "&is_read=eq.false", {
+      method: "PATCH",
+      headers: Object.assign({ Prefer: "return=minimal" }, authHeaders(s.access_token)),
+      body: JSON.stringify({ is_read: true })
+    }).then(function (r) {
+      if (r.ok) {
+        messages.forEach(function (m) { m.is_read = true; });
+        renderMessages();
+        toast("All messages marked as read");
+      }
+    });
+  }
+
+  if ($("inboxMarkAllReadBtn")) $("inboxMarkAllReadBtn").addEventListener("click", markAllMessagesRead);
+  if ($("settingsMarkAllReadBtn")) $("settingsMarkAllReadBtn").addEventListener("click", markAllMessagesRead);
+
+  function setSettingsHandleFeedback(state, text, suggestion) {
+    var st = $("settingsHandleStatus");
+    var sug = $("settingsHandleSuggest");
+    if (st) {
+      st.className = "handle-status" + (state ? " " + state : "");
+      st.textContent = text || "";
+    }
+    if (sug) {
+      if (suggestion) {
+        sug.textContent = "Try @" + suggestion;
+        sug.dataset.val = suggestion;
+        sug.hidden = false;
+      } else {
+        sug.hidden = true;
+        sug.dataset.val = "";
+      }
+    }
+    settingsHandleOk = state === "ok";
+    if ($("settingsSaveBtn")) $("settingsSaveBtn").disabled = !settingsHandleOk;
+  }
+
+  function checkSettingsHandle(raw) {
+    var clean = String(raw || "").trim().toLowerCase().replace(/^@/, "").replace(/[^a-z0-9_]+/g, "");
+    if (currentProfile && clean === currentProfile.handle) {
+      setSettingsHandleFeedback("ok", "✓ Your current username", "");
+      return Promise.resolve(true);
+    }
+    if (!/^[a-z0-9_]{3,24}$/.test(clean)) {
+      setSettingsHandleFeedback("err", "Use 3–24 lowercase letters, numbers, or underscores.", "");
+      return Promise.resolve(false);
+    }
+    if (RESERVED_HANDLES[clean]) {
+      setSettingsHandleFeedback("err", "@" + clean + " is reserved.", clean.slice(0, 19) + "_" + Math.floor(10 + Math.random() * 89));
+      return Promise.resolve(false);
+    }
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+      setSettingsHandleFeedback("ok", "✓ @" + clean + " looks good.", "");
+      return Promise.resolve(true);
+    }
+    var seq = ++settingsHandleSeq;
+    setSettingsHandleFeedback("", "Checking @" + clean + "…", "");
+    return fetch(SUPABASE_URL + "/rest/v1/profiles?handle=eq." + encodeURIComponent(clean) + "&select=id&limit=1", {
+      headers: authHeaders()
+    })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        if (seq !== settingsHandleSeq) return false;
+        var taken = Array.isArray(rows) && rows.length > 0 && (!currentProfile || rows[0].id !== currentProfile.id);
+        if (taken) {
+          var alt = clean.slice(0, 19) + "_" + Math.floor(10 + Math.random() * 89);
+          setSettingsHandleFeedback("err", "✕ @" + clean + " is already taken.", alt);
+          return false;
+        }
+        setSettingsHandleFeedback("ok", "✓ @" + clean + " is available!", "");
+        return true;
+      })
+      .catch(function () {
+        if (seq !== settingsHandleSeq) return false;
+        setSettingsHandleFeedback("ok", "", "");
+        return true;
+      });
+  }
+
+  function refreshSettingsAvatars() {
+    if ($("settingsAvatarPreview")) $("settingsAvatarPreview").src = safeAvatarUrl(settingsAvatar);
+    renderAvatarGrid($("settingsAvatarGrid"), settingsCat, settingsAvatar, function (url) {
+      settingsAvatar = url;
+      if ($("settingsAvatarUrl")) $("settingsAvatarUrl").value = "";
+      refreshSettingsAvatars();
+    });
+  }
+
+  function syncSettingsControls() {
+    var prefs = loadPrefs();
+    if ($("prefAutoRead")) $("prefAutoRead").checked = !!prefs.autoRead;
+    if ($("prefConfirmDelete")) $("prefConfirmDelete").checked = !!prefs.confirmDelete;
+    if ($("prefStoryStyle")) $("prefStoryStyle").value = prefs.storyStyle || "sunset";
+    if ($("prefFontSize")) $("prefFontSize").value = prefs.fontSize || "default";
+    if ($("prefReducedMotion")) $("prefReducedMotion").checked = !!prefs.reducedMotion;
+    if ($("prefNotifMessages")) $("prefNotifMessages").checked = !!prefs.notifMessages;
+    if ($("prefNotifSecurity")) $("prefNotifSecurity").checked = !!prefs.notifSecurity;
+    if ($("prefThemeControl")) {
+      $("prefThemeControl").querySelectorAll("[data-theme-val]").forEach(function (b) {
+        b.classList.toggle("is-active", b.dataset.themeVal === (prefs.themeMode || "system"));
+      });
+    }
+    if ($("prefAccentRow")) {
+      $("prefAccentRow").querySelectorAll("[data-accent]").forEach(function (b) {
+        b.classList.toggle("is-active", b.dataset.accent === (prefs.accent || "violet"));
+      });
+    }
+    if ($("notifPermStatus")) {
+      $("notifPermStatus").textContent = ("Notification" in window) ? Notification.permission : "Unsupported in this browser";
+    }
+    if ($("pwaStandaloneStatus")) {
+      var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+      $("pwaStandaloneStatus").textContent = standalone ? "Installed (Standalone App)" : "Browser tab";
+    }
+    if ($("pwaOnlineStatus")) {
+      $("pwaOnlineStatus").textContent = navigator.onLine ? "Online" : "Offline";
+    }
+    if ($("pwaInstallBtn")) {
+      $("pwaInstallBtn").hidden = !deferredInstall;
+    }
+  }
+
+  function openSettings() {
+    if (!currentProfile) return;
+    showView("settings");
+    settingsAvatar = safeAvatarUrl(currentProfile.avatar_url);
+    settingsCat = "all";
+    if ($("avatarCatTabs")) {
+      $("avatarCatTabs").querySelectorAll(".av-cat").forEach(function (b) {
+        var on = b.dataset.cat === "all";
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+    }
+    if ($("settingsAvatarUrl")) {
+      $("settingsAvatarUrl").value = /^https?:\/\//i.test(currentProfile.avatar_url || "") ? currentProfile.avatar_url : "";
+    }
+    if ($("settingsDisplayName")) $("settingsDisplayName").value = currentProfile.display_name || "";
+    if ($("settingsHandle")) $("settingsHandle").value = currentProfile.handle || "";
+    if ($("settingsPauseToggle")) $("settingsPauseToggle").checked = !!currentProfile.is_paused;
+    var isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+    var pubHref = isLocal ? "/u/?handle=" + encodeURIComponent(currentProfile.handle) : "/Askanything/" + encodeURIComponent(currentProfile.handle);
+    if ($("settingsPreviewPublicBtn")) $("settingsPreviewPublicBtn").href = pubHref;
+    if ($("settingsPublicUrl")) $("settingsPublicUrl").textContent = location.origin + "/Askanything/" + currentProfile.handle;
+    if ($("secAccountEmail")) $("secAccountEmail").textContent = (currentUser && currentUser.email) || "—";
+    if ($("secProviders")) {
+      var provs = (currentUser && currentUser.app_metadata && currentUser.app_metadata.providers) || [];
+      $("secProviders").textContent = provs.length ? provs.join(", ") : "email";
+    }
+    if ($("settingsUploadStatus")) $("settingsUploadStatus").textContent = "";
+    showAlert($("settingsOut"), "", "");
+    setSettingsHandleFeedback("ok", "✓ Your current username", "");
+    refreshSettingsAvatars();
+    syncSettingsControls();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function closeSettings() {
+    showView("inbox");
+  }
+
+  if ($("appSettingsBtn")) $("appSettingsBtn").addEventListener("click", openSettings);
+  if ($("dashEditProfileBtn")) $("dashEditProfileBtn").addEventListener("click", openSettings);
+  if ($("settingsBackBtn")) $("settingsBackBtn").addEventListener("click", closeSettings);
+
+  if ($("settingsAvatarFile")) {
+    $("settingsAvatarFile").addEventListener("change", function () {
+      var file = $("settingsAvatarFile").files && $("settingsAvatarFile").files[0];
+      var st = $("settingsUploadStatus");
+      if (!file) return;
+      if (!/^image\/(png|jpeg|webp)$/i.test(file.type)) {
+        if (st) { st.className = "handle-status err"; st.textContent = "Choose a PNG, JPEG, or WebP image."; }
+        return;
+      }
+      if (file.size > 2 * 1024 * 1024) {
+        if (st) { st.className = "handle-status err"; st.textContent = "Image must be under 2 MB."; }
+        return;
+      }
+      if (st) {
+        st.className = "handle-status err";
+        st.textContent = "Direct file upload requires an avatars Storage bucket in Supabase. Pick a preset below or paste an https:// image URL.";
+      }
+      $("settingsAvatarFile").value = "";
+    });
+  }
+
+  if ($("settingsRemoveAvatarBtn")) {
+    $("settingsRemoveAvatarBtn").addEventListener("click", function () {
+      settingsAvatar = DEFAULT_AVATAR;
+      if ($("settingsAvatarUrl")) $("settingsAvatarUrl").value = "";
+      refreshSettingsAvatars();
+      toast("Avatar reset to default (save to apply)");
+    });
+  }
+
+  if ($("settingsCopyLinkBtn")) {
+    $("settingsCopyLinkBtn").addEventListener("click", function () { $("appCopyBtn").click(); });
+  }
+  if ($("settingsShareLinkBtn")) {
+    $("settingsShareLinkBtn").addEventListener("click", function () { $("appShareBtn").click(); });
+  }
+
+  if ($("avatarCatTabs")) {
+    $("avatarCatTabs").addEventListener("click", function (e) {
+      var btn = e.target.closest(".av-cat");
+      if (!btn) return;
+      settingsCat = btn.dataset.cat || "all";
+      $("avatarCatTabs").querySelectorAll(".av-cat").forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      refreshSettingsAvatars();
+    });
+  }
+
+  if ($("settingsAvatarUrl")) {
+    $("settingsAvatarUrl").addEventListener("input", function () {
+      var val = $("settingsAvatarUrl").value.trim();
+      if (/^https?:\/\//i.test(val)) {
+        settingsAvatar = val;
+        if ($("settingsAvatarPreview")) $("settingsAvatarPreview").src = val;
+      }
+    });
+  }
+
+  if ($("settingsHandle")) {
+    $("settingsHandle").addEventListener("input", function () {
+      clearTimeout(settingsHandleTimer);
+      var val = $("settingsHandle").value;
+      settingsHandleTimer = setTimeout(function () { checkSettingsHandle(val); }, 260);
+    });
+  }
+
+  if ($("settingsHandleSuggest")) {
+    $("settingsHandleSuggest").addEventListener("click", function () {
+      var val = $("settingsHandleSuggest").dataset.val;
+      if (!val || !$("settingsHandle")) return;
+      $("settingsHandle").value = val;
+      checkSettingsHandle(val);
+    });
+  }
+
+  if ($("settingsPauseToggle")) {
+    $("settingsPauseToggle").addEventListener("change", function () {
+      $("appPauseToggle").checked = $("settingsPauseToggle").checked;
+      $("appPauseToggle").dispatchEvent(new Event("change"));
+    });
+  }
+
+  if ($("settingsForm")) {
+    $("settingsForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var sess = getSession();
+      if (!sess || !currentProfile) return;
+      var nextName = ($("settingsDisplayName").value || "").trim();
+      var nextHandle = ($("settingsHandle").value || "").trim().toLowerCase().replace(/^@/, "");
+      var customUrl = ($("settingsAvatarUrl") ? $("settingsAvatarUrl").value : "").trim();
+      var nextAvatar = /^https?:\/\//i.test(customUrl) ? customUrl : safeAvatarUrl(settingsAvatar);
+      var nextPaused = !!$("settingsPauseToggle").checked;
+      if (!nextName) {
+        showAlert($("settingsOut"), "err", "Enter a display name.");
+        return;
+      }
+      $("settingsSaveBtn").disabled = true;
+      showAlert($("settingsOut"), "", "");
+      checkSettingsHandle(nextHandle).then(function (ok) {
+        if (!ok) {
+          showAlert($("settingsOut"), "err", "Please choose an available username.");
+          return;
+        }
+        return fetch(SUPABASE_URL + "/rest/v1/profiles?id=eq." + encodeURIComponent(currentProfile.id), {
+          method: "PATCH",
+          headers: Object.assign({ Prefer: "return=representation" }, authHeaders(sess.access_token)),
+          body: JSON.stringify({
+            display_name: nextName,
+            handle: nextHandle,
+            avatar_url: nextAvatar,
+            is_paused: nextPaused
+          })
+        })
+          .then(function (r) {
+            return r.json().catch(function () { return {}; }).then(function (d) {
+              if (!r.ok) {
+                var msg = (d && (d.message || d.details)) || "";
+                if (r.status === 409 || /duplicate|unique|23505/i.test(msg)) {
+                  throw new Error("That username (@" + nextHandle + ") is already taken.");
+                }
+                throw new Error(msg || "Could not save profile.");
+              }
+              currentProfile = Array.isArray(d) && d[0] ? d[0] : Object.assign({}, currentProfile, {
+                display_name: nextName,
+                handle: nextHandle,
+                avatar_url: nextAvatar,
+                is_paused: nextPaused
+              });
+              enterInbox(sess);
+              showView("settings");
+              if ($("settingsPublicUrl")) $("settingsPublicUrl").textContent = location.origin + "/Askanything/" + currentProfile.handle;
+              showAlert($("settingsOut"), "ok", "Profile saved!");
+              toast("Profile updated");
+            });
+          });
+      })
+        .catch(function (err) {
+          showAlert($("settingsOut"), "err", err && err.message ? err.message : "Could not save profile.");
+        })
+        .then(function () { $("settingsSaveBtn").disabled = !settingsHandleOk; });
+    });
+  }
+
+  // Preferences & Appearance listeners
+  if ($("prefAutoRead")) $("prefAutoRead").addEventListener("change", function () { savePrefs({ autoRead: $("prefAutoRead").checked }); toast("Preference saved"); });
+  if ($("prefConfirmDelete")) $("prefConfirmDelete").addEventListener("change", function () { savePrefs({ confirmDelete: $("prefConfirmDelete").checked }); toast("Preference saved"); });
+  if ($("prefReducedMotion")) $("prefReducedMotion").addEventListener("change", function () { savePrefs({ reducedMotion: $("prefReducedMotion").checked }); toast("Motion preference saved"); });
+  if ($("prefStoryStyle")) $("prefStoryStyle").addEventListener("change", function () { savePrefs({ storyStyle: $("prefStoryStyle").value }); toast("Default Story theme saved"); });
+  if ($("prefFontSize")) $("prefFontSize").addEventListener("change", function () { savePrefs({ fontSize: $("prefFontSize").value }); toast("Font size updated"); });
+  if ($("prefNotifMessages")) $("prefNotifMessages").addEventListener("change", function () { savePrefs({ notifMessages: $("prefNotifMessages").checked }); toast("Saved"); });
+  if ($("prefNotifSecurity")) $("prefNotifSecurity").addEventListener("change", function () { savePrefs({ notifSecurity: $("prefNotifSecurity").checked }); toast("Saved"); });
+
+  if ($("prefThemeControl")) {
+    $("prefThemeControl").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-theme-val]");
+      if (!btn) return;
+      savePrefs({ themeMode: btn.dataset.themeVal });
+      syncSettingsControls();
+      toast("Theme updated");
+    });
+  }
+  if ($("prefAccentRow")) {
+    $("prefAccentRow").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-accent]");
+      if (!btn) return;
+      savePrefs({ accent: btn.dataset.accent });
+      syncSettingsControls();
+      toast("Accent colour updated");
+    });
+  }
+
+  if ($("notifEnableBtn")) {
+    $("notifEnableBtn").addEventListener("click", function () {
+      if (!("Notification" in window)) {
+        toast("Notifications not supported in this browser");
+        return;
+      }
+      Notification.requestPermission().then(function () {
+        syncSettingsControls();
+        toast("Permission: " + Notification.permission);
+      });
+    });
+  }
+
+  if ($("secPasswordForm")) {
+    $("secPasswordForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var sess = getSession();
+      if (!sess) return;
+      var p1 = ($("secNewPassword").value || "");
+      var p2 = ($("secConfirmPassword").value || "");
+      if (p1.length < 6) {
+        showAlert($("secPasswordOut"), "err", "Password must be at least 6 characters.");
+        return;
+      }
+      if (p1 !== p2) {
+        showAlert($("secPasswordOut"), "err", "Passwords do not match.");
+        return;
+      }
+      $("secSavePasswordBtn").disabled = true;
+      showAlert($("secPasswordOut"), "", "");
+      fetch(SUPABASE_URL + "/auth/v1/user", {
+        method: "PUT",
+        headers: authHeaders(sess.access_token),
+        body: JSON.stringify({ password: p1 })
+      })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (d) {
+            if (!r.ok) throw new Error(d.msg || d.error_description || "Could not update password.");
+            $("secNewPassword").value = "";
+            $("secConfirmPassword").value = "";
+            showAlert($("secPasswordOut"), "ok", "Password updated.");
+            toast("Password updated");
+          });
+        })
+        .catch(function (err) {
+          showAlert($("secPasswordOut"), "err", err && err.message ? err.message : "Could not update password.");
+        })
+        .then(function () { $("secSavePasswordBtn").disabled = false; });
+    });
+  }
+
+  if ($("secExportBtn")) {
+    $("secExportBtn").addEventListener("click", function () {
+      if (!currentProfile) return;
+      var payload = {
+        exported_at: new Date().toISOString(),
+        profile: currentProfile,
+        messages: messages
+      };
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "askanythings-" + currentProfile.handle + ".json";
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      toast("Data exported");
+    });
+  }
+
+  if ($("secLogoutBtn")) {
+    $("secLogoutBtn").addEventListener("click", function () {
+      $("appLogoutBtn").click();
+    });
+  }
+
+  window.addEventListener("online", function () { if ($("pwaOnlineStatus")) $("pwaOnlineStatus").textContent = "Online"; });
+  window.addEventListener("offline", function () { if ($("pwaOnlineStatus")) $("pwaOnlineStatus").textContent = "Offline"; });
+
+  if ($("pwaInstallBtn")) {
+    $("pwaInstallBtn").addEventListener("click", function () { $("appInstallBtn").click(); });
+  }
+  if ($("pwaUpdateBtn")) {
+    $("pwaUpdateBtn").addEventListener("click", function () {
+      var st = $("pwaStatusOut");
+      if (!("serviceWorker" in navigator)) {
+        if (st) st.textContent = "Service Worker not supported here.";
+        return;
+      }
+      navigator.serviceWorker.getRegistration().then(function (reg) {
+        if (!reg) {
+          if (st) st.textContent = "No active Service Worker registration found.";
+          return;
+        }
+        return reg.update().then(function () {
+          if (st) {
+            st.className = "handle-status ok";
+            st.textContent = reg.waiting ? "Update ready — reload to apply." : "You’re on the latest version.";
+          }
+        });
+      }).catch(function () {});
+    });
+  }
+  if ($("pwaClearCacheBtn")) {
+    $("pwaClearCacheBtn").addEventListener("click", function () {
+      var st = $("pwaStatusOut");
+      if (!("caches" in window)) {
+        if (st) st.textContent = "Cache Storage API unavailable.";
+        return;
+      }
+      caches.keys().then(function (keys) {
+        return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+      }).then(function () {
+        if (st) {
+          st.className = "handle-status ok";
+          st.textContent = "App cache cleared (your login session and preferences were preserved).";
+        }
+        toast("App cache cleared");
+      }).catch(function () {});
     });
   }
 

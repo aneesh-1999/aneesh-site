@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="../css/askapp.css?v=54">
+<link rel="stylesheet" href="../css/askapp.css?v=56">
 </head>
 <body class="ask-app">
 <div class="wrap">
@@ -30,9 +30,10 @@
     </a>
     <div class="nav-actions">
       <div id="appUserChip" class="user-chip" hidden>
-        <img id="appUserAvatar" src="../icons/icon-192.png" alt="" width="28" height="28">
+        <img id="appUserAvatar" src="../icons/avatars/default.svg" alt="" width="28" height="28">
         <span id="appUserHandle">@user</span>
       </div>
+      <button type="button" id="appSettingsBtn" class="btn sm" hidden>Settings</button>
       <button type="button" id="appThemeBtn" class="btn sm icon-only" aria-label="Switch theme">◐</button>
       <button type="button" id="appInstallBtn" class="btn sm" hidden>Install</button>
       <button type="button" id="appNavSignIn" class="btn sm primary">Sign in</button>
@@ -210,6 +211,10 @@
           <label for="onboardName">Display name</label>
           <input id="onboardName" maxlength="60" placeholder="Your name" required>
         </div>
+        <div class="field">
+          <label>Pick an avatar</label>
+          <div id="onboardAvatarGrid" class="avatar-grid" role="radiogroup" aria-label="Choose your avatar"></div>
+        </div>
         <button type="submit" id="onboardBtn" class="btn primary" style="width:100%">Create my link</button>
         <div id="onboardOut" role="status" aria-live="polite"></div>
       </form>
@@ -217,9 +222,15 @@
 
     <!-- Creator Dashboard -->
     <section id="appInboxView" class="dash-wrap" hidden>
-      <div class="dash-welcome">
-        <h1>Your inbox, your little mystery.</h1>
-        <p>Signed in as <strong id="appHandleTitle">@handle</strong></p>
+      <div class="dash-profile-bar">
+        <div class="dash-profile-left">
+          <img id="dashAvatarImg" class="dash-avatar" src="../icons/avatars/default.svg" alt="Your avatar" width="60" height="60">
+          <div class="dash-welcome">
+            <h1>Your inbox, your little mystery.</h1>
+            <p><strong id="dashDisplayName">Creator</strong> · <span id="appHandleTitle">@handle</span></p>
+          </div>
+        </div>
+        <button type="button" id="dashEditProfileBtn" class="btn sm">Edit profile &amp; avatar</button>
       </div>
 
       <div class="dash-share">
@@ -242,7 +253,278 @@
         <div class="stat-card"><strong id="appStatUnread">0</strong><span>Unread messages</span></div>
       </div>
 
+      <div class="inbox-toolbar">
+        <div class="inbox-filters" id="inboxFilterBar" role="tablist" aria-label="Filter messages">
+          <button type="button" class="av-cat is-active" data-filter="all" role="tab" aria-selected="true">All</button>
+          <button type="button" class="av-cat" data-filter="unread" role="tab" aria-selected="false">Unread</button>
+          <button type="button" class="av-cat" data-filter="archived" role="tab" aria-selected="false">Archived</button>
+        </div>
+        <button type="button" id="inboxMarkAllReadBtn" class="btn sm">Mark all read</button>
+      </div>
+
       <div id="appMsgList" class="inbox-list"></div>
+    </section>
+
+    <!-- Full Grouped Settings & Profile View -->
+    <section id="appSettingsView" class="settings-shell" hidden>
+      <div class="settings-top-bar">
+        <button type="button" id="settingsBackBtn" class="btn sm">← Back to Inbox</button>
+        <div>
+          <h1 style="font:700 clamp(1.5rem,3vw,2rem)/1.1 var(--display);margin:0">Settings &amp; Profile</h1>
+          <p style="margin:.15rem 0 0;color:var(--soft);font-size:.9rem">Manage your public link, preferences, appearance, security, and app.</p>
+        </div>
+      </div>
+
+      <div class="settings-layout">
+        <nav class="settings-nav" aria-label="Settings sections">
+          <a href="#sec-profile" class="s-nav-item is-active"><span>👤</span> Profile</a>
+          <a href="#sec-messages" class="s-nav-item"><span>💬</span> Messages</a>
+          <a href="#sec-appearance" class="s-nav-item"><span>🎨</span> Appearance</a>
+          <a href="#sec-notifications" class="s-nav-item"><span>🔔</span> Notifications</a>
+          <a href="#sec-security" class="s-nav-item"><span>🔒</span> Privacy &amp; Security</a>
+          <a href="#sec-pwa" class="s-nav-item"><span>📱</span> App &amp; PWA</a>
+        </nav>
+
+        <div class="settings-cards">
+          <!-- 1. Profile Management -->
+          <article class="s-card" id="sec-profile">
+            <div class="s-card-head">
+              <h2>Profile</h2>
+              <p>Customize how people see you when they open your link.</p>
+            </div>
+            <form id="settingsForm" novalidate>
+              <div class="settings-avatar-head">
+                <img id="settingsAvatarPreview" class="dash-avatar" src="../icons/avatars/default.svg" alt="Selected avatar" width="68" height="68">
+                <div class="settings-avatar-actions">
+                  <div style="font:700 1rem var(--display)">Profile avatar</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.4rem">
+                    <label class="btn sm" for="settingsAvatarFile" style="cursor:pointer">Upload photo</label>
+                    <input id="settingsAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+                    <button type="button" id="settingsRemoveAvatarBtn" class="btn sm">Reset to default</button>
+                    <a id="settingsPreviewPublicBtn" class="btn sm" href="#" target="_blank" rel="noopener">Preview page ↗</a>
+                  </div>
+                </div>
+              </div>
+              <div id="settingsUploadStatus" class="handle-status" role="status" aria-live="polite"></div>
+
+              <div class="avatar-cats" id="avatarCatTabs" role="tablist" aria-label="Avatar categories">
+                <button type="button" class="av-cat is-active" data-cat="all" role="tab" aria-selected="true">All</button>
+                <button type="button" class="av-cat" data-cat="animals" role="tab" aria-selected="false">Animals</button>
+                <button type="button" class="av-cat" data-cat="humans" role="tab" aria-selected="false">Humans</button>
+                <button type="button" class="av-cat" data-cat="anime" role="tab" aria-selected="false">Anime</button>
+                <button type="button" class="av-cat" data-cat="fun" role="tab" aria-selected="false">Default &amp; Fun</button>
+              </div>
+              <div id="settingsAvatarGrid" class="avatar-grid" role="radiogroup" aria-label="Avatar choices"></div>
+
+              <div class="field" style="margin-top:.85rem">
+                <label for="settingsAvatarUrl">Or custom image URL (https://)</label>
+                <input id="settingsAvatarUrl" type="url" placeholder="https://...">
+              </div>
+
+              <div class="studio-row">
+                <div class="field">
+                  <label for="settingsDisplayName">Display name</label>
+                  <input id="settingsDisplayName" maxlength="60" required>
+                </div>
+                <div class="field">
+                  <label for="settingsHandle">Unique username (a-z, 0-9, _)</label>
+                  <input id="settingsHandle" maxlength="24" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+                  <div id="settingsHandleStatus" class="handle-status" role="status" aria-live="polite"></div>
+                  <button type="button" id="settingsHandleSuggest" class="handle-suggest" hidden></button>
+                </div>
+              </div>
+
+              <div class="s-share-strip">
+                <span class="s-share-url" id="settingsPublicUrl">https://anishdallakoti.com.np/Askanything/handle</span>
+                <div style="display:flex;gap:.45rem;flex-wrap:wrap">
+                  <button type="button" id="settingsCopyLinkBtn" class="btn sm">Copy</button>
+                  <button type="button" id="settingsShareLinkBtn" class="btn sm">Share</button>
+                </div>
+              </div>
+
+              <div class="s-info-note">Personal bio is not yet stored in the <code>profiles</code> table (backend migration required).</div>
+              <div id="settingsOut" role="status" aria-live="polite"></div>
+              <div style="display:flex;justify-content:flex-end;margin-top:.85rem">
+                <button type="submit" id="settingsSaveBtn" class="btn primary sm">Save profile</button>
+              </div>
+            </form>
+          </article>
+
+          <!-- 2. Message Preferences -->
+          <article class="s-card" id="sec-messages">
+            <div class="s-card-head">
+              <h2>Messages</h2>
+              <p>Control incoming messages and how your inbox behaves.</p>
+            </div>
+            <label class="switch-row">
+              <span>Pause receiving anonymous messages</span>
+              <input type="checkbox" id="settingsPauseToggle">
+            </label>
+            <label class="switch-row">
+              <span>Auto-mark message as read when opening Story Studio</span>
+              <input type="checkbox" id="prefAutoRead">
+            </label>
+            <label class="switch-row">
+              <span>Confirm before deleting a message</span>
+              <input type="checkbox" id="prefConfirmDelete">
+            </label>
+            <div class="s-row-action">
+              <div>
+                <strong>Inbox quick actions</strong>
+                <div class="s-muted">Mark all unread messages as read in one tap.</div>
+              </div>
+              <button type="button" id="settingsMarkAllReadBtn" class="btn sm">Mark all read</button>
+            </div>
+            <div class="s-info-note">Server-side per-creator word filtering &amp; sender blocking require adding <code>blocked_words</code> to <code>profiles</code> and updating <code>send-message</code>.</div>
+          </article>
+
+          <!-- 3. Appearance -->
+          <article class="s-card" id="sec-appearance">
+            <div class="s-card-head">
+              <h2>Appearance</h2>
+              <p>Personalize theme, accent colour, Story card style, and typography on this device.</p>
+            </div>
+            <div class="field">
+              <label>Theme mode</label>
+              <div class="seg-control" id="prefThemeControl" role="radiogroup" aria-label="Theme mode">
+                <button type="button" class="seg-btn" data-theme-val="light">☀️ Light</button>
+                <button type="button" class="seg-btn" data-theme-val="dark">🌙 Dark</button>
+                <button type="button" class="seg-btn" data-theme-val="system">💻 System</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Accent colour</label>
+              <div class="accent-row" id="prefAccentRow">
+                <button type="button" class="accent-swatch" data-accent="violet" style="background:#7c3aed" aria-label="Violet"></button>
+                <button type="button" class="accent-swatch" data-accent="pink" style="background:#ec1187" aria-label="Pink"></button>
+                <button type="button" class="accent-swatch" data-accent="blue" style="background:#2563eb" aria-label="Blue"></button>
+                <button type="button" class="accent-swatch" data-accent="teal" style="background:#0d9488" aria-label="Teal"></button>
+                <button type="button" class="accent-swatch" data-accent="orange" style="background:#f97316" aria-label="Orange"></button>
+              </div>
+            </div>
+            <div class="studio-row">
+              <div class="field">
+                <label for="prefStoryStyle">Default Story card theme</label>
+                <select id="prefStoryStyle">
+                  <option value="sunset">Sunset</option>
+                  <option value="bubblegum">Bubblegum</option>
+                  <option value="neon">Neon night</option>
+                  <option value="ocean">Ocean</option>
+                  <option value="fire">Fire</option>
+                  <option value="mint">Mint</option>
+                  <option value="grape">Grape</option>
+                  <option value="bw">B&amp;W minimal</option>
+                  <option value="polaroid">Polaroid</option>
+                  <option value="chat">Chat bubble</option>
+                  <option value="paper">Paper note</option>
+                  <option value="retro">Retro grid</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="prefFontSize">Font size</label>
+                <select id="prefFontSize">
+                  <option value="small">Compact (15px)</option>
+                  <option value="default">Default (16px)</option>
+                  <option value="large">Large (17.5px)</option>
+                </select>
+              </div>
+            </div>
+            <label class="switch-row">
+              <span>Reduced motion (disable UI animations)</span>
+              <input type="checkbox" id="prefReducedMotion">
+            </label>
+          </article>
+
+          <!-- 4. Notifications -->
+          <article class="s-card" id="sec-notifications">
+            <div class="s-card-head">
+              <h2>Notifications</h2>
+              <p>Browser permission is only requested when you click Enable.</p>
+            </div>
+            <div class="s-row-action">
+              <div>
+                <strong>Browser notifications</strong>
+                <div class="s-muted">Status: <span id="notifPermStatus">Checking…</span></div>
+              </div>
+              <button type="button" id="notifEnableBtn" class="btn sm primary">Enable</button>
+            </div>
+            <label class="switch-row">
+              <span>New message alerts (when inbox is open)</span>
+              <input type="checkbox" id="prefNotifMessages">
+            </label>
+            <label class="switch-row">
+              <span>Security &amp; account alerts</span>
+              <input type="checkbox" id="prefNotifSecurity">
+            </label>
+            <div class="s-info-note">Background Web Push &amp; email notifications require server-side push subscriptions / email webhooks.</div>
+          </article>
+
+          <!-- 5. Privacy & Security -->
+          <article class="s-card" id="sec-security">
+            <div class="s-card-head">
+              <h2>Privacy &amp; Security</h2>
+              <p>Manage your login details, connected accounts, and data.</p>
+            </div>
+            <div class="s-kv-list">
+              <div class="s-kv"><span>Account email</span><strong id="secAccountEmail">—</strong></div>
+              <div class="s-kv"><span>Sign-in provider</span><strong id="secProviders">—</strong></div>
+            </div>
+
+            <form id="secPasswordForm" class="s-subform" novalidate>
+              <div style="font:700 .95rem var(--display);margin-bottom:.6rem">Change password</div>
+              <div class="studio-row">
+                <div class="field">
+                  <label for="secNewPassword">New password (6+ chars)</label>
+                  <input id="secNewPassword" type="password" minlength="6" autocomplete="new-password" placeholder="••••••••">
+                </div>
+                <div class="field">
+                  <label for="secConfirmPassword">Confirm password</label>
+                  <input id="secConfirmPassword" type="password" minlength="6" autocomplete="new-password" placeholder="••••••••">
+                </div>
+              </div>
+              <button type="submit" id="secSavePasswordBtn" class="btn sm">Update password</button>
+              <div id="secPasswordOut" role="status" aria-live="polite"></div>
+            </form>
+
+            <div class="s-row-action">
+              <div>
+                <strong>Export my data</strong>
+                <div class="s-muted">Download your profile and all messages as JSON.</div>
+              </div>
+              <button type="button" id="secExportBtn" class="btn sm">Export JSON</button>
+            </div>
+
+            <div class="s-row-action">
+              <div>
+                <strong>Sign out</strong>
+                <div class="s-muted">Sign out of Ask Anythings on this device.</div>
+              </div>
+              <button type="button" id="secLogoutBtn" class="btn danger sm">Sign out</button>
+            </div>
+
+            <div class="s-info-note">Account deletion &amp; multi-device session revocation require a server-side <code>service_role</code> Edge Function.</div>
+          </article>
+
+          <!-- 6. App & PWA -->
+          <article class="s-card" id="sec-pwa">
+            <div class="s-card-head">
+              <h2>App &amp; PWA</h2>
+              <p>Installation, connectivity, version, and local cache controls.</p>
+            </div>
+            <div class="s-kv-list">
+              <div class="s-kv"><span>Mode</span><strong id="pwaStandaloneStatus">Browser tab</strong></div>
+              <div class="s-kv"><span>Connection</span><strong id="pwaOnlineStatus">Online</strong></div>
+              <div class="s-kv"><span>App version</span><strong>Ask Anythings · v56</strong></div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.85rem">
+              <button type="button" id="pwaInstallBtn" class="btn primary sm" hidden>Install app</button>
+              <button type="button" id="pwaUpdateBtn" class="btn sm">Check for updates</button>
+              <button type="button" id="pwaClearCacheBtn" class="btn sm">Clear app cache</button>
+            </div>
+            <div id="pwaStatusOut" class="handle-status" role="status" aria-live="polite" style="margin-top:.55rem"></div>
+          </article>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -327,8 +609,8 @@
   </div>
 </div>
 
-<script data-cfasync="false" src="../js/config.js?v=54" defer></script>
-<script data-cfasync="false" src="../js/studio.js?v=54" defer></script>
-<script data-cfasync="false" src="../js/app.js?v=54" defer></script>
+<script data-cfasync="false" src="../js/config.js?v=56" defer></script>
+<script data-cfasync="false" src="../js/studio.js?v=56" defer></script>
+<script data-cfasync="false" src="../js/app.js?v=56" defer></script>
 </body>
 </html>

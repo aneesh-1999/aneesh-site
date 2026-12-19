@@ -280,8 +280,12 @@
           }
           document.title = "Ask " + prof.display_name + " Anything – @" + prof.handle;
           if ($("handleName")) $("handleName").textContent = "@" + prof.handle;
-          if ($("avatarImg") && prof.avatar_url && /^https?:\/\//i.test(prof.avatar_url)) {
-            $("avatarImg").src = prof.avatar_url;
+          if ($("avatarImg")) {
+            if (prof.avatar_url && /^(\/icons\/avatars\/[a-z0-9-]+\.svg|https?:\/\/)/i.test(prof.avatar_url)) {
+              $("avatarImg").src = prof.avatar_url;
+            } else {
+              $("avatarImg").src = "/icons/avatars/default.svg";
+            }
           }
           if (prof.is_paused) {
             if ($("formView")) $("formView").hidden = true;

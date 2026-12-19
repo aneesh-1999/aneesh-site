@@ -369,6 +369,12 @@
 
   window.ReplyPhotoStudio = {
     open: function (msg, draftReply, footerText) {
+      try {
+        var prefs = JSON.parse(localStorage.getItem("aaa_prefs") || "{}");
+        if (prefs.storyStyle && getStyle(prefs.storyStyle)) {
+          state.styleId = prefs.storyStyle;
+        }
+      } catch (e) {}
       buildStyleButtons();
       bindControls();
       state.msg = msg;
