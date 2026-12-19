@@ -13,7 +13,8 @@
 <meta name="twitter:description" content="Born in Chitwan, Nepal, and curious about everything. I build apps, take photos of everyday things, and keep a soft spot for old songs.">
 <meta name="twitter:image" content="https://anishdallakoti.com.np/og.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e0c14">
+<meta name="theme-color" content="#0c0a12">
+<script data-cfasync="false">document.documentElement.className += " js";try{var sv=localStorage.getItem("theme");if(sv)document.documentElement.setAttribute("data-theme",sv);}catch(e){}</script>
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -21,124 +22,134 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&family=Noto+Sans+Devanagari:wght@600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&family=Noto+Sans+Devanagari:wght@600&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/styles.css?v=27">
+<link rel="stylesheet" href="css/styles.css?v=28">
 </head>
 <body>
+<nav class="nav" aria-label="Main">
+  <a href="#work">Work</a>
+  <a href="#story">Story</a>
+  <a href="#contact">Contact</a>
+  <a class="cta" href="aaa/">Ask me</a>
+  <button class="tg" id="tg" type="button" aria-label="Switch light or dark theme">◐</button>
+</nav>
 <div class="wrap">
-<header>
-  <a class="logo" href="#top">Aneesh Dallakoti</a>
-  <nav aria-label="Main"><a href="#apps">Apps</a><a href="#story">Story</a><a href="now/">Now</a><a href="#ask">Contact</a></nav>
-</header>
 <main id="top">
   <div class="hero">
-    <a class="now-pill" id="nowPill" href="now/">
-      <span class="now-dot" aria-hidden="true"></span>
-      <span class="now-label">Currently</span>
-      <span class="now-text" id="nowText">Working on my website</span>
-    </a>
     <h1>नमस्ते,<br>I’m Aneesh.</h1>
     <p class="lead">Born in Chitwan, Nepal, and curious about everything. I build apps, take photos of everyday things, and keep a soft spot for old songs.</p>
-    <div class="btns"><a class="btn primary" href="aaa/#ask">Ask me anything</a><a class="btn" href="#apps">See what I’ve built</a></div>
+    <div class="chips">
+      <span class="pill">Self-taught developer</span>
+      <span class="pill">UI/UX designer</span>
+      <span class="pill">iOS · macOS · Android · Web</span>
+    </div>
+    <div class="btns">
+      <a class="btn primary" href="#work">See what I’ve built</a>
+      <a class="btn" href="aaa/#ask">Ask me anything</a>
+    </div>
   </div>
 
-  <section class="sec" id="apps">
-    <h2>What I’ve built</h2>
-    <div>
-      <article class="app app-sur">
-        <div class="app-head">
-          <img class="app-icon" src="icons/sur-music.png" alt="Sur Music logo" width="50" height="50" loading="lazy" decoding="async">
-          <div>
-            <h3>Sur Music <span class="tag">iOS</span><span class="tag">macOS</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></h3>
-          </div>
+  <section id="now">
+    <div class="now rv">
+      <div class="now-h"><span class="dot" aria-hidden="true"></span>Right now</div>
+      <dl>
+        <div><dt>Building</dt><dd id="nowText" data-now="building">Leftovers for iOS, and this website.</dd></div>
+        <div><dt>Learning</dt><dd data-now="learning">Full-stack development.</dd></div>
+        <div><dt>Listening to</dt><dd data-now="listening">Old classic songs.</dd></div>
+      </dl>
+      <div class="now-foot">
+        <small data-now="updated">Updated December 2026</small>
+        <a class="now-link" href="now/">Live status &amp; polls →</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="work">
+    <h2 class="rv">What I’ve built</h2>
+    <div class="bento">
+      <article class="t music s3 rv">
+        <h3>Sur Music</h3>
+        <span class="tag">iOS</span><span class="tag">macOS</span>
+        <p class="tl">A native SwiftUI &amp; Liquid Glass music player for iPhone and Mac — with synced lyrics, music videos, 10-band EQ, and stats.</p>
+        <div class="t-links">
+          <a class="l" href="https://aneesh-1999.github.io/sur-music/" target="_blank" rel="noopener">Website</a>
+          <a class="l" href="https://github.com/aneesh-1999/sur-music" target="_blank" rel="noopener">Mac code</a>
+          <a class="l" href="https://github.com/aneesh-1999/sur-music-ios" target="_blank" rel="noopener">iOS code</a>
         </div>
-        <p>A native SwiftUI &amp; Liquid Glass music player for iPhone and Mac — featuring word-by-word karaoke lyrics, synced music videos, 10-band EQ, crossfade, and listening stats.</p>
-        <div class="links"><a class="btn-sm primary" href="https://aneesh-1999.github.io/sur-music/" target="_blank" rel="noopener">Website</a><a href="https://github.com/aneesh-1999/sur-music" target="_blank" rel="noopener">Mac source code</a><a href="https://github.com/aneesh-1999/sur-music-ios" target="_blank" rel="noopener">iOS source code</a></div>
+        <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </article>
-      <article class="app app-leftovers">
-        <div class="app-head">
-          <img class="app-icon" src="icons/leftovers.svg" alt="Leftovers logo" width="50" height="50" loading="lazy" decoding="async">
-          <div>
-            <h3>Leftovers <span class="tag">Android</span><span class="tag">iOS</span><svg class="fin-spark" width="38" height="18" viewBox="0 0 38 18" fill="none" aria-hidden="true"><path class="fin-line" d="M2 14 C8 14, 10 8, 16 9 C22 10, 25 4, 34 3" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round"/><circle class="fin-dot" cx="34" cy="3" r="2.6" fill="#2dd4bf"/></svg></h3>
-          </div>
+      <article class="t left s3 rv">
+        <h3>Leftovers</h3>
+        <span class="tag">Android</span><span class="tag">iOS</span>
+        <p class="tl">A personal finance and household app that tells you what’s safe to spend today. Built with Kotlin for Android, and native iOS in progress.</p>
+        <div class="t-links">
+          <a class="l" href="https://github.com/aneesh-1999/Leftovers/releases/download/v1.8.7/Leftovers-1.8.7-release.apk" target="_blank" rel="noopener">Download now</a>
+          <a class="l" href="https://github.com/aneesh-1999/Leftovers" target="_blank" rel="noopener">Source code</a>
         </div>
-        <p>A daily personal finance and expense tracker that tells you what’s safe to spend today — with cloud sync, room expenses, subscriptions, and accounts. Built with Kotlin for Android, and native iOS in progress.</p>
-        <div class="links"><a class="btn-sm primary" href="https://github.com/aneesh-1999/Leftovers/releases/download/v1.8.7/Leftovers-1.8.7-release.apk" target="_blank" rel="noopener">Download now</a><a href="https://github.com/aneesh-1999/Leftovers" target="_blank" rel="noopener">Source code</a></div>
+        <div class="ring" aria-hidden="true"></div>
       </article>
-      <article class="app"><h3>Next up <span class="tag">Web</span><span class="tag">Mobile</span></h3>
-        <p>More finance tools and web apps. My goal is that every one of them is free to use.</p>
-        <div class="links"><a href="https://github.com/aneesh-1999" target="_blank" rel="noopener">Follow on GitHub</a></div></article>
+      <article class="t mini s2 rv">
+        <h3>Next up</h3>
+        <p>More finance tools and web apps. Every one aims to be free.</p>
+        <a class="l" style="color:var(--accent)" href="https://github.com/aneesh-1999" target="_blank" rel="noopener">Follow on GitHub</a>
+      </article>
+      <article class="t s4 rv">
+        <h3>Off the clock</h3>
+        <div class="int">
+          <div><b>Exploring</b><p>Hidden spots and landmarks.</p></div>
+          <div><b>Photography</b><p>Small details of daily life.</p></div>
+          <div><b>Classic music</b><p>Old songs and acoustic tracks.</p></div>
+        </div>
+        <p class="quote">“Sometimes I want to know everything but not perfect in a single thing.”</p>
+      </article>
     </div>
   </section>
 
-  <section class="sec" id="story">
-    <h2>My story</h2>
-    <div>
-      <ul class="tl">
-        <li><time>1999</time><div><b>Born in Nepal</b><p>Where my curiosity and my open-minded, try-everything spirit began.</p></div></li>
-      </ul>
-      <details class="story-details">
-        <summary class="story-toggle"><span class="story-open-lbl">See more</span><span class="story-close-lbl">Show less</span></summary>
-        <ul class="tl tl-more">
-          <li><time>Over the years</time><div><b>Our family furniture business</b><p>Accounting and sales, stock and delivery, and leading the workshop artisans. I saw every step, from raw wood to a finished room.</p></div></li>
-          <li><time>2021–2025</time><div><b>Branch Manager, Lubrixis Engine Oil</b><p>Ran the Chitwan branch: customers, team, logistics and results.</p></div></li>
-          <li><time>Today</time><div><b>IT Assistant</b><p>Fixing systems, supporting hardware and software, and teaching myself full-stack development on the side.</p></div></li>
-        </ul>
-      </details>
+  <section id="tools">
+    <h2 class="rv">What I work with</h2>
+    <div class="tools rv">
+      <span class="pill">iOS apps</span>
+      <span class="pill">macOS apps</span>
+      <span class="pill">Apple Watch</span>
+      <span class="pill">Android with Kotlin</span>
+      <span class="pill">Websites and PWAs</span>
+      <span class="pill">UI and UX design</span>
     </div>
   </section>
 
-  <section class="sec" id="off">
-    <h2>Off the clock</h2>
-    <div>
-      <div class="three">
-        <div><b>Exploring</b><p>Hidden spots, local landmarks and landscapes.</p></div>
-        <div><b>Photography</b><p>Small details, shapes and scenes from daily life.</p></div>
-        <div><b>Classic music</b><p>Nostalgic melodies, old songs and acoustic tracks.</p></div>
-      </div>
-      <blockquote>“Sometimes I want to know everything but not perfect in a single thing.”</blockquote>
-    </div>
+  <section id="ask">
+    <a class="aaa rv" href="aaa/">
+      <span class="em" aria-hidden="true">💬</span>
+      <h2>Ask Aneesh Anything</h2>
+      <p>Questions, confessions, roasts and honest feedback. Send it anonymously and I’ll answer.</p>
+      <span class="go">Open the page →</span>
+    </a>
   </section>
 
-  <section class="sec" id="ask">
-    <h2>Contact me</h2>
-    <div>
-      <p class="lead" style="margin-top:0">Have a project, a collaboration idea or an IT problem? Send me a direct message below. (For anonymous questions or roasts, <a href="aaa/">open Ask Aneesh Anything</a>.)</p>
-      <div class="card">
-        <div class="card-head"><div class="avatar"><img src="https://avatars.githubusercontent.com/u/105485477?v=4" alt="Aneesh Dallakoti" width="42" height="42" loading="lazy" decoding="async"></div><div><b>Contact me</b><span>A direct message. Add your email if you want a reply.</span></div></div>
-        <form id="f" novalidate>
-          <div class="hp"><label>Leave this empty<input id="hp" tabindex="-1" autocomplete="off"></label></div>
-          <div id="contactFields">
-            <div class="field"><label for="name">Your name</label><input id="name" autocomplete="name"></div>
-            <div class="field"><label for="email">Your email</label><input id="email" type="email" autocomplete="email"></div>
-            <div class="field"><label for="subject">Subject</label><input id="subject"></div>
-          </div>
-          <div class="field"><label for="body">Your message</label><textarea id="body" maxlength="1000" placeholder="Hi Aneesh, let’s talk about…"></textarea><div class="count"><span id="n">0</span>/1000</div></div>
-          <div id="turnstile" class="field"></div>
-          <button class="send" id="send" type="submit">Send message</button>
-          <div id="out" role="status" aria-live="polite"></div>
-          <p class="note">Your details are only used to reply to you.</p>
-        </form>
-      </div>
-    </div>
+  <section id="story">
+    <h2 class="rv">My story</h2>
+    <ul class="story">
+      <li class="rv"><time>1999</time><div><b>Born in Nepal</b><p>Where my curiosity and my try-everything spirit began.</p></div></li>
+      <li class="rv"><time>Over the years</time><div><b>Our family furniture business</b><p>Accounting and sales, stock and delivery, and leading the workshop artisans. I saw every step, from raw wood to a finished room.</p></div></li>
+      <li class="rv"><time>2021–2025</time><div><b>Branch Manager, Lubrixis Engine Oil</b><p>Ran the Chitwan branch: customers, team, logistics and results.</p></div></li>
+      <li class="rv"><time>Today</time><div><b>IT Assistant</b><p>Fixing systems, supporting hardware and software, and teaching myself full-stack development on the side.</p></div></li>
+    </ul>
   </section>
 
-  <section class="sec contact" id="contact">
-    <h2>Say hello</h2>
-    <div>
-      <p>Have a project, a collaboration idea or an IT problem? Pick whatever is easiest.</p>
-      <div class="row">
-        <a class="btn primary" href="mailto:work.anishdallakoti@gmail.com">Email me</a>
-        <a class="btn" href="https://wa.me/9779865236409" target="_blank" rel="noopener">WhatsApp</a>
-        <a class="btn" href="https://www.instagram.com/iam_aneesh.d/" target="_blank" rel="noopener">Instagram</a>
-        <a class="btn" href="https://www.snapchat.com/add/aneesh_dc" target="_blank" rel="noopener">Snapchat</a>
-        <a class="btn" href="https://github.com/aneesh-1999" target="_blank" rel="noopener">GitHub</a>
-      </div>
+  <section class="contact" id="contact">
+    <h2 class="rv">Say hello</h2>
+    <p>Have a project, a collaboration idea or a problem to solve? Pick whatever is easiest, or <a href="aaa/#contact">send a direct message</a>.</p>
+    <div class="row">
+      <a class="btn primary" href="mailto:work.anishdallakoti@gmail.com">Email me</a>
+      <a class="btn" href="https://wa.me/9779865236409" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="btn" href="https://www.instagram.com/iam_aneesh.d/" target="_blank" rel="noopener">Instagram</a>
+      <a class="btn" href="https://www.snapchat.com/add/aneesh_dc" target="_blank" rel="noopener">Snapchat</a>
+      <a class="btn" href="https://github.com/aneesh-1999" target="_blank" rel="noopener">GitHub</a>
     </div>
   </section>
 </main>
 <footer>© 2026 Aneesh Dallakoti. · <a href="privacy.html">Privacy</a></footer>
 </div>
-<script data-cfasync="false" src="js/config.js?v=27" defer></script>
-<script data-cfasync="false" src="js/main.js?v=27" defer></script>
+<script data-cfasync="false" src="js/config.js?v=28" defer></script>
+<script data-cfasync="false" src="js/main.js?v=28" defer></script>
 </body>
 </html>

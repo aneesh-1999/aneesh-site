@@ -129,7 +129,7 @@
   function chips() {
     var m = MODES[mode];
     var c = $("chips");
-    c.innerHTML = "";
+    c.replaceChildren();
     pick(m.chips, 4).forEach(function (t) {
       var b = document.createElement("button");
       b.type = "button";
@@ -155,7 +155,7 @@
   function floaties() {
     var m = MODES[mode];
     var f = $("fl");
-    f.innerHTML = "";
+    f.replaceChildren();
     for (var i = 0; i < 12; i++) {
       var s = document.createElement("span");
       s.className = "fl";
@@ -216,7 +216,7 @@
     setText("note", m.anon
       ? "Anonymous. I never see your name or your IP. Keep it fun, keep it real."
       : "Your email is only used to reply to you.");
-    if ($("out")) $("out").innerHTML = "";
+    if ($("out")) $("out").replaceChildren();
     if ($("done")) $("done").hidden = true;
     if ($("formView")) $("formView").hidden = false;
     if ($("bub")) $("bub").classList.remove("fly");
@@ -235,7 +235,7 @@
   var turnstileLoading = false;
   function renderTurnstile() {
     var el = $("turnstile");
-    if (!el || !TURNSTILE_SITE_KEY || !window.turnstile || turnstileWidgetId !== null) return;
+    if (!el || !TURNSTILE_SITE_KEY || !window.turnstile || typeof window.turnstile.render !== "function" || turnstileWidgetId !== null) return;
     turnstileWidgetId = window.turnstile.render(el, {
       sitekey: TURNSTILE_SITE_KEY,
       theme: document.documentElement.dataset.theme || "auto",
@@ -245,7 +245,7 @@
     });
   }
   function loadTurnstile() {
-    if (!TURNSTILE_SITE_KEY || window.turnstile) { renderTurnstile(); return; }
+    if (!TURNSTILE_SITE_KEY || (window.turnstile && typeof window.turnstile.render === "function")) { renderTurnstile(); return; }
     if (turnstileLoading) return;
     turnstileLoading = true;
     var s = document.createElement("script");
@@ -331,8 +331,10 @@
   }
 
   function show(t) {
-    $("out").innerHTML = '<div class="msg"></div>';
-    $("out").firstChild.textContent = t;
+    var msg = document.createElement("div");
+    msg.className = "msg";
+    msg.textContent = t;
+    $("out").replaceChildren(msg);
   }
 
   function isRateLimited() {
@@ -435,6 +437,10 @@
   });
 
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("../sw.js").catch(function () {});
+    window.addEventListener("load", function () {
+      setTimeout(function () {
+        navigator.serviceWorker.register("../sw.js").catch(function () {});
+      }, 1500);
+    });
   }
 })();

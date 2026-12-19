@@ -95,7 +95,7 @@ body {
   z-index: 2;
   max-width: 30rem;
   margin: 0 auto;
-  padding: 1rem 1.1rem 4rem;
+  padding: 1rem max(1.1rem, env(safe-area-inset-right, 0px)) 4rem max(1.1rem, env(safe-area-inset-left, 0px));
   text-align: center;
 }
 
@@ -409,6 +409,9 @@ canvas {
 }
 
 .foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: #ffffff;
   font-weight: 600;
 }
