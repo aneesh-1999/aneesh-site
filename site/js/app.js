@@ -1063,6 +1063,15 @@
   if ($("appSettingsBtn")) $("appSettingsBtn").addEventListener("click", openSettings);
   if ($("dashEditProfileBtn")) $("dashEditProfileBtn").addEventListener("click", openSettings);
   if ($("settingsBackBtn")) $("settingsBackBtn").addEventListener("click", closeSettings);
+  if ($("settingsNav")) {
+    $("settingsNav").addEventListener("click", function (e) {
+      var link = e.target.closest(".s-nav-item");
+      if (!link) return;
+      $("settingsNav").querySelectorAll(".s-nav-item").forEach(function (a) {
+        a.classList.toggle("is-active", a === link);
+      });
+    });
+  }
   if ($("appBottomNav")) {
     $("appBottomNav").addEventListener("click", function (e) {
       var btn = e.target.closest("[data-bnav]");
