@@ -9,7 +9,7 @@ const CORS_HEADERS = {
 };
 
 const VALID_CATEGORIES = new Set(["ask", "roast", "feedback", "contact"]);
-const MAX_PER_HOUR = 5;
+const MAX_PER_HOUR = 25;
 
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {

@@ -369,20 +369,22 @@
       ? "/u/?handle=" + encodeURIComponent(currentProfile.handle)
       : "/Askanything/" + encodeURIComponent(currentProfile.handle);
     $("appPauseToggle").checked = !!currentProfile.is_paused;
+    messages = [];
     loadMessages(sess);
     if ("Notification" in window && Notification.permission === "granted") {
       subscribeCreatorPush();
     }
     clearInterval(pollTimer);
+    var pollOwnerId = currentProfile.id;
     pollTimer = setInterval(function () {
       var s = getSession();
-      if (!s || !currentProfile) return;
-      fetch(SUPABASE_URL + "/rest/v1/messages?recipient_id=eq." + encodeURIComponent(currentProfile.id) + "&select=*&order=created_at.desc", {
+      if (!s || !currentProfile || currentProfile.id !== pollOwnerId) return;
+      fetch(SUPABASE_URL + "/rest/v1/messages?recipient_id=eq." + encodeURIComponent(pollOwnerId) + "&select=*&order=created_at.desc", {
         headers: authHeaders(s.access_token)
       })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (rows) {
-          if (!Array.isArray(rows)) return;
+          if (!Array.isArray(rows) || !currentProfile || currentProfile.id !== pollOwnerId) return;
           if (rows.length > messages.length && messages.length >= 0) {
             var newest = rows[0];
             var wasPresent = messages.some(function (m) { return m.id === newest.id; });
@@ -419,16 +421,22 @@
   function loadMessages(sess) {
     var s = sess || getSession();
     if (!s || !currentProfile) return;
+    var targetId = currentProfile.id;
+    messages = [];
     showSkeletons();
-    fetch(SUPABASE_URL + "/rest/v1/messages?recipient_id=eq." + encodeURIComponent(currentProfile.id) + "&select=*&order=created_at.desc", {
+    fetch(SUPABASE_URL + "/rest/v1/messages?recipient_id=eq." + encodeURIComponent(targetId) + "&select=*&order=created_at.desc", {
       headers: authHeaders(s.access_token)
     })
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (rows) {
+        if (!currentProfile || currentProfile.id !== targetId) return;
         messages = Array.isArray(rows) ? rows : [];
         renderMessages();
       })
-      .catch(function () { renderMessages(); });
+      .catch(function () {
+        if (!currentProfile || currentProfile.id !== targetId) return;
+        renderMessages();
+      });
   }
 
   function renderMessages() {
@@ -682,7 +690,7 @@
       return;
     }
     var redirectTo = location.origin + "/Askanything/";
-    location.href = SUPABASE_URL + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(redirectTo);
+    location.href = SUPABASE_URL + "/auth/v1/authorize?provider=google&prompt=select_account&redirect_to=" + encodeURIComponent(redirectTo);
   });
 
   function emailAuth(isSignUp) {
@@ -838,9 +846,20 @@
         })
         .catch(function () {});
     }
+    if (sess && sess.access_token && SUPABASE_URL) {
+      fetch(SUPABASE_URL + "/auth/v1/logout", {
+        method: "POST",
+        headers: authHeaders(sess.access_token)
+      }).catch(function () {});
+    }
     saveSession(null);
     currentProfile = null;
     currentUser = null;
+    messages = [];
+    if ($("appMsgList")) $("appMsgList").replaceChildren();
+    if ($("appStatTotal")) $("appStatTotal").textContent = "0";
+    if ($("appStatUnread")) $("appStatUnread").textContent = "0";
+    if ($("bottomUnreadBadge")) $("bottomUnreadBadge").hidden = true;
     showView("landing");
     toast("Signed out");
   });

@@ -1,4 +1,4 @@
-var CACHE_NAME = "aaa-v64";
+var CACHE_NAME = "aaa-v66";
 var SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -95,12 +95,12 @@ self.addEventListener("push", function (event) {
 
 self.addEventListener("notificationclick", function (event) {
   event.notification.close();
-  var targetUrl = (event.notification.data && event.notification.data.url) || "./inbox.html";
+  var targetUrl = (event.notification.data && event.notification.data.url) || "/Askanything/";
   event.waitUntil(
     clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
       for (var i = 0; i < list.length; i++) {
         var client = list[i];
-        if (client.url.indexOf("inbox.html") !== -1 && "focus" in client) {
+        if (client.url.indexOf(targetUrl) !== -1 && "focus" in client) {
           return client.focus();
         }
       }

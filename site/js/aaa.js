@@ -483,7 +483,7 @@
       var l = JSON.parse(localStorage.getItem("aaa_sent") || "[]").filter(function (t) {
         return n - t < 3600000;
       });
-      return l.length >= 5;
+      return l.length >= 25;
     } catch (e) {}
     return false;
   }
@@ -530,7 +530,7 @@
       return;
     }
     if (isRateLimited()) {
-      show("You’ve sent 5 messages in the last hour. Please try again later.");
+      show("You’ve sent 25 messages in the last hour. Please try again later.");
       return;
     }
 
